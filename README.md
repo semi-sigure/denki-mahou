@@ -3,25 +3,18 @@
 「電池で雷を撃って深い石を掘る」が面白いかを確かめるための試作です。
 Minecraft 1.21.1 / NeoForge 21.1.221以上 / 1人用
 
-## 入れるmod(すべて1.21.1のNeoForge版)
+## 入れ方(CurseForge)
 
-| mod | 必要な版 |
-|---|---|
-| Create | 6.0以上 |
-| Iron's Spells 'n Spellbooks | 3.16.3以上 |
-| KubeJS | 2101.7.2以上 |
-| KubeJS Create | 最新 |
-| KubeJS Iron's Spells | 7.2以上(古い版では動きません) |
-| JEI | 最新 |
+1. CurseForgeでMinecraftを開き、カスタムプロファイルの作成画面で「インポート」を選ぶ
+2. `denki-mahou.zip` を選ぶ(modは自動でダウンロードされる)
+3. できた「denki-mahou」をプレイする
 
-Rhino、Curios、GeckoLib、Player Animator、Iron's Libなどの前提modは、ランチャーの表示に従って一緒に入れてください。
+zipは `./build.sh` で `dist/` に作れます。中のmodの版は `manifest.json` にあります。
 
-## 入れ方
+## 入っているmod
 
-1. ランチャーで1.21.1 / NeoForgeの新しい環境を作る
-2. 上のmodを入れて一度起動し、終了する
-3. その環境のフォルダ(modsフォルダがある場所)に、この `kubejs` フォルダを上書きで入れる
-4. 起動して新しいワールドを作る
+Create 6.0.10 / Iron's Spells 3.16.5 / KubeJS 2101.7.2 / KubeJS Create 2101.3.1 / KubeJS Iron's Spells 7.2 / JEI 19.76.1
+前提: Rhino、Curios、GeckoLib、playerAnimator、Iron's Lib
 
 ## 動作確認(チートありのワールドで5分)
 

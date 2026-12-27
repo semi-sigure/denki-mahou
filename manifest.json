@@ -1,0 +1,25 @@
+{
+  "minecraft": {
+    "version": "1.21.1",
+    "modLoaders": [{ "id": "neoforge-21.1.250", "primary": true }]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "denki-mahou",
+  "version": "0.1.0",
+  "author": "semi-sigure",
+  "files": [
+    { "projectID": 328085, "fileID": 7963363, "required": true },
+    { "projectID": 855414, "fileID": 10427295, "required": true },
+    { "projectID": 238086, "fileID": 9396059, "required": true },
+    { "projectID": 429371, "fileID": 7213667, "required": true },
+    { "projectID": 980834, "fileID": 10044715, "required": true },
+    { "projectID": 238222, "fileID": 9882346, "required": true },
+    { "projectID": 416294, "fileID": 8218748, "required": true },
+    { "projectID": 309927, "fileID": 6529130, "required": true },
+    { "projectID": 388172, "fileID": 9939003, "required": true },
+    { "projectID": 658587, "fileID": 7389814, "required": true },
+    { "projectID": 1492763, "fileID": 10346678, "required": true }
+  ],
+  "overrides": "overrides"
+}
