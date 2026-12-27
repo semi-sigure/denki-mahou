@@ -1,0 +1,63 @@
+// マナ = 持っている電池の残量。電池がなければマナ0で、魔法は使えない
+const BATTERY_ID = 'kubejs:crude_battery'
+let syncingMana = false
+
+function batterySlots(player) {
+  let inv = player.getInventory()
+  let slots = []
+  for (let i = 0; i < inv.getContainerSize(); i++) {
+    let stack = inv.getItem(i)
+    if (stack.id == BATTERY_ID) slots.push(stack)
+  }
+  return slots
+}
+
+function totalCharge(player) {
+  let sum = 0
+  for (let stack of batterySlots(player)) sum += stack.getMaxDamage() - stack.getDamageValue()
+  return sum
+}
+
+// 減りかけの電池から順に使い、空になったら消える
+function drainBatteries(player, amount) {
+  let left = Math.ceil(amount)
+  let slots = batterySlots(player)
+  slots.sort((a, b) => b.getDamageValue() - a.getDamageValue())
+  for (let stack of slots) {
+    if (left <= 0) break
+    let charge = stack.getMaxDamage() - stack.getDamageValue()
+    if (left >= charge) {
+      stack.shrink(1)
+      left -= charge
+    } else {
+      stack.setDamageValue(stack.getDamageValue() + left)
+      left = 0
+    }
+  }
+}
+
+function manaFromCharge(player) {
+  return Math.min(totalCharge(player), player.getAttributeValue('irons_spellbooks:max_mana'))
+}
+
+ISSEvents.changeMana(event => {
+  if (syncingMana) return
+  let player = event.player
+  // 魔法で減ったぶんを電池から引く。自然回復は電池の残量までに置き換える
+  if (event.newMana < event.oldMana) drainBatteries(player, event.oldMana - event.newMana)
+  event.setNewMana(manaFromCharge(player))
+})
+
+// マナが満タンの間は変化イベントが起きないので、電池を捨てたときのために定期確認する
+PlayerEvents.tick(event => {
+  let player = event.player
+  if (player.tickCount % 5 != 0) return
+  let target = manaFromCharge(player)
+  if (player.magicData.getMana() == target) return
+  syncingMana = true
+  try {
+    player.magicData.setMana(target)
+  } finally {
+    syncingMana = false
+  }
+})

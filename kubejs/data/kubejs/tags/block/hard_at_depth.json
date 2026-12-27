@@ -1,0 +1,20 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:stone_ore_replaceables",
+    "#minecraft:deepslate_ore_replaceables",
+    "#c:ores",
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate",
+    "minecraft:calcite",
+    "minecraft:smooth_basalt",
+    "minecraft:dripstone_block",
+    { "id": "create:asurine", "required": false },
+    { "id": "create:crimsite", "required": false },
+    { "id": "create:limestone", "required": false },
+    { "id": "create:ochrum", "required": false },
+    { "id": "create:scoria", "required": false },
+    { "id": "create:scorchia", "required": false },
+    { "id": "create:veridium", "required": false }
+  ]
+}

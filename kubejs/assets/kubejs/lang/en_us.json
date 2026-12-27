@@ -1,0 +1,8 @@
+{
+  "item.kubejs.crude_battery": "Crude Battery",
+  "item.kubejs.rune_plate": "Rune Plate",
+  "item.kubejs.incomplete_lightning_rune": "Incomplete Lightning Rune",
+  "item.kubejs.battery_grimoire": "Battery Grimoire",
+  "spell.kubejs.lightning_dig": "Lightning Dig",
+  "spell.kubejs.lightning_dig.guide": "Shatters a 3x3 face of stone at any depth."
+}

@@ -1,0 +1,52 @@
+// 魔法「雷掘り」: 見ている面を3x3で掘る。レベル1ごとに奥行き+1
+const $DigTagKey = Java.loadClass('net.minecraft.tags.TagKey')
+const $DigRegistries = Java.loadClass('net.minecraft.core.registries.Registries')
+const $DigBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
+
+const DIGGABLE = $DigTagKey.create($DigRegistries.BLOCK, 'kubejs:lightning_diggable')
+const DIG_RANGE = 8
+
+function digTarget(entity) {
+  let hit = entity.rayTrace(DIG_RANGE, false)
+  if (hit.block == null) return null
+  if (!hit.block.blockState.is(DIGGABLE)) return null
+  return hit
+}
+
+StartupEvents.registry('irons_spellbooks:spells', event => {
+  event.create('lightning_dig')
+    .setCastType('instant')
+    .setSchool('irons_spellbooks:lightning')
+    .setMinRarity('common')
+    .setMaxLevel(3)
+    .setCooldownSeconds(1)
+    .setBaseManaCost(10)
+    .setManaCostPerLevel(5)
+    .setFinishSound('irons_spellbooks:cast.generic.lightning')
+    // 掘れる石を見ていなければ発動しない(電気も減らない)
+    .checkPreCastConditions(ctx => digTarget(ctx.entity) != null)
+    .onCast(ctx => {
+      let hit = digTarget(ctx.entity)
+      if (hit == null) return
+      let level = ctx.level
+      let fx = hit.facing.getStepX()
+      let fy = hit.facing.getStepY()
+      let fz = hit.facing.getStepZ()
+
+      for (let depth = 0; depth < ctx.spellLevel; depth++) {
+        for (let a = -1; a <= 1; a++) {
+          for (let b = -1; b <= 1; b++) {
+            // 当たった面に平行な3x3
+            let dx = fx != 0 ? -fx * depth : a
+            let dy = fy != 0 ? -fy * depth : (fx != 0 ? a : b)
+            let dz = fz != 0 ? -fz * depth : b
+            let pos = new $DigBlockPos(hit.block.x + dx, hit.block.y + dy, hit.block.z + dz)
+            if (level.getBlockState(pos).is(DIGGABLE)) {
+              level.destroyBlock(pos, true, ctx.entity)
+            }
+          }
+        }
+      }
+      level.spawnParticles('minecraft:electric_spark', true, hit.hitX, hit.hitY, hit.hitZ, 0.8, 0.8, 0.8, 40, 0.3)
+    })
+})

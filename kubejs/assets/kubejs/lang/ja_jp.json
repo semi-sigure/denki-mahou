@@ -1,0 +1,8 @@
+{
+  "item.kubejs.crude_battery": "粗末な電池",
+  "item.kubejs.rune_plate": "ルーン基板",
+  "item.kubejs.incomplete_lightning_rune": "作りかけの雷のルーン",
+  "item.kubejs.battery_grimoire": "電池式の魔導書",
+  "spell.kubejs.lightning_dig": "雷掘り",
+  "spell.kubejs.lightning_dig.guide": "見ている面を3x3で砕く。深い石も普通に掘れる。"
+}

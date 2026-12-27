@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#kubejs:hard_at_depth",
+    "minecraft:dirt",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:sandstone",
+    "minecraft:netherrack"
+  ]
+}
