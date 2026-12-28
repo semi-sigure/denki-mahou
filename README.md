@@ -51,8 +51,24 @@ Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定し�
 - 電池の容量: `kubejs/startup_scripts/items.js` の `maxDamage`
 - 硬くなる石の種類: `kubejs/data/kubejs/tags/block/hard_at_depth.json`
 
+## 自動テスト
+
+画面なしのサーバーに仮想プレイヤーを入れて、掘る・撃つ・電池を捨てる・機械で作る、を本物の処理で確認します。約1分半かかります(初回はサーバー本体の取得も行います)。
+
+```
+python3 tests/server/run.py --mods "<modsフォルダ>" --accept-eula
+```
+
+- 必要なもの: Linux、Java 21(JDK)、Python 3、curl
+- `--accept-eula` は [MinecraftのEULA](https://aka.ms/MinecraftEULA) に同意済みの場合だけ付ける
+- 結果は `dist/test-server/report.md`。modやサーバー本体はこのリポジトリには入れない
+- 画面の表示、キー操作、Sodiumなど画面用のmodは確認できない
+
+`tests/mock.js` と `tests/cases.js` は計算だけを見る簡易版です。KubeJSの命令名の間違いは見つけられません。
+
 ## 分かっている抜け道
 
+電池を捨ててから約0.15〜0.2秒の間は、電池を減らさずに1回撃てます。
 TNTやクリーパーの爆発では深い石も壊せます。試作1ではそのままにしています。
 
 ## うまく動かないとき

@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "denkitest"
+version = "1"
+displayName = "denki-mahou server test"
+
+[[dependencies.denkitest]]
+modId = "irons_spellbooks"
+type = "required"
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "BOTH"
