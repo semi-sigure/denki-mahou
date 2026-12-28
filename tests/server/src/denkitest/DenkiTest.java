@@ -7,6 +7,7 @@ import java.util.*;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -66,8 +67,10 @@ public class DenkiTest {
     final List<Map<String, Object>> results = new ArrayList<>();
     final List<String> info = new ArrayList<>();
     String group = "";
+    int casts; // 魔法が実際に発動した回数
 
     public DenkiTest() {
+        NeoForge.EVENT_BUS.addListener(SpellOnCastEvent.class, e -> casts++);
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> {
             server = e.getServer();
             level = server.overworld();
@@ -479,8 +482,8 @@ public class DenkiTest {
         }
         eq("いつ電池を持っても画面のマナが100になる", shown, Collections.nCopies(10, 100));
 
-        // 参考: 捨ててからマナが0になるまでの間に撃てるか
-        int late = 0;
+        // 電池を手放してからのただ撃ち
+        var free = new ArrayList<Integer>();
         for (int wait = 0; wait <= 10; wait++) {
             ready(-40);
             player.getInventory().setItem(0, battery(200));
@@ -488,10 +491,40 @@ public class DenkiTest {
             player.drop(true);
             tick(wait);
             press();
-            if (holes(c) > 0) late = wait + 1;
+            if (holes(c) > 0) free.add(wait);
             clearDrops(level, c);
         }
-        note(late == 0 ? "電池を捨てた直後のただ撃ちはできない" : String.format("電池を捨ててから約%.2f秒以内なら、電池を減らさずに撃てる", late * 0.05));
+        eq("電池を捨てた直後(0〜10tick後)でもただ撃ちできない", free, "[]");
+
+        ready(-40);
+        player.getInventory().setItem(0, battery(200));
+        tick(20);
+        Utils.serverSideInitiateCast(player);
+        player.drop(true);
+        tick(5);
+        eq("唱えると同時に捨ててもただ撃ちできない", holes(c), 0);
+        clearDrops(level, c);
+
+        // 詠唱に時間がかかる魔法を、唱えている途中で電池を捨てる
+        var slow = SpellRegistry.getSpell("irons_spellbooks:fireball");
+        for (boolean drop : new boolean[] { false, true }) {
+            ready(100);
+            player.getInventory().setItem(0, battery(200));
+            tick(40);
+            casts = 0;
+            MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+            boolean began = slow.attemptInitiateCast(ItemStack.EMPTY, 1, level, player, CastSource.SPELLBOOK, true, "mainhand");
+            tick(5);
+            if (drop) player.drop(true);
+            tick(100);
+            eq("詠唱中に電池を" + (drop ? "捨てると魔法が止まる" : "持っていれば最後まで撃てる"), began + " " + casts + "回", drop ? "true 0回" : "true 1回");
+            clearDrops(level, new BlockPos(AX, 100, AZ));
+        }
+
+        ready(-40);
+        boolean scroll = SpellRegistry.getSpell("irons_spellbooks:magic_missile").attemptInitiateCast(ItemStack.EMPTY, 1, level, player, CastSource.SCROLL, false, "mainhand");
+        tick(5);
+        note("巻物の魔法は電池なしで" + (scroll ? "撃てる(Iron's Spells本来の仕様)" : "撃てない"));
 
         ready(-40);
         player.setItemInHand(InteractionHand.OFF_HAND, battery(200));

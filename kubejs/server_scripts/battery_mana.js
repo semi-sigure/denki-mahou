@@ -1,4 +1,6 @@
 // マナ = 持っている電池の残量。電池がなければマナ0で、魔法は使えない
+const $SpellRegistry = Java.loadClass('io.redspace.ironsspellbooks.api.registry.SpellRegistry')
+const $SpellUtils = Java.loadClass('io.redspace.ironsspellbooks.api.util.Utils')
 const BATTERY_ID = 'kubejs:crude_battery'
 let syncingMana = false
 
@@ -52,6 +54,7 @@ ISSEvents.changeMana(event => {
 // 増やすのは自然回復に任せる(ここで満タンにすると、画面のマナ表示が0のまま更新されない)
 PlayerEvents.tick(event => {
   let player = event.player
+  stopUnpaidCast(player)
   if (player.tickCount % 5 != 0) return
   let target = manaFromCharge(player)
   if (player.magicData.getMana() <= target) return
@@ -62,3 +65,25 @@ PlayerEvents.tick(event => {
     syncingMana = false
   }
 })
+
+// マナの数字が0になるまでにはわずかな遅れがある。
+// その間に撃てないよう、唱える瞬間と唱えている間は電池の残量を直接確かめる
+function canPay(player, spellId, spellLevel, source) {
+  if (!source.consumesMana() || player.isCreative()) return true
+  if (player.magicData.getPlayerRecasts().hasRecastForSpell(spellId)) return true
+  let spell = $SpellRegistry['getSpell(java.lang.String)'](spellId)
+  return totalCharge(player) >= spell.getManaCost(spellLevel)
+}
+
+function stopUnpaidCast(player) {
+  let magic = player.magicData
+  if (!magic.isCasting()) return
+  if (canPay(player, magic.getCastingSpellId(), magic.getCastingSpellLevel(), magic.getCastSource())) return
+  $SpellUtils['serverSideCancelCast(net.minecraft.server.level.ServerPlayer)'](player)
+}
+
+ISSEvents.spellPreCast('minecraft:player', event => {
+  if (!canPay(event.entity, event.spellId, event.spellLevel, event.castSource)) event.cancel()
+})
+
+ItemEvents.dropped(BATTERY_ID, event => stopUnpaidCast(event.player))

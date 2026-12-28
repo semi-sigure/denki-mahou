@@ -22,6 +22,7 @@ var Java = { loadClass: function (n) {
   return { BLOCK: 'block' }
 } }
 var NativeEvents = { onEvent: function (c, f) { H.speed = f } }
-var ISSEvents = { changeMana: function (f) { H.mana = f } }
+var ISSEvents = { changeMana: function (f) { H.mana = f }, spellPreCast: function (t, f) { H.pre = f } }
+var ItemEvents = { dropped: function (id, f) { H.drop = f } }
 var PlayerEvents = { tick: function (f) { H.tick = f } }
 var ServerEvents = { recipes: function (f) { H.recipes = f } }

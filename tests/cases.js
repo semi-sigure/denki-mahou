@@ -26,7 +26,7 @@ function player(items) {
   var p = { tickCount: 5, mana: 0, items: items }
   p.getInventory = function () { return { getContainerSize: function () { return items.length }, getItem: function (i) { return items[i] } } }
   p.getAttributeValue = function () { return 100 }
-  p.magicData = { getMana: function () { return p.mana }, setMana: function (v) {
+  p.magicData = { isCasting: function () { return false }, getMana: function () { return p.mana }, setMana: function (v) {
     var e = { player: p, oldMana: p.mana, newMana: v, setNewMana: function (x) { this.newMana = x } }
     H.mana(e); p.mana = Math.min(e.newMana, 100)
   } }
