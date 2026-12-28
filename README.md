@@ -19,6 +19,10 @@ Create 6.0.10 / Iron's Spells 3.16.5 / KubeJS 2101.7.2 / KubeJS Create 2101.3.1 
 
 Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定しています。
 
+### スクリプトが抜けることがある
+
+インポート時に `kubejs` の `.js` だけが入らないことがありました。`kubejs/startup_scripts` と `kubejs/server_scripts` が空なら、このリポジトリの同じフォルダの中身を手で入れて再起動してください。
+
 ## 動作確認(チートありのワールドで5分)
 
 ```

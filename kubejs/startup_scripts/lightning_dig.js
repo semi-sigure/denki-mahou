@@ -3,13 +3,15 @@ const $DigTagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $DigRegistries = Java.loadClass('net.minecraft.core.registries.Registries')
 const $DigBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
 
+// is()は候補が複数あって落ちるため、TagKey版を名指しで呼ぶ
+const IS_DIG_TAG = 'is(net.minecraft.tags.TagKey)'
 const DIGGABLE = $DigTagKey.create($DigRegistries.BLOCK, 'kubejs:lightning_diggable')
 const DIG_RANGE = 8
 
 function digTarget(entity) {
   let hit = entity.rayTrace(DIG_RANGE, false)
   if (hit.block == null) return null
-  if (!hit.block.blockState.is(DIGGABLE)) return null
+  if (!hit.block.blockState[IS_DIG_TAG](DIGGABLE)) return null
   return hit
 }
 
@@ -41,7 +43,7 @@ StartupEvents.registry('irons_spellbooks:spells', event => {
             let dy = fy != 0 ? -fy * depth : (fx != 0 ? a : b)
             let dz = fz != 0 ? -fz * depth : b
             let pos = new $DigBlockPos(hit.block.x + dx, hit.block.y + dy, hit.block.z + dz)
-            if (level.getBlockState(pos).is(DIGGABLE)) {
+            if (level.getBlockState(pos)[IS_DIG_TAG](DIGGABLE)) {
               level.destroyBlock(pos, true, ctx.entity)
             }
           }

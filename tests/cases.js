@@ -4,7 +4,7 @@ function speedAt(y, tag, over) {
   H.speed({
     getPosition: function () { return { isPresent: function () { return true }, get: function () { return { getY: function () { return y } } } } },
     getEntity: function () { return { level: { isOverworld: function () { return over !== false } } } },
-    getState: function () { return { is: function (t) { return tag && t == 'kubejs:hard_at_depth' } } },
+    getState: function () { return { 'is(net.minecraft.tags.TagKey)': function (t) { return tag && t == 'kubejs:hard_at_depth' } } },
     getNewSpeed: function () { return s }, setNewSpeed: function (v) { s = v }
   })
   return 60 / s
@@ -52,8 +52,8 @@ check('満タン中に電池を捨てるとマナ0', p.mana, 0)
 // --- 雷掘り ---
 function dig(face, lv, tagged) {
   var broken = {}
-  var level = { getBlockState: function () { return { is: function () { return tagged } } }, destroyBlock: function (q) { broken[q.x + ',' + q.y + ',' + q.z] = 1 }, spawnParticles: function () {} }
-  var hit = { block: { x: 0, y: 0, z: 0, blockState: { is: function () { return tagged } } }, facing: { getStepX: function () { return face[0] }, getStepY: function () { return face[1] }, getStepZ: function () { return face[2] } }, hitX: 0, hitY: 0, hitZ: 0 }
+  var level = { getBlockState: function () { return { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, destroyBlock: function (q) { broken[q.x + ',' + q.y + ',' + q.z] = 1 }, spawnParticles: function () {} }
+  var hit = { block: { x: 0, y: 0, z: 0, blockState: { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, facing: { getStepX: function () { return face[0] }, getStepY: function () { return face[1] }, getStepZ: function () { return face[2] } }, hitX: 0, hitY: 0, hitZ: 0 }
   var ctx = { entity: { rayTrace: function () { return hit } }, level: level, spellLevel: lv }
   var s = SPELLS['lightning_dig'].p
   if (!s.checkPreCastConditions(ctx)) return '不発'

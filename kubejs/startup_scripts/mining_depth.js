@@ -4,6 +4,8 @@ const $BreakSpeed = Java.loadClass('net.neoforged.neoforge.event.entity.player.P
 const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
 
+// is()は候補が複数あって落ちるため、TagKey版を名指しで呼ぶ
+const IS_TAG = 'is(net.minecraft.tags.TagKey)'
 const HARD_AT_DEPTH = $TagKey.create($Registries.BLOCK, 'kubejs:hard_at_depth')
 
 // 調整はここ: 高さ below より下なら、掘る時間が times 倍(下の行ほど深い)
@@ -17,7 +19,7 @@ NativeEvents.onEvent($BreakSpeed, event => {
   let pos = event.getPosition()
   if (!pos.isPresent()) return
   if (!event.getEntity().level.isOverworld()) return
-  if (!event.getState().is(HARD_AT_DEPTH)) return
+  if (!event.getState()[IS_TAG](HARD_AT_DEPTH)) return
 
   let y = pos.get().getY()
   let times = 1
