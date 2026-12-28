@@ -48,12 +48,13 @@ ISSEvents.changeMana(event => {
   event.setNewMana(manaFromCharge(player))
 })
 
-// マナが満タンの間は変化イベントが起きないので、電池を捨てたときのために定期確認する
+// マナが満タンの間は変化イベントが起きないので、電池を捨てたときのために定期確認して減らす
+// 増やすのは自然回復に任せる(ここで満タンにすると、画面のマナ表示が0のまま更新されない)
 PlayerEvents.tick(event => {
   let player = event.player
   if (player.tickCount % 5 != 0) return
   let target = manaFromCharge(player)
-  if (player.magicData.getMana() == target) return
+  if (player.magicData.getMana() <= target) return
   syncingMana = true
   try {
     player.magicData.setMana(target)

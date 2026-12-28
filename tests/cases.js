@@ -30,7 +30,8 @@ function player(items) {
     var e = { player: p, oldMana: p.mana, newMana: v, setNewMana: function (x) { this.newMana = x } }
     H.mana(e); p.mana = Math.min(e.newMana, 100)
   } }
-  p.tick = function () { H.tick({ player: p }) }
+  // 本物と同じく、満タンでなければ自然回復が起きる
+  p.tick = function () { H.tick({ player: p }); if (p.mana != 100) p.magicData.setMana(p.mana + 1) }
   return p
 }
 var p = player([stack(0)])
@@ -53,7 +54,7 @@ check('満タン中に電池を捨てるとマナ0', p.mana, 0)
 function dig(face, lv, tagged) {
   var broken = {}
   var level = { getBlockState: function () { return { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, destroyBlock: function (q) { broken[q.x + ',' + q.y + ',' + q.z] = 1 }, spawnParticles: function () {} }
-  var hit = { block: { x: 0, y: 0, z: 0, blockState: { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, facing: { getStepX: function () { return face[0] }, getStepY: function () { return face[1] }, getStepZ: function () { return face[2] } }, hitX: 0, hitY: 0, hitZ: 0 }
+  var hit = { block: { x: 0, y: 0, z: 0, blockState: { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, facing: { getX: function () { return face[0] }, getY: function () { return face[1] }, getZ: function () { return face[2] } }, hitX: 0, hitY: 0, hitZ: 0 }
   var ctx = { entity: { rayTrace: function () { return hit } }, level: level, spellLevel: lv }
   var s = SPELLS['lightning_dig'].p
   if (!s.checkPreCastConditions(ctx)) return '不発'

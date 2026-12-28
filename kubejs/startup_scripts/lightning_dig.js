@@ -31,9 +31,10 @@ StartupEvents.registry('irons_spellbooks:spells', event => {
       let hit = digTarget(ctx.entity)
       if (hit == null) return
       let level = ctx.level
-      let fx = hit.facing.getStepX()
-      let fy = hit.facing.getStepY()
-      let fz = hit.facing.getStepZ()
+      // KubeJSではgetStepX/Y/ZがgetX/Y/Zに改名されている
+      let fx = hit.facing.getX()
+      let fy = hit.facing.getY()
+      let fz = hit.facing.getZ()
 
       for (let depth = 0; depth < ctx.spellLevel; depth++) {
         for (let a = -1; a <= 1; a++) {
