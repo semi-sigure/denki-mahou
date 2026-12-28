@@ -6,6 +6,13 @@ import java.util.*;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
+import dev.ftb.mods.ftbquests.quest.Quest;
+import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
+import dev.ftb.mods.ftbquests.quest.reward.ItemReward;
+import dev.ftb.mods.ftbquests.quest.task.AdvancementTask;
+import dev.ftb.mods.ftbquests.quest.task.CheckmarkTask;
+import dev.ftb.mods.ftbquests.quest.task.ItemTask;
+import dev.ftb.mods.ftbquests.quest.translation.TranslationKey;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -82,6 +89,7 @@ public class DenkiTest {
                 section("電池とマナ", this::battery);
                 section("雷掘り", this::lightning);
                 section("機械と爆発の抜け道", this::loopholes);
+                section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
             } catch (Throwable t) {
@@ -697,6 +705,106 @@ public class DenkiTest {
         clearDrops(level, c);
         return n >= 6000 ? -1 : n;
     }
+
+    // ---------- クエスト ----------
+
+    /** 前提の順に、必要な物を持つ・押す・実際に撃つ、で全部のクエストを進める */
+    void quests() throws InterruptedException {
+        var file = ServerQuestFile.INSTANCE;
+        var data = file.getOrCreateTeamData(player);
+        var all = file.collect(Quest.class);
+        ok("クエストが読み込まれている(" + all.size() + "個)", all.size() > 0);
+        eq("既定の言語が日本語", file.getFallbackLocale(), "ja_jp");
+
+        var tr = file.getTranslationManager();
+        var noText = new ArrayList<String>();
+        var noItem = new ArrayList<String>();
+        for (var q : all) {
+            for (var k : new TranslationKey[] { TranslationKey.TITLE, TranslationKey.QUEST_SUBTITLE })
+                if (tr.getStringTranslation(q, "en_us", k).orElse("").isEmpty()) noText.add(q.getCodeString() + " " + k);
+            if (tr.getStringListTranslation(q, "en_us", TranslationKey.QUEST_DESC).orElse(List.of()).isEmpty()) noText.add(q.getCodeString() + " 本文");
+            for (var t : q.getTasks()) if (t instanceof ItemTask i && (i.getItemStack().isEmpty() || idOf(i.getItemStack()).startsWith("ftb"))) noItem.add(t.getCodeString());
+            for (var w : q.getRewards()) if (w instanceof ItemReward i && (i.getItem().isEmpty() || idOf(i.getItem()).startsWith("ftb"))) noItem.add(w.getCodeString());
+        }
+        eq("全クエストに題・副題・本文がある(英語設定でも日本語が出る)", noText, "[]");
+        eq("課題と報酬のアイテムがすべて実在する", noItem, "[]");
+
+        // 作れない・手に入らない物を要求していないか
+        var made = new HashSet<String>();
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes()) {
+            try { made.add(idOf(r.value().getResultItem(level.registryAccess()))); } catch (Exception ignored) { }
+        }
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())
+            if (r.id().getPath().contains("andesite_casing")) made.add("create:andesite_casing"); // 右クリックで作る物は完成品を返さない
+        made.add("irons_spellbooks:scroll"); // 宝箱から出る
+        var hard = new TreeSet<String>();
+        for (var q : all) for (var t : q.getTasks()) if (t instanceof ItemTask i && !made.contains(idOf(i.getItemStack()))) hard.add(idOf(i.getItemStack()));
+        eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
+
+        // 前の試験で付いた分を消してから、最初から遊ぶ
+        for (String a : new String[] { "lightning_dig", "deep_lightning_dig" }) {
+            var h = server.getAdvancements().get(id("kubejs:" + a));
+            if (h == null) throw new IllegalStateException("進捗がない: " + a);
+            player.getAdvancements().revoke(h, "done");
+        }
+        player.getInventory().clearContent();
+        tick(40);
+        for (var q : all) for (var t : q.getTasks()) data.resetProgress(t);
+        eq("最初はどれも終わっていない", all.stream().filter(data::isCompleted).count(), 0);
+
+        var left = new ArrayList<>(all);
+        var stuck = new ArrayList<String>();
+        var claim = new ArrayList<String>();
+        int digs = 0;
+
+        // 先に作ってしまった物: 前提が終わるまで保留され、終わった時点で持っていなくても完了になる
+        var early = all.stream().filter(q -> q.getTasksAsList().get(0) instanceof ItemTask i && idOf(i.getItemStack()).equals("kubejs:battery_grimoire")).findFirst().orElseThrow();
+        player.getInventory().setItem(0, item("kubejs:battery_grimoire"));
+        waitUntil(() -> early.allTasksCompleted(data));
+        ok("前提より先に作っても、完了は前提が終わるまで待つ", !data.isCompleted(early));
+
+        while (!left.isEmpty()) {
+            var next = left.stream().filter(q -> q.areDependenciesComplete(data)).findFirst().orElse(null);
+            if (next == null) { left.forEach(q -> stuck.add(title(q) + ":始められない")); break; }
+            left.remove(next);
+            player.getInventory().clearContent();
+            if (next == early) { waitUntil(() -> data.isCompleted(early)); ok("先に作った物は、前提が終わると自動で完了になる", data.isCompleted(early)); }
+            else for (var t : next.getTasks()) {
+                if (t instanceof ItemTask i) {
+                    var one = i.getItemStack().copy();
+                    for (long n = i.getMaxProgress(); n > 0; n -= one.getMaxStackSize()) { var s = one.copy(); s.setCount((int) Math.min(n, one.getMaxStackSize())); player.getInventory().add(s); }
+                } else if (t instanceof CheckmarkTask) t.submitTask(data, player);
+                else if (t instanceof AdvancementTask) {
+                    int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ
+                    if (y < 0) ok("浅い所の雷掘りでは「深層へ」は終わらない", !data.isCompleted(next));
+                    ready(y);
+                    player.getInventory().setItem(3, battery(200));
+                    MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+                    tick(20);
+                    press();
+                }
+            }
+            player.inventoryMenu.broadcastChanges();
+            waitUntil(() -> data.isCompleted(next));
+            if (!data.isCompleted(next)) { stuck.add(title(next)); break; }
+            player.getInventory().clearContent();
+            clearDrops(level, player.blockPosition());
+            for (var w : next.getRewards()) data.claimReward(player, w, false);
+            for (var w : next.getRewards()) if (w instanceof ItemReward i) {
+                int got = player.getInventory().countItem(i.getItem().getItem());
+                if (got < i.getCount()) claim.add(title(next) + " " + idOf(i.getItem()) + " " + got + "/" + i.getCount());
+            }
+        }
+        eq("最初から最後まで順番に進められる", stuck, "[]");
+        eq("報酬が書いたとおりの数もらえる", claim, "[]");
+        ok("章が完了になる", file.getAllChapters().stream().allMatch(data::isCompleted));
+        player.getInventory().clearContent();
+    }
+    /** 持ち物の判定はゲーム内ではなく現実の1秒を待つので、こちらも実時間で待つ(最大5秒) */
+    void waitUntil(java.util.function.BooleanSupplier done) throws InterruptedException {
+        for (int i = 0; i < 100 && !done.getAsBoolean(); i++) { tick(1); Thread.sleep(50); }
+    }
+    String title(Quest q) { return q.getQuestFile().getTranslationManager().getStringTranslation(q, "ja_jp", TranslationKey.TITLE).orElse("?"); }
 
     void respawn() {
         ready(-40);

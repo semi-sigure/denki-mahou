@@ -1,0 +1,318 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "denki_de_mahou"
+	group: ""
+	icon: { id: "irons_spellbooks:lightning_rune" }
+	id: "1000000000000001"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { id: "irons_spellbooks:lightning_rune" }
+			id: "2000000000000001"
+			rewards: [
+				{ count: 8, id: "4000000000000001", item: { count: 1, id: "minecraft:bread" }, type: "item" }
+				{ id: "4000000000000002", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "3000000000000001", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000001"]
+			id: "2000000000000002"
+			rewards: [
+				{ count: 16, id: "4000000000000003", item: { count: 1, id: "minecraft:torch" }, type: "item" }
+				{ id: "4000000000000004", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 16L, id: "3000000000000002", item: { count: 1, id: "minecraft:iron_ingot" }, type: "item" }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000002"]
+			id: "2000000000000003"
+			rewards: [
+				{ count: 6, id: "4000000000000005", item: { count: 1, id: "minecraft:paper" }, type: "item" }
+				{ id: "4000000000000006", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 8L, id: "3000000000000003", item: { count: 1, id: "minecraft:copper_ingot" }, type: "item" }
+				{ count: 4L, id: "3000000000000004", item: { count: 1, id: "create:zinc_ingot" }, type: "item" }
+			]
+			x: 5.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["2000000000000003"]
+			id: "2000000000000004"
+			rewards: [
+				{ count: 3, id: "4000000000000007", item: { count: 1, id: "minecraft:paper" }, type: "item" }
+				{ id: "4000000000000008", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "3000000000000005", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+			]
+			x: 7.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["2000000000000002"]
+			id: "2000000000000005"
+			rewards: [
+				{ count: 4, id: "4000000000000009", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+				{ id: "400000000000000A", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 12L, id: "3000000000000006", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+			]
+			x: 5.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["2000000000000005"]
+			id: "2000000000000006"
+			rewards: [
+				{ count: 4, id: "400000000000000B", item: { count: 1, id: "create:shaft" }, type: "item" }
+				{ count: 4, id: "400000000000000C", item: { count: 1, id: "create:cogwheel" }, type: "item" }
+				{ id: "400000000000000D", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000007", item: { count: 1, id: "create:water_wheel" }, type: "item" }
+				{ count: 4L, id: "3000000000000008", item: { count: 1, id: "create:shaft" }, type: "item" }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000005"]
+			id: "2000000000000007"
+			rewards: [
+				{ count: 1, id: "400000000000000E", item: { count: 1, id: "create:andesite_casing" }, type: "item" }
+				{ id: "400000000000000F", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 3L, id: "3000000000000009", item: { count: 1, id: "create:andesite_casing" }, type: "item" }
+			]
+			x: 7.5d
+			y: 2.0d
+		}
+		{
+			dependencies: ["2000000000000006" "2000000000000007"]
+			id: "2000000000000008"
+			rewards: [
+				{ count: 4, id: "4000000000000010", item: { count: 1, id: "minecraft:iron_ingot" }, type: "item" }
+				{ id: "4000000000000011", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000000A", item: { count: 1, id: "create:mechanical_press" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000007"]
+			id: "2000000000000009"
+			rewards: [
+				{ count: 4, id: "4000000000000012", item: { count: 1, id: "minecraft:bread" }, type: "item" }
+				{ id: "4000000000000013", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000000B", item: { count: 1, id: "create:depot" }, type: "item" }
+			]
+			x: 10.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["2000000000000008" "2000000000000009"]
+			id: "200000000000000A"
+			rewards: [
+				{ count: 4, id: "4000000000000014", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
+				{ id: "4000000000000015", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 4L, id: "300000000000000C", item: { count: 1, id: "create:copper_sheet" }, type: "item" }
+				{ count: 3L, id: "300000000000000D", item: { count: 1, id: "create:iron_sheet" }, type: "item" }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000000A"]
+			id: "200000000000000B"
+			rewards: [
+				{ count: 4, id: "4000000000000016", item: { count: 1, id: "create:copper_sheet" }, type: "item" }
+				{ id: "4000000000000017", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000000E", item: { count: 1, id: "kubejs:rune_plate" }, type: "item" }
+			]
+			x: 15.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000000A"]
+			id: "200000000000000C"
+			rewards: [
+				{ count: 4, id: "4000000000000018", item: { count: 1, id: "minecraft:iron_ingot" }, type: "item" }
+				{ id: "4000000000000019", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000000F", item: { count: 1, id: "create:mechanical_saw" }, type: "item" }
+			]
+			x: 15.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["200000000000000B" "200000000000000C"]
+			id: "200000000000000D"
+			rewards: [
+				{ count: 4, id: "400000000000001A", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
+				{ id: "400000000000001B", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "3000000000000010", item: { count: 1, id: "irons_spellbooks:lightning_rune" }, type: "item" }
+			]
+			x: 17.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000004"]
+			id: "200000000000000E"
+			rewards: [
+				{ count: 2, id: "400000000000001C", item: { count: 1, id: "minecraft:string" }, type: "item" }
+				{ id: "400000000000001D", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000011", item: { count: 1, id: "irons_spellbooks:copper_spell_book" }, type: "item" }
+			]
+			x: 17.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["200000000000000D" "200000000000000E"]
+			id: "200000000000000F"
+			rewards: [
+				{ count: 1, id: "400000000000001E", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+				{ id: "400000000000001F", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ count: 1L, id: "3000000000000012", item: { count: 1, id: "kubejs:battery_grimoire" }, type: "item" }
+			]
+			x: 20.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000000F"]
+			icon: { id: "minecraft:lightning_rod" }
+			id: "2000000000000010"
+			rewards: [
+				{ count: 2, id: "4000000000000020", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+				{ id: "4000000000000021", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 2d
+			tasks: [
+				{ advancement: "kubejs:lightning_dig", criterion: "", id: "3000000000000013", type: "advancement" }
+			]
+			x: 22.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000010"]
+			id: "2000000000000011"
+			optional: true
+			rewards: [
+				{ count: 8, id: "4000000000000022", item: { count: 1, id: "minecraft:cooked_beef" }, type: "item" }
+				{ id: "4000000000000023", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 4L, id: "3000000000000014", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+			]
+			x: 22.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["2000000000000010"]
+			icon: { id: "minecraft:deepslate" }
+			id: "2000000000000012"
+			rewards: [
+				{ count: 2, id: "4000000000000024", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+				{ id: "4000000000000025", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ advancement: "kubejs:deep_lightning_dig", criterion: "", id: "3000000000000015", type: "advancement" }
+			]
+			x: 25.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000012"]
+			id: "2000000000000013"
+			rewards: [
+				{ count: 8, id: "4000000000000026", item: { count: 1, id: "minecraft:experience_bottle" }, type: "item" }
+				{ id: "4000000000000027", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 3L, id: "3000000000000016", item: { count: 1, id: "minecraft:diamond" }, type: "item" }
+			]
+			x: 27.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000000D"]
+			id: "2000000000000014"
+			optional: true
+			rewards: [
+				{ count: 4, id: "4000000000000028", item: { count: 1, id: "minecraft:gunpowder" }, type: "item" }
+				{ id: "4000000000000029", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000017", item: { count: 1, id: "minecraft:tnt" }, type: "item" }
+			]
+			x: 20.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["2000000000000001"]
+			id: "2000000000000015"
+			optional: true
+			rewards: [
+				{ count: 4, id: "400000000000002A", item: { count: 1, id: "minecraft:bread" }, type: "item" }
+				{ id: "400000000000002B", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000018", item: { count: 1, id: "irons_spellbooks:scroll" }, type: "item" }
+			]
+			x: 2.5d
+			y: 2.0d
+		}
+		{
+			dependencies: ["2000000000000013"]
+			icon: { id: "minecraft:writable_book" }
+			id: "2000000000000016"
+			rewards: [
+				{ id: "400000000000002C", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "3000000000000019", type: "checkmark" }
+			]
+			x: 30.0d
+			y: 0.0d
+		}
+	]
+}

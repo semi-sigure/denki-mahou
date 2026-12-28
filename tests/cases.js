@@ -53,9 +53,9 @@ check('満タン中に電池を捨てるとマナ0', p.mana, 0)
 // --- 雷掘り ---
 function dig(face, lv, tagged) {
   var broken = {}
-  var level = { getBlockState: function () { return { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, destroyBlock: function (q) { broken[q.x + ',' + q.y + ',' + q.z] = 1 }, spawnParticles: function () {} }
+  var level = { getBlockState: function () { return { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, isOverworld: function () { return true }, destroyBlock: function (q) { broken[q.x + ',' + q.y + ',' + q.z] = 1; return true }, spawnParticles: function () {} }
   var hit = { block: { x: 0, y: 0, z: 0, blockState: { 'is(net.minecraft.tags.TagKey)': function () { return tagged } } }, facing: { getX: function () { return face[0] }, getY: function () { return face[1] }, getZ: function () { return face[2] } }, hitX: 0, hitY: 0, hitZ: 0 }
-  var ctx = { entity: { rayTrace: function () { return hit } }, level: level, spellLevel: lv }
+  var ctx = { entity: { rayTrace: function () { return hit }, isPlayer: function () { return true }, unlockAdvancement: function () {} }, level: level, spellLevel: lv }
   var s = SPELLS['lightning_dig'].p
   if (!s.checkPreCastConditions(ctx)) return '不発'
   s.onCast(ctx)

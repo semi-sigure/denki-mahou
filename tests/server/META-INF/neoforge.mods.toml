@@ -8,6 +8,13 @@ version = "1"
 displayName = "denki-mahou server test"
 
 [[dependencies.denkitest]]
+modId = "ftbquests"
+type = "required"
+versionRange = "[2101,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.denkitest]]
 modId = "irons_spellbooks"
 type = "required"
 versionRange = "[1,)"

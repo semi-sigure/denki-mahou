@@ -14,6 +14,7 @@ zipは `./build.sh` で `dist/` に作れます。中のmodの版は `manifest.j
 ## 入っているmod
 
 Create 6.0.10 / Iron's Spells 3.16.5 / KubeJS 2101.7.2 / KubeJS Create 2101.3.1 / KubeJS Iron's Spells 7.2 / JEI 19.76.1
+クエスト: FTB Quests 2101.1.13(前提: FTB Library、FTB Teams、Architectury)
 前提: Rhino、Curios、GeckoLib、playerAnimator、Iron's Lib、MezzConfig
 軽量化: Sodium 0.6.13、Lithium、FerriteCore、ModernFix、Entity Culling
 
@@ -51,9 +52,17 @@ Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定し�
 - 電池の容量: `kubejs/startup_scripts/items.js` の `maxDamage`
 - 硬くなる石の種類: `kubejs/data/kubejs/tags/block/hard_at_depth.json`
 
+## クエスト
+
+第1章「電気で魔法を撃つ」22個。電池→Create→雷のルーン→魔導書→雷掘り→深層、の順に案内します。
+
+- 並びと課題: `config/ftbquests/quests/chapters/denki_de_mahou.snbt`
+- 文章: `config/ftbquests/quests/lang/ja_jp.snbt`。翻訳するときは、同じ形で `en_us.snbt` などを横に作る。訳がない言語では日本語が出る
+- 雷掘りの達成は隠し進捗(`kubejs/data/kubejs/advancement`)で判定し、`lightning_dig.js` が付ける
+
 ## 自動テスト
 
-画面なしのサーバーに仮想プレイヤーを入れて、掘る・撃つ・電池を捨てる・機械で作る、を本物の処理で確認します。約1分半かかります(初回はサーバー本体の取得も行います)。
+画面なしのサーバーに仮想プレイヤーを入れて、掘る・撃つ・電池を捨てる・機械で作る・クエストを最初から最後まで進める、を本物の処理で確認します。約1分半かかります(初回はサーバー本体の取得も行います)。
 
 ```
 python3 tests/server/run.py --mods "<modsフォルダ>" --accept-eula

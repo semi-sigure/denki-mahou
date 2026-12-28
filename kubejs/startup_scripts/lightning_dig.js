@@ -36,6 +36,7 @@ StartupEvents.registry('irons_spellbooks:spells', event => {
       let fy = hit.facing.getY()
       let fz = hit.facing.getZ()
 
+      let broken = 0
       for (let depth = 0; depth < ctx.spellLevel; depth++) {
         for (let a = -1; a <= 1; a++) {
           for (let b = -1; b <= 1; b++) {
@@ -45,10 +46,15 @@ StartupEvents.registry('irons_spellbooks:spells', event => {
             let dz = fz != 0 ? -fz * depth : b
             let pos = new $DigBlockPos(hit.block.x + dx, hit.block.y + dy, hit.block.z + dz)
             if (level.getBlockState(pos)[IS_DIG_TAG](DIGGABLE)) {
-              level.destroyBlock(pos, true, ctx.entity)
+              if (level.destroyBlock(pos, true, ctx.entity)) broken++
             }
           }
         }
+      }
+      // クエストの達成判定に使う隠し進捗(kubejs/data/kubejs/advancement)
+      if (broken > 0 && ctx.entity.isPlayer()) {
+        ctx.entity.unlockAdvancement('kubejs:lightning_dig')
+        if (hit.block.y < 0 && level.isOverworld()) ctx.entity.unlockAdvancement('kubejs:deep_lightning_dig')
       }
       level.spawnParticles('minecraft:electric_spark', true, hit.hitX, hit.hitY, hit.hitZ, 0.8, 0.8, 0.8, 40, 0.3)
     })

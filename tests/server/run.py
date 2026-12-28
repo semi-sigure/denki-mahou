@@ -90,6 +90,7 @@ def main():
         if not os.path.basename(j).startswith(CLIENT_ONLY):
             shutil.copy(j, f'{srv}/mods/')
     shutil.copytree(a.kubejs, f'{srv}/kubejs')
+    shutil.copytree(os.path.join(REPO, 'config'), f'{srv}/config')
     build(srv)
     with open(f'{srv}/eula.txt', 'w') as f:
         f.write('eula=true\n')
@@ -113,6 +114,9 @@ def main():
     add('テストが最後まで動いた', bool(data['info']), 'console.txt を確認')
     add('サーバーが正常に終了した', code == 0, f'終了コード {code}')
     crash = os.listdir(f'{srv}/crash-reports') if os.path.isdir(f'{srv}/crash-reports') else []
+    con = open(f'{srv}/console.txt', encoding='utf-8', errors='replace').read()
+    qe = [l for l in con.splitlines() if re.search(r'ftb.?quests', l, re.I) and re.search(r'/(ERROR|FATAL)\]', l)]
+    add('FTB Questsの読み込みエラーがない', not qe, ' / '.join(qe[:3])[:600])
     add('クラッシュレポートがない', not crash, ', '.join(crash))
     for kind in ('startup', 'server'):
         p = f'{srv}/logs/kubejs/{kind}.log'
