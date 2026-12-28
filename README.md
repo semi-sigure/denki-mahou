@@ -14,7 +14,10 @@ zipは `./build.sh` で `dist/` に作れます。中のmodの版は `manifest.j
 ## 入っているmod
 
 Create 6.0.10 / Iron's Spells 3.16.5 / KubeJS 2101.7.2 / KubeJS Create 2101.3.1 / KubeJS Iron's Spells 7.2 / JEI 19.76.1
-前提: Rhino、Curios、GeckoLib、playerAnimator、Iron's Lib
+前提: Rhino、Curios、GeckoLib、playerAnimator、Iron's Lib、MezzConfig
+軽量化: Sodium 0.6.13、Lithium、FerriteCore、ModernFix、Entity Culling
+
+Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定しています。
 
 ## 動作確認(チートありのワールドで5分)
 

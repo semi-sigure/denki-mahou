@@ -6,7 +6,7 @@
   "manifestType": "minecraftModpack",
   "manifestVersion": 1,
   "name": "denki-mahou",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "semi-sigure",
   "files": [
     { "projectID": 328085, "fileID": 7963363, "required": true },
@@ -19,7 +19,13 @@
     { "projectID": 309927, "fileID": 6529130, "required": true },
     { "projectID": 388172, "fileID": 9939003, "required": true },
     { "projectID": 658587, "fileID": 7389814, "required": true },
-    { "projectID": 1492763, "fileID": 10346678, "required": true }
+    { "projectID": 1492763, "fileID": 10346678, "required": true },
+    { "projectID": 1689768, "fileID": 10459378, "required": true },
+    { "projectID": 394468, "fileID": 6382651, "required": true },
+    { "projectID": 360438, "fileID": 8330365, "required": true },
+    { "projectID": 429235, "fileID": 7524151, "required": true },
+    { "projectID": 790626, "fileID": 10637105, "required": true },
+    { "projectID": 448233, "fileID": 10144400, "required": true }
   ],
   "overrides": "overrides"
 }
