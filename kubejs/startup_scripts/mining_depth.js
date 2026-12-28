@@ -1,6 +1,9 @@
-// 深いほど手掘りが遅くなる(地上世界のみ)
+// 深いほど手掘りが遅くなる(地上世界のみ)。機械や爆発で掘る抜け道も塞ぐ
 // 対象ブロックは kubejs/data/kubejs/tags/block/hard_at_depth.json
 const $BreakSpeed = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerEvent$BreakSpeed')
+const $Detonate = Java.loadClass('net.neoforged.neoforge.event.level.ExplosionEvent$Detonate')
+const $MobBreak = Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent')
+const $FakePlayer = Java.loadClass('net.neoforged.neoforge.common.util.FakePlayer')
 const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
 
@@ -15,16 +18,39 @@ const DEPTH_STEPS = [
   { below: -32, times: 50 }
 ]
 
-NativeEvents.onEvent($BreakSpeed, event => {
-  let pos = event.getPosition()
-  if (!pos.isPresent()) return
-  if (!event.getEntity().level.isOverworld()) return
-  if (!event.getState()[IS_TAG](HARD_AT_DEPTH)) return
+// 深い場所でも硬い石を壊せる爆発。TNTは雷のルーンで作る(recipes.js)
+const DEEP_BOMBS = ['minecraft:tnt', 'minecraft:tnt_minecart']
 
-  let y = pos.get().getY()
+// 掘る時間の倍率。硬くならない場所やブロックなら1
+function timesAt(level, state, y) {
+  if (!level.isOverworld()) return 1
+  if (!state[IS_TAG](HARD_AT_DEPTH)) return 1
   let times = 1
   for (let step of DEPTH_STEPS) {
     if (y < step.below) times = step.times
   }
-  if (times > 1) event.setNewSpeed(event.getNewSpeed() / times)
+  return times
+}
+
+NativeEvents.onEvent($BreakSpeed, event => {
+  let pos = event.getPosition()
+  if (!pos.isPresent()) return
+  let player = event.getEntity()
+  let times = timesAt(player.level, event.getState(), pos.get().getY())
+  if (times == 1) return
+  // デプロイヤーなどの機械は、硬い石をまったく掘れない
+  event.setNewSpeed(player instanceof $FakePlayer ? 0 : event.getNewSpeed() / times)
+})
+
+// クリーパーなど、TNT以外の爆発では硬い石は壊れない
+NativeEvents.onEvent($Detonate, event => {
+  let source = event.getExplosion().getDirectSourceEntity()
+  if (source != null && DEEP_BOMBS.includes(String(source.type))) return
+  let level = event.getLevel()
+  event.getAffectedBlocks().removeIf(pos => timesAt(level, level.getBlockState(pos), pos.getY()) > 1)
+})
+
+// ウィザーなどの体当たりでも壊れない
+NativeEvents.onEvent($MobBreak, event => {
+  if (timesAt(event.getEntity().level, event.getState(), event.getPos().getY()) > 1) event.setCanceled(true)
 })

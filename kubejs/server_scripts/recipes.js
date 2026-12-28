@@ -1,7 +1,9 @@
 ServerEvents.recipes(event => {
-  // 元のレシピを外す: 雷のルーンはCreateで作る。ドリルは深層の抜け道になるので試作1では作れない
+  // 元のレシピを外す: 雷のルーンはCreateで作る。ドリルとローラーは深層の抜け道になるので試作1では作れない
   event.remove({ id: 'irons_spellbooks:lightning_rune' })
   event.remove({ id: 'create:crafting/kinetics/mechanical_drill' })
+  event.remove({ id: 'create:crafting/kinetics/mechanical_roller' })
+  event.remove({ id: 'minecraft:tnt' })
 
   // 粗末な電池: 銅と亜鉛で紙をはさむ
   event.shaped('kubejs:crude_battery', ['C', 'P', 'Z'], {
@@ -34,6 +36,13 @@ ServerEvents.recipes(event => {
     results: [{ id: 'irons_spellbooks:lightning_rune' }],
     sequence: [step('create:pressing'), step('create:cutting'), step('create:pressing')]
   }).id('kubejs:lightning_rune')
+
+  // TNT: 真ん中の火薬が雷のルーンに変わる。深い石を壊せる唯一の爆弾
+  event.shaped('minecraft:tnt', ['GSG', 'SRS', 'GSG'], {
+    G: 'minecraft:gunpowder',
+    S: ['minecraft:sand', 'minecraft:red_sand'],
+    R: 'irons_spellbooks:lightning_rune'
+  }).id('kubejs:tnt')
 
   // 電池式の魔導書
   event.shapeless('kubejs:battery_grimoire', [

@@ -19,10 +19,11 @@ var StartupEvents = { registry: function (type, f) {
 var Java = { loadClass: function (n) {
   if (n.indexOf('TagKey') >= 0) return { create: function (r, id) { return id } }
   if (n.indexOf('BlockPos') >= 0) return function (x, y, z) { this.x = x; this.y = y; this.z = z }
+  if (n.indexOf('FakePlayer') >= 0) return function () {}
   return { BLOCK: 'block' }
 } }
-var NativeEvents = { onEvent: function (c, f) { H.speed = f } }
-var ISSEvents = { changeMana: function (f) { H.mana = f }, spellPreCast: function (t, f) { H.pre = f } }
+var NativeEvents = { onEvent: function (c, f) { if (!H.speed) H.speed = f } }
+var ISSEvents = { changeMana: function (f) { H.mana = f }, spellPreCast: function (t, f) { H.pre = f }, spellOnCast: function (f) { H.cast = f } }
 var ItemEvents = { dropped: function (id, f) { H.drop = f } }
 var PlayerEvents = { tick: function (f) { H.tick = f } }
 var ServerEvents = { recipes: function (f) { H.recipes = f } }

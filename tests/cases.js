@@ -74,8 +74,8 @@ check('掘れない物には不発', dig([1, 0, 0], 1, false), '不発')
 // --- レシピ ---
 function rec(x) { RECIPES.push(x); return { id: function (i) { x.rid = i } } }
 H.recipes({ remove: function (f) { REMOVED.push(f.id) }, custom: rec, shaped: function (o) { return rec({ out: o }) }, shapeless: function (o) { return rec({ out: o }) } })
-check('外したレシピ', REMOVED.length, 2)
-check('追加したレシピ', RECIPES.length, 4)
+check('外したレシピ', REMOVED.length, 4)
+check('追加したレシピ', RECIPES.length, 5)
 var asm = RECIPES.filter(function (r) { return r.type })[0]
 check('ルーンは3工程', asm.sequence.map(function (q) { return q.type }).join(), 'create:pressing,create:cutting,create:pressing')
 OUT.push(FAIL == 0 ? '全部OK' : FAIL + '件NG')

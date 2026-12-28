@@ -81,6 +81,7 @@ public class DenkiTest {
                 section("組立ライン", this::assembly);
                 section("電池とマナ", this::battery);
                 section("雷掘り", this::lightning);
+                section("機械と爆発の抜け道", this::loopholes);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
             } catch (Throwable t) {
@@ -335,6 +336,11 @@ public class DenkiTest {
         }
         eq("雷のルーンの作り方は組立ラインだけ", byResult.get("irons_spellbooks:lightning_rune"), "[kubejs:lightning_rune]");
         eq("ドリルは作れない", byResult.get("create:mechanical_drill"), "null");
+        eq("ローラーは作れない", byResult.get("create:mechanical_roller"), "null");
+        eq("TNTの作り方は雷のルーン入りだけ", byResult.get("minecraft:tnt"), "[kubejs:tnt]");
+        String g = "minecraft:gunpowder", d = "minecraft:sand";
+        eq("雷のルーンでTNTが作れる", idOf(craft(3, 3, g, d, g, d, "irons_spellbooks:lightning_rune", d, g, d, g)), "minecraft:tnt");
+        eq("元の材料ではTNTが作れない", idOf(craft(3, 3, g, d, g, d, g, d, g, d, g)), "minecraft:air");
         for (String need : new String[] { "irons_spellbooks:copper_spell_book", "create:copper_sheet", "create:zinc_ingot", "create:mechanical_press", "create:mechanical_saw", "create:depot" })
             ok("材料を作るレシピがある: " + need, byResult.containsKey(need));
     }
@@ -521,10 +527,18 @@ public class DenkiTest {
             clearDrops(level, new BlockPos(AX, 100, AZ));
         }
 
-        ready(-40);
-        boolean scroll = SpellRegistry.getSpell("irons_spellbooks:magic_missile").attemptInitiateCast(ItemStack.EMPTY, 1, level, player, CastSource.SCROLL, false, "mainhand");
-        tick(5);
-        note("巻物の魔法は電池なしで" + (scroll ? "撃てる(Iron's Spells本来の仕様)" : "撃てない"));
+        // 巻物も電池が要る
+        for (int charge : new int[] { 0, 200 }) {
+            ready(-40);
+            if (charge > 0) player.getInventory().setItem(3, battery(charge));
+            tick(20);
+            casts = 0;
+            MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+            SpellRegistry.getSpell("kubejs:lightning_dig").attemptInitiateCast(ItemStack.EMPTY, 1, level, player, CastSource.SCROLL, false, "mainhand");
+            tick(10);
+            if (charge == 0) eq("巻物も電池なしでは使えない", casts + "回 " + holes(c) + "個", "0回 0個");
+            else eq("巻物も電池があれば使えて、同じだけ減る", casts + "回 電池" + slot(3).getDamageValue() + " マナ" + (int) mana(), "1回 電池10 マナ100");
+        }
 
         ready(-40);
         player.setItemInHand(InteractionHand.OFF_HAND, battery(200));
@@ -607,6 +621,81 @@ public class DenkiTest {
         c = ready(-40);
         float one = speed(level, -40, Blocks.DEEPSLATE.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));
         note(String.format("Y-40の深層岩9個: 鉄つるはし%.0f秒、雷掘り1回(待ち時間1秒)。電池1個で最大180個", Math.ceil(1 / one) * 9 / 20));
+    }
+
+    // ---------- 機械と爆発 ----------
+
+    /** 高さ2の隙間だけある石のかたまりの中で爆発させ、壊れた数を返す */
+    int blast(int y, BlockState wall, java.util.function.Consumer<BlockPos> bomb, int wait) {
+        var c = new BlockPos(AX, y, AZ);
+        stand(level, AX, 180, AZ);
+        for (var p : BlockPos.betweenClosed(c.offset(-6, -6, -6), c.offset(6, 7, 6))) level.setBlock(p, wall, 2);
+        level.setBlock(c, Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(c.above(), Blocks.AIR.defaultBlockState(), 2);
+        bomb.accept(c);
+        tick(wait);
+        clearDrops(level, c);
+        int n = 0;
+        for (var p : BlockPos.betweenClosed(c.offset(-6, -6, -6), c.offset(6, 7, 6))) if (level.getBlockState(p).isAir()) n++;
+        return n - 2;
+    }
+
+    void creeper(BlockPos c) {
+        var e = net.minecraft.world.entity.EntityType.CREEPER.create(level);
+        e.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+        e.setPersistenceRequired(); // プレイヤーから遠くても消えないように
+        level.addFreshEntity(e);
+        e.ignite();
+    }
+
+    void loopholes() {
+        server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        server.setDifficulty(Difficulty.NORMAL, true); // ピースフルだとクリーパーが消える
+        var deep = Blocks.DEEPSLATE.defaultBlockState();
+        ok("クリーパーは地上の高さなら石を壊せる", blast(64, Blocks.STONE.defaultBlockState(), this::creeper, 60) > 0);
+        eq("クリーパーは深い石を壊せない", blast(-40, deep, this::creeper, 60), 0);
+        ok("深くても土は壊せる", blast(-40, Blocks.DIRT.defaultBlockState(), this::creeper, 60) > 0);
+        eq("火をつけた人のいない爆発でも深い石は壊れない", blast(-40, deep, c -> level.explode(null, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 6, Level.ExplosionInteraction.BLOCK), 5), 0);
+        int tnt = blast(-40, deep, c -> {
+            level.setBlock(c, Blocks.TNT.defaultBlockState(), 3);
+            net.minecraft.world.level.block.TntBlock.explode(level, c);
+            level.removeBlock(c, false);
+        }, 100);
+        ok("TNTは深い石を壊せる", tnt > 0);
+        note("TNT1個でY-40の深層岩が壊れる数: " + tnt + "個");
+        var wither = net.minecraft.world.entity.EntityType.WITHER.create(level);
+        ok("ウィザーは深い石を壊せない", !net.neoforged.neoforge.event.EventHooks.onEntityDestroyBlock(wither, new BlockPos(AX, -40, AZ), deep));
+        ok("ウィザーは地上の高さなら壊せる", net.neoforged.neoforge.event.EventHooks.onEntityDestroyBlock(wither, new BlockPos(AX, 64, AZ), deep));
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+
+        int top = deployer(100), low = deployer(-40);
+        ok("デプロイヤーは地上の高さなら石を掘れる", top > 0);
+        eq("デプロイヤーは深い石を掘れない(5分待っても)", low < 0 ? "掘れない" : low / 20.0 + "秒で掘れた", "掘れない");
+    }
+
+    /** つるはしを持たせたデプロイヤーが石を1個掘るまでのtick数。掘れなければ-1 */
+    int deployer(int y) {
+        var c = new BlockPos(AX, y, AZ);
+        stand(level, AX, 180, AZ);
+        for (var p : BlockPos.betweenClosed(c.offset(-3, -3, -3), c.offset(4, 3, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "setblock " + c.getX() + " " + y + " " + c.getZ() + " create:deployer[facing=east]{Mode:\"PUNCH\"}");
+        for (Direction d : new Direction[] { Direction.UP, Direction.NORTH }) { // 最高速の256RPMで回す
+            var m = c.relative(d);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "setblock " + m.getX() + " " + m.getY() + " " + m.getZ() + " create:creative_motor[facing=" + d.getOpposite().getName() + "]{ScrollValue:256}");
+        }
+        tick(5);
+        var h = level.getCapability(Capabilities.ItemHandler.BLOCK, c, Direction.WEST);
+        if (h == null) throw new IllegalStateException("デプロイヤーに持たせられない");
+        ItemStack rest = new ItemStack(Items.IRON_PICKAXE);
+        for (int s = 0; s < h.getSlots() && !rest.isEmpty(); s++) rest = h.insertItem(s, rest, false);
+        if (!rest.isEmpty()) throw new IllegalStateException("デプロイヤーがつるはしを受け取らない");
+        var target = c.east(2);
+        level.setBlock(target, Blocks.DEEPSLATE.defaultBlockState(), 3);
+        int n = 0;
+        while (n < 6000 && !level.getBlockState(target).isAir()) { tick(1); n++; }
+        for (var p : BlockPos.betweenClosed(c.offset(-3, -3, -3), c.offset(4, 3, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        clearDrops(level, c);
+        return n >= 6000 ? -1 : n;
     }
 
     void respawn() {
