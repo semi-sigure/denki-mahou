@@ -69,21 +69,12 @@ PlayerEvents.tick(event => {
 // マナの数字が0になるまでにはわずかな遅れがある。
 // その間に撃てないよう、唱える瞬間と唱えている間は電池の残量を直接確かめる
 function canPay(player, spellId, spellLevel, source) {
-  if (player.isCreative()) return true
-  if (!source.consumesMana() && !isScroll(source)) return true
+  // 巻物は使い切りなので、電池なしで使える(本来の仕様のまま)
+  if (!source.consumesMana() || player.isCreative()) return true
   if (player.magicData.getPlayerRecasts().hasRecastForSpell(spellId)) return true
   let spell = $SpellRegistry['getSpell(java.lang.String)'](spellId)
   return totalCharge(player) >= spell.getManaCost(spellLevel)
 }
-
-// 巻物は本来マナ不要だが、このmodpackでは電池が要る
-function isScroll(source) {
-  return String(source) == 'SCROLL'
-}
-
-ISSEvents.spellOnCast(event => {
-  if (isScroll(event.castSource) && !event.player.isCreative()) drainBatteries(event.player, event.manaCost)
-})
 
 function stopUnpaidCast(player) {
   let magic = player.magicData

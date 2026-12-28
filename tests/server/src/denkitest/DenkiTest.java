@@ -527,7 +527,7 @@ public class DenkiTest {
             clearDrops(level, new BlockPos(AX, 100, AZ));
         }
 
-        // 巻物も電池が要る
+        // 巻物は電池なしで使えて、電池も減らない
         for (int charge : new int[] { 0, 200 }) {
             ready(-40);
             if (charge > 0) player.getInventory().setItem(3, battery(charge));
@@ -536,8 +536,8 @@ public class DenkiTest {
             MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
             SpellRegistry.getSpell("kubejs:lightning_dig").attemptInitiateCast(ItemStack.EMPTY, 1, level, player, CastSource.SCROLL, false, "mainhand");
             tick(10);
-            if (charge == 0) eq("巻物も電池なしでは使えない", casts + "回 " + holes(c) + "個", "0回 0個");
-            else eq("巻物も電池があれば使えて、同じだけ減る", casts + "回 電池" + slot(3).getDamageValue() + " マナ" + (int) mana(), "1回 電池10 マナ100");
+            if (charge == 0) eq("巻物は電池なしでも使える", casts + "回 " + holes(c) + "個", "1回 9個");
+            else eq("巻物を使っても電池は減らない", casts + "回 電池" + slot(3).getDamageValue(), "1回 電池0");
         }
 
         ready(-40);
