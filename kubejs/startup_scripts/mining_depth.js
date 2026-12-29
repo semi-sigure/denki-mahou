@@ -32,6 +32,9 @@ function timesAt(level, state, y) {
   return times
 }
 
+// 硬い石の説明(hard_message.js)でも使う
+global.hardTimesAt = timesAt
+
 NativeEvents.onEvent($BreakSpeed, event => {
   let pos = event.getPosition()
   if (!pos.isPresent()) return

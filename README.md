@@ -22,7 +22,7 @@ Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定し�
 
 ### スクリプトが抜けることがある
 
-**CurseForgeのインポートでは、`.js` と `.snbt` のファイルが抜け落ちます。** このままだと電池・雷掘り・深さの硬さ・レシピ・クエストが全部入りません。インポート後に、このリポジトリの `kubejs` と `config` を、できたプロファイルのフォルダに上書きコピーしてから起動してください。
+**CurseForgeのインポートでは、`.js` と `.snbt` のファイルが抜け落ちます。** このままだと電池・轟雷穿・深さの硬さ・レシピ・クエストが全部入りません。インポート後に、このリポジトリの `kubejs` と `config` を、できたプロファイルのフォルダに上書きコピーしてから起動してください。
 
 ## 動作確認(チートありのワールドで5分)
 
@@ -54,11 +54,12 @@ Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定し�
 
 ## クエスト
 
-第1章「電気で魔法を撃つ」22個。電池→Create→雷のルーン→魔導書→雷掘り→深層、の順に案内します。
+- 第1章「電気で魔法を撃つ」: 電池→Create→雷のルーン→魔導書→轟雷穿→深層
+- 第2章「共鳴する深層」: 共鳴した敵→雷撃のルーン→攻撃魔法、巻物とインクの工業
 
-- 並びと課題: `config/ftbquests/quests/chapters/denki_de_mahou.snbt`
+- 並びと課題: `config/ftbquests/quests/chapters/`
 - 文章: `config/ftbquests/quests/lang/ja_jp.snbt`。翻訳するときは、同じ形で `en_us.snbt` などを横に作る。訳がない言語では日本語が出る
-- 雷掘りの達成は隠し進捗(`kubejs/data/kubejs/advancement`)で判定し、`lightning_dig.js` が付ける
+- 轟雷穿の達成は隠し進捗(`kubejs/data/kubejs/advancement`)で判定し、`lightning_dig.js` が付ける
 
 ## 自動テスト
 
@@ -73,7 +74,12 @@ python3 tests/server/run.py --mods "<modsフォルダ>" --accept-eula
 - 結果は `dist/test-server/report.md`。modやサーバー本体はこのリポジトリには入れない
 - 画面の表示、キー操作、Sodiumなど画面用のmodは確認できない
 
-`tests/mock.js` と `tests/cases.js` は計算だけを見る簡易版です。KubeJSの命令名の間違いは見つけられません。
+
+## 敵・武器・巻物
+
+- 共鳴した敵(`kubejs/server_scripts/resonance.js`): Y0より下のゾンビ・スケルトン・クリーパーの約2割。深層で20発撃つたびに1体寄ってくる。割合・威力・間隔はファイル先頭の `RESONANCE` で変えられる
+- 帯電剣(`charged_sword.js`): 威力4。電池があれば7になり、1発で電池を2使う
+- 巻物とインク(`scroll_industry.js`): 巻物はミキサーで等級どおりのインクに戻る。レア以上のインクは組立ラインでしか作れない(6→12→30工程)
 
 ## 塞いである抜け道
 

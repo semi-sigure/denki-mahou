@@ -3,6 +3,19 @@
   "item.kubejs.rune_plate": "Rune Plate",
   "item.kubejs.incomplete_lightning_rune": "Incomplete Lightning Rune",
   "item.kubejs.battery_grimoire": "Battery Grimoire",
-  "spell.kubejs.lightning_dig": "Lightning Dig",
-  "spell.kubejs.lightning_dig.guide": "Shatters a 3x3 face of stone at any depth."
+  "spell.kubejs.lightning_dig": "Thunder Bore",
+  "spell.kubejs.lightning_dig.guide": "Shatters a 3x3 face of stone at any depth.",
+  "item.kubejs.charged_sword": "Charged Sword",
+  "item.kubejs.resonant_crystal": "Resonant Crystal",
+  "item.kubejs.resonant_plate": "Resonant Plate",
+  "item.kubejs.incomplete_storm_rune": "Incomplete Storm Rune",
+  "item.kubejs.storm_rune": "Storm Rune",
+  "item.kubejs.storm_grimoire": "Storm Grimoire",
+  "item.kubejs.incomplete_rare_ink": "Incomplete Rare Ink",
+  "item.kubejs.incomplete_epic_ink": "Incomplete Epic Ink",
+  "item.kubejs.incomplete_legendary_ink": "Incomplete Legendary Ink",
+  "entity.kubejs.resonant": "Resonant %s",
+  "message.kubejs.hard": "Stone is harder at this depth (%sx dig time)",
+  "message.kubejs.too_hard": "This stone is far too hard (%sx dig time). Magic could shatter it",
+  "message.kubejs.resonance": "Something was drawn to the resonance..."
 }

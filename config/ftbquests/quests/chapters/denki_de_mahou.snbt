@@ -314,5 +314,19 @@
 			x: 30.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["2000000000000004"]
+			id: "2000000000000017"
+			optional: true
+			rewards: [
+				{ count: 4, id: "400000000000002D", item: { count: 1, id: "minecraft:cooked_beef" }, type: "item" }
+				{ id: "400000000000002E", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000001A", item: { count: 1, id: "kubejs:charged_sword" }, type: "item" }
+			]
+			x: 7.5d
+			y: -4.0d
+		}
 	]
 }

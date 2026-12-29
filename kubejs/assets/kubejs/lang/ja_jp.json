@@ -3,6 +3,19 @@
   "item.kubejs.rune_plate": "ルーン基板",
   "item.kubejs.incomplete_lightning_rune": "作りかけの雷のルーン",
   "item.kubejs.battery_grimoire": "電池式の魔導書",
-  "spell.kubejs.lightning_dig": "雷掘り",
-  "spell.kubejs.lightning_dig.guide": "見ている面を3x3で砕く。深い石も普通に掘れる。"
+  "spell.kubejs.lightning_dig": "轟雷穿",
+  "spell.kubejs.lightning_dig.guide": "ごうらいせん。見ている面を3x3で砕く。深い石も普通に掘れる。",
+  "item.kubejs.charged_sword": "帯電剣",
+  "item.kubejs.resonant_crystal": "共鳴結晶",
+  "item.kubejs.resonant_plate": "共鳴基板",
+  "item.kubejs.incomplete_storm_rune": "作りかけの雷撃のルーン",
+  "item.kubejs.storm_rune": "雷撃のルーン",
+  "item.kubejs.storm_grimoire": "電池式の魔導書・改",
+  "item.kubejs.incomplete_rare_ink": "精製中のレアインク",
+  "item.kubejs.incomplete_epic_ink": "精製中のエピックインク",
+  "item.kubejs.incomplete_legendary_ink": "精製中のレジェンダリーインク",
+  "entity.kubejs.resonant": "共鳴した%s",
+  "message.kubejs.hard": "この深さの石は硬い（掘る時間 %s倍）",
+  "message.kubejs.too_hard": "石が硬すぎる（掘る時間 %s倍）。魔法なら砕ける",
+  "message.kubejs.resonance": "結晶の震えに、何かが引き寄せられた……"
 }

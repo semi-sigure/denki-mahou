@@ -7,7 +7,27 @@ StartupEvents.registry('item', event => {
   event.create('rune_plate')
   event.create('incomplete_lightning_rune', 'create:sequenced_assembly')
 
-  // 最初から「雷掘り」が入った魔導書
+  // 最初から「轟雷穿」が入った魔導書
   event.create('battery_grimoire', 'irons_spells_js:spellbook')
     .addSpell('kubejs:lightning_dig', 1)
+
+  // 攻撃魔法を覚えるまでのつなぎの剣。電池を持っていると電気が乗る(charged_sword.js)
+  event.create('charged_sword', 'sword').tier('iron').attackDamageBaseline(1)
+
+  // 共鳴した敵が落とす結晶と、2つ目のルーン
+  event.create('resonant_crystal')
+  event.create('resonant_plate')
+  event.create('incomplete_storm_rune', 'create:sequenced_assembly')
+  event.create('storm_rune')
+
+  // 攻撃魔法も入った魔導書
+  event.create('storm_grimoire', 'irons_spells_js:spellbook')
+    .setMaxSpellSlots(5)
+    .addSpell('kubejs:lightning_dig', 1)
+    .addSpell('irons_spellbooks:lightning_lance', 1)
+
+  // 上位インクの作りかけ
+  event.create('incomplete_rare_ink', 'create:sequenced_assembly')
+  event.create('incomplete_epic_ink', 'create:sequenced_assembly')
+  event.create('incomplete_legendary_ink', 'create:sequenced_assembly')
 })

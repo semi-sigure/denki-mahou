@@ -1,0 +1,201 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "kyoumei_suru_shinsou"
+	group: ""
+	icon: { id: "kubejs:resonant_crystal" }
+	id: "1000000000000002"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["2000000000000012"]
+			icon: { id: "minecraft:creeper_head" }
+			id: "2000000000000018"
+			rewards: [
+				{ count: 8, id: "400000000000002F", item: { count: 1, id: "minecraft:cooked_beef" }, type: "item" }
+				{ count: 1, id: "4000000000000030", item: { count: 1, id: "minecraft:shield" }, type: "item" }
+				{ id: "4000000000000031", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "300000000000001B", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000018"]
+			id: "2000000000000019"
+			rewards: [
+				{ count: 2, id: "4000000000000032", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+				{ id: "4000000000000033", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "300000000000001C", item: { count: 1, id: "kubejs:resonant_crystal" }, type: "item" }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000019"]
+			id: "200000000000001A"
+			rewards: [
+				{ count: 4, id: "4000000000000034", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
+				{ id: "4000000000000035", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000001D", item: { count: 1, id: "kubejs:resonant_plate" }, type: "item" }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000001A"]
+			id: "200000000000001B"
+			rewards: [
+				{ count: 1, id: "4000000000000036", item: { count: 1, id: "kubejs:resonant_crystal" }, type: "item" }
+				{ id: "4000000000000037", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "300000000000001E", item: { count: 1, id: "kubejs:storm_rune" }, type: "item" }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000001B"]
+			id: "200000000000001C"
+			rewards: [
+				{ count: 4, id: "4000000000000038", item: { count: 1, id: "kubejs:crude_battery" }, type: "item" }
+				{ id: "4000000000000039", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "300000000000001F", item: { count: 1, id: "kubejs:storm_grimoire" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000019"]
+			id: "200000000000001D"
+			rewards: [
+				{ count: 8, id: "400000000000003A", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+				{ id: "400000000000003B", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000020", item: { count: 1, id: "create:mechanical_mixer" }, type: "item" }
+				{ count: 1L, id: "3000000000000021", item: { count: 1, id: "create:basin" }, type: "item" }
+			]
+			x: 5.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["200000000000001D"]
+			id: "200000000000001E"
+			optional: true
+			rewards: [
+				{ count: 4, id: "400000000000003C", item: { count: 1, id: "minecraft:glass_bottle" }, type: "item" }
+				{ id: "400000000000003D", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000022", item: { count: 1, id: "irons_spellbooks:arcane_essence" }, type: "item" }
+			]
+			x: 7.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["200000000000001D"]
+			id: "200000000000001F"
+			optional: true
+			rewards: [
+				{ count: 1, id: "400000000000003E", item: { count: 1, id: "kubejs:resonant_crystal" }, type: "item" }
+				{ id: "400000000000003F", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000023", item: { count: 1, id: "irons_spellbooks:uncommon_ink" }, type: "item" }
+			]
+			x: 7.5d
+			y: 4.5d
+		}
+		{
+			dependencies: ["200000000000001F"]
+			id: "2000000000000020"
+			optional: true
+			rewards: [
+				{ count: 8, id: "4000000000000040", item: { count: 1, id: "minecraft:paper" }, type: "item" }
+				{ id: "4000000000000041", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000024", item: { count: 1, id: "irons_spellbooks:scroll_forge" }, type: "item" }
+			]
+			x: 10.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["200000000000001F"]
+			id: "2000000000000021"
+			optional: true
+			rewards: [
+				{ count: 2, id: "4000000000000042", item: { count: 1, id: "kubejs:resonant_crystal" }, type: "item" }
+				{ id: "4000000000000043", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000025", item: { count: 1, id: "irons_spellbooks:rare_ink" }, type: "item" }
+			]
+			x: 10.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["2000000000000021"]
+			id: "2000000000000022"
+			optional: true
+			rewards: [
+				{ count: 4, id: "4000000000000044", item: { count: 1, id: "kubejs:resonant_crystal" }, type: "item" }
+				{ id: "4000000000000045", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000026", item: { count: 1, id: "irons_spellbooks:epic_ink" }, type: "item" }
+			]
+			x: 12.5d
+			y: 4.5d
+		}
+		{
+			dependencies: ["2000000000000022"]
+			id: "2000000000000023"
+			optional: true
+			rewards: [
+				{ count: 16, id: "4000000000000046", item: { count: 1, id: "minecraft:experience_bottle" }, type: "item" }
+				{ id: "4000000000000047", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "3000000000000027", item: { count: 1, id: "irons_spellbooks:legendary_ink" }, type: "item" }
+			]
+			x: 15.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["200000000000001C"]
+			icon: { id: "minecraft:writable_book" }
+			id: "2000000000000024"
+			rewards: [
+				{ id: "4000000000000048", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "3000000000000028", type: "checkmark" }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+	]
+}

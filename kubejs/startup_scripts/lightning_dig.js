@@ -1,4 +1,4 @@
-// 魔法「雷掘り」: 見ている面を3x3で掘る。レベル1ごとに奥行き+1
+// 魔法「轟雷穿」: 見ている面を3x3で掘る。レベル1ごとに奥行き+1
 const $DigTagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $DigRegistries = Java.loadClass('net.minecraft.core.registries.Registries')
 const $DigBlockPos = Java.loadClass('net.minecraft.core.BlockPos')

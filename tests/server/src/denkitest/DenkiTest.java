@@ -70,6 +70,7 @@ public class DenkiTest {
     ServerLevel level;
     ServerPlayer player;
     EmbeddedChannel channel;
+    String actionBar; // 画面下に最後に出た説明
     Float shownMana; // 画面側へ最後に送られたマナ
     final List<Map<String, Object>> results = new ArrayList<>();
     final List<String> info = new ArrayList<>();
@@ -78,6 +79,9 @@ public class DenkiTest {
 
     public DenkiTest() {
         NeoForge.EVENT_BUS.addListener(SpellOnCastEvent.class, e -> casts++);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post.class, e -> {
+            if (e.getEntity() == player && e.getSource().getEntity() != null && resonant(e.getSource().getEntity()) && !e.getSource().getMsgId().equals("mob")) magicHits.add(e.getNewDamage());
+        });
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> {
             server = e.getServer();
             level = server.overworld();
@@ -87,7 +91,12 @@ public class DenkiTest {
                 section("レシピ", this::recipes);
                 section("組立ライン", this::assembly);
                 section("電池とマナ", this::battery);
-                section("雷掘り", this::lightning);
+                section("轟雷穿", this::lightning);
+                section("硬い石の説明", this::hardMessage);
+                section("帯電剣", this::sword);
+                section("共鳴した敵", this::resonance);
+                section("雷撃のルーンと攻撃魔法", this::storm);
+                section("巻物とインクの工業", this::scrolls);
                 section("機械と爆発の抜け道", this::loopholes);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
@@ -157,6 +166,7 @@ public class DenkiTest {
         if (channel == null) return;
         channel.runPendingTasks();
         for (Object o; (o = channel.readOutbound()) != null; ) {
+            if (o instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket c && c.overlay()) actionBar = c.content().toString();
             if (o instanceof ClientboundCustomPayloadPacket p && p.payload().getClass().getSimpleName().equals("SyncManaPacket")) {
                 try {
                     // このパケットは送信の瞬間に MagicData のマナを読む
@@ -369,9 +379,10 @@ public class DenkiTest {
         for (Direction d : Direction.Plane.HORIZONTAL) level.setBlock(saw.relative(d), motor.setValue(BlockStateProperties.FACING, d.getOpposite()), 3);
         tick(20);
 
-        ItemStack now = item("kubejs:rune_plate");
+        for (String[] line : new String[][] { { "kubejs:rune_plate", "irons_spellbooks:lightning_rune", "9" }, { "kubejs:resonant_plate", "kubejs:storm_rune", "15" } }) {
+        ItemStack now = item(line[0]);
         int steps = 0, ticks = 0;
-        while (!idOf(now).equals("irons_spellbooks:lightning_rune") && steps < 12) {
+        while (!idOf(now).equals(line[1]) && steps < 20) {
             boolean cut = steps % 3 == 1;
             var before = now.copy();
             var h = level.getCapability(Capabilities.ItemHandler.BLOCK, cut ? saw : depot, Direction.UP);
@@ -393,8 +404,9 @@ public class DenkiTest {
             now = got;
             steps++;
         }
-        eq("プレス→のこぎり→プレスを3周で雷のルーン", idOf(now) + " " + steps + "工程", "irons_spellbooks:lightning_rune 9工程");
-        note("雷のルーン1個の加工時間(最低速の16RPM、運ぶ時間を除く): " + ticks / 20 + "秒");
+        eq("プレス→のこぎり→プレスで " + line[1], idOf(now) + " " + steps + "工程", line[1] + " " + line[2] + "工程");
+        note(line[1] + " 1個の加工時間(最低速の16RPM、運ぶ時間を除く): " + ticks / 20 + "秒");
+        }
     }
 
     // ---------- 電池とマナ ----------
@@ -555,7 +567,7 @@ public class DenkiTest {
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
     }
 
-    // ---------- 雷掘り ----------
+    // ---------- 轟雷穿 ----------
 
     void lightning() {
         var c = ready(-40);
@@ -628,7 +640,337 @@ public class DenkiTest {
         // 参考: つるはしとの比較(深層岩を27個)
         c = ready(-40);
         float one = speed(level, -40, Blocks.DEEPSLATE.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));
-        note(String.format("Y-40の深層岩9個: 鉄つるはし%.0f秒、雷掘り1回(待ち時間1秒)。電池1個で最大180個", Math.ceil(1 / one) * 9 / 20));
+        note(String.format("Y-40の深層岩9個: 鉄つるはし%.0f秒、轟雷穿1回(待ち時間1秒)。電池1個で最大180個", Math.ceil(1 / one) * 9 / 20));
+    }
+
+    // ---------- 硬い石の説明 ----------
+
+    String clickMessage(int y, BlockState s) {
+        ready(y);
+        var p = new BlockPos(AX + 2, y, AZ);
+        level.setBlock(p, s, 2);
+        tick(70);
+        actionBar = null;
+        player.gameMode.handleBlockBreakAction(p, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, Direction.WEST, level.getMaxBuildHeight(), 1);
+        tick(1);
+        player.gameMode.handleBlockBreakAction(p, ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, Direction.WEST, level.getMaxBuildHeight(), 2);
+        return actionBar == null ? "なし" : actionBar.contains("too_hard") ? "硬すぎる" : actionBar.contains("kubejs.hard") ? "硬い" : actionBar;
+    }
+
+    void hardMessage() {
+        var stone = Blocks.STONE.defaultBlockState();
+        eq("Y16では説明が出ない", clickMessage(16, stone), "なし");
+        eq("Y10では「硬い」と出る", clickMessage(10, stone), "硬い");
+        eq("Y-10では「硬すぎる。魔法なら」と出る", clickMessage(-10, stone), "硬すぎる");
+        ok("掘る時間の倍率も出る(20倍)", actionBar != null && actionBar.contains("20"));
+        eq("深くても土では出ない", clickMessage(-10, Blocks.DIRT.defaultBlockState()), "なし");
+    }
+
+    // ---------- 帯電剣 ----------
+
+    net.minecraft.world.entity.LivingEntity mob(String type, double dx) {
+        var e = (net.minecraft.world.entity.LivingEntity) BuiltInRegistries.ENTITY_TYPE.get(id(type)).create(level);
+        e.moveTo(player.getX() + dx, player.getY(), player.getZ(), 90, 0);
+        level.addFreshEntity(e);
+        return e;
+    }
+
+    float hit(ItemStack sword, int charge, int wait) {
+        player.getInventory().clearContent();
+        player.getInventory().selected = 0;
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        if (charge > 0) player.getInventory().setItem(3, battery(charge));
+        var golem = mob("minecraft:iron_golem", 2);
+        ((net.minecraft.world.entity.Mob) golem).setNoAi(true);
+        tick(30);
+        if (wait == 0) { player.attack(golem); golem.invulnerableTime = 0; golem.setHealth(golem.getMaxHealth()); }
+        float before = golem.getHealth();
+        player.attack(golem);
+        float d = before - golem.getHealth();
+        slowed = golem.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+        golem.discard();
+        tick(2);
+        return d;
+    }
+    boolean slowed;
+
+    void sword() {
+        eq("銅・レッドストーン・棒で帯電剣", idOf(craft(2, 3, "minecraft:copper_ingot", "minecraft:redstone", "minecraft:copper_ingot", "", "minecraft:stick", "")), "kubejs:charged_sword");
+        ready(100);
+        eq("電池なしの威力は4(木の剣と同じ)", hit(item("kubejs:charged_sword"), 0, 30), 4.0f);
+        ok("電池なしでは痺れない", !slowed);
+        eq("電池ありの威力は7", hit(item("kubejs:charged_sword"), 200, 30), 7.0f);
+        ok("電池ありなら相手が痺れる", slowed);
+        eq("1発で電池が2減る", slot(3).getDamageValue(), 2);
+        eq("ほかの剣には電気が乗らない", hit(new ItemStack(Items.IRON_SWORD), 200, 30), 6.0f);
+        eq("ほかの剣では電池が減らない", slot(3).getDamageValue(), 0);
+        float spam = hit(item("kubejs:charged_sword"), 200, 0);
+        ok("連打の弱い一撃には乗らない(" + spam + ")", spam < 2 && slot(3).getDamageValue() == 2);
+        player.getInventory().clearContent();
+    }
+
+    // ---------- 共鳴した敵 ----------
+
+    /** KubeJSの persistentData は本体の物とは別の入れ物 */
+    net.minecraft.nbt.CompoundTag kjsData() { return ((dev.latvian.mods.kubejs.core.WithPersistentData) player).kjs$getPersistentData(); }
+    static boolean resonant(Entity e) { return e.getTags().contains("kubejs_resonant"); }
+    void clearMobs() { for (var e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.monster.Monster) toRemove.add(e); toRemove.forEach(Entity::discard); toRemove.clear(); tick(2); }
+    final List<Entity> toRemove = new ArrayList<>();
+
+    int countResonant(String type, int y, int n) {
+        stand(level, AX, 180, AZ);
+        int r = 0;
+        for (int i = 0; i < n; i++) {
+            var e = BuiltInRegistries.ENTITY_TYPE.get(id(type)).create(level);
+            e.moveTo(AX + 0.5, y, AZ + 0.5);
+            level.addFreshEntity(e);
+            if (resonant(e)) r++;
+            e.discard();
+        }
+        return r;
+    }
+
+    void resonance() {
+        server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        server.setDifficulty(Difficulty.NORMAL, true);
+        level.setDayTime(18000);
+        ready(-40);
+        kjsData().putInt("kubejs_resonance_shots", 0);
+        for (String t : new String[] { "zombie", "skeleton", "creeper" }) {
+            int deep = countResonant("minecraft:" + t, -40, 400);
+            ok(t + ": 深層では約2割が共鳴する(" + deep / 4 + "%)", deep > 48 && deep < 115);
+            eq(t + ": 地上では共鳴しない", countResonant("minecraft:" + t, 64, 200), 0);
+        }
+        eq("クモなど対象外は共鳴しない", countResonant("minecraft:spider", -40, 200), 0);
+
+        // 実際に撃ってくるか、強すぎないか。広い部屋で10秒
+        for (String t : new String[] { "zombie", "skeleton" }) {
+            var c = new BlockPos(AX, -40, AZ);
+            for (var p : BlockPos.betweenClosed(c.offset(-12, -1, -6), c.offset(12, 5, 6))) level.setBlock(p, p.getY() == -41 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            clearMobs();
+            player.getInventory().clearContent();
+            stand(level, AX - 4, -40, AZ);
+            player.setHealth(20);
+            tick(70);
+            var m = (net.minecraft.world.entity.Mob) mob("minecraft:" + t, 7);
+            m.discard();
+            m = (net.minecraft.world.entity.Mob) BuiltInRegistries.ENTITY_TYPE.get(id("minecraft:" + t)).create(level);
+            m.moveTo(player.getX() + 7, -40, player.getZ(), 90, 0);
+            m.addTag("kubejs_resonant");
+            level.addFreshEntity(m);
+            m.setTarget(player);
+            casts = 0;
+            magicHits.clear();
+            for (int i = 0; i < 300; i++) { m.setTarget(player); player.setHealth(20); player.getFoodData().setFoodLevel(20); tick(1); }
+            float sum = 0; for (float f : magicHits) sum += f;
+            ok(t + ": 魔法を撃って当ててくる(15秒で" + magicHits.size() + "回)", !magicHits.isEmpty());
+            ok(t + ": 15秒の魔法の合計は体力20以下(" + sum + ")", sum <= 20);
+            note("共鳴した" + t + "の魔法: 15秒で" + magicHits.size() + "回 1回最大" + magicHits.stream().max(Float::compare).orElse(0f) + " 合計" + sum);
+            ok(t + ": 名前が「共鳴した」になる", m.getCustomName() != null && m.getCustomName().toString().contains("entity.kubejs.resonant"));
+            clearDrops(level, c);
+            m.setHealth(1);
+            m.hurt(level.damageSources().playerAttack(player), 100);
+            tick(25);
+            int drop = level.getEntitiesOfClass(ItemEntity.class, new AABB(c).inflate(16)).stream().filter(e -> idOf(e.getItem()).equals("kubejs:resonant_crystal")).mapToInt(e -> e.getItem().getCount()).sum() + player.getInventory().countItem(item("kubejs:resonant_crystal").getItem());
+            eq(t + ": 倒すと共鳴結晶を1個落とす", drop, 1);
+            clearDrops(level, c);
+        }
+
+        // 保存して読み込み直しても魔法を撃てるか(行動は保存されないので付け直しが要る)
+        var z = (net.minecraft.world.entity.Mob) BuiltInRegistries.ENTITY_TYPE.get(id("minecraft:zombie")).create(level);
+        z.moveTo(AX, -40, AZ, 0, 0);
+        z.addTag("kubejs_resonant");
+        level.addFreshEntity(z);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        z.save(tag);
+        z.discard();
+        tick(2);
+        var back = (net.minecraft.world.entity.Mob) net.minecraft.world.entity.EntityType.create(tag, level).orElseThrow();
+        level.addFreshEntity(back);
+        ok("読み込み直しても魔法の行動が付く", back.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof io.redspace.ironsspellbooks.entity.mobs.goals.WizardAttackGoal));
+        back.discard();
+
+        var cr = (net.minecraft.world.entity.monster.Creeper) net.minecraft.world.entity.EntityType.CREEPER.create(level);
+        cr.moveTo(AX, -40, AZ, 0, 0);
+        cr.addTag("kubejs_resonant");
+        level.addFreshEntity(cr);
+        ok("共鳴したクリーパーは帯電している", cr.isPowered());
+        cr.discard();
+
+        for (double far : new double[] { 1, 3 }) {
+            stand(level, AX - 4, -40, AZ);
+            player.setHealth(20);
+            tick(70);
+            var b = (net.minecraft.world.entity.monster.Creeper) net.minecraft.world.entity.EntityType.CREEPER.create(level);
+            b.moveTo(player.getX() + far, -40, player.getZ(), 0, 0);
+            b.addTag("kubejs_resonant");
+            level.addFreshEntity(b);
+            b.ignite();
+            float low = 20;
+            for (int i = 0; i < 45 && !player.isDeadOrDying(); i++) { tick(1); low = Math.min(low, player.getHealth()); }
+            ok("帯電クリーパーの爆発に、体力満タン・防具なしで耐える(" + (int) far + "マス、残り" + low + ")", low > 0 && low < 20);
+            player.setHealth(20);
+        }
+
+        // 20発で寄ってくる
+        clearMobs();
+        var c = ready(-40);
+        kjsData().putInt("kubejs_resonance_shots", 0);
+        int at = 0;
+        for (int i = 1; i <= 25 && at == 0; i++) {
+            for (var p : BlockPos.betweenClosed(c.offset(-9, -1, -9), c.offset(9, 4, 9))) level.setBlock(p, p.getY() == -41 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            for (var p : BlockPos.betweenClosed(c.offset(3, 0, -1), c.offset(3, 3, 1))) level.setBlock(p, Blocks.DEEPSLATE.defaultBlockState(), 2);
+            player.getInventory().setItem(3, battery(200));
+            stand(level, AX, -40, AZ);
+            look(Direction.EAST);
+            player.setHealth(20);
+            MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+            tick(12);
+            press();
+            for (var e : level.getAllEntities()) if (resonant(e)) at = i;
+        }
+        eq("深層で20発撃つと共鳴した敵が現れる", at, 20);
+        clearMobs();
+
+        // 地上では何発撃っても来ない
+        c = ready(64);
+        kjsData().putInt("kubejs_resonance_shots", 19);
+        player.getInventory().setItem(3, battery(200));
+        tick(25);
+        press();
+        eq("地上で撃っても回数は増えない", kjsData().getInt("kubejs_resonance_shots"), 19);
+        kjsData().putInt("kubejs_resonance_shots", 0);
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        player.setHealth(20);
+    }
+    final List<Float> magicHits = new ArrayList<>();
+
+    // ---------- 雷撃のルーン ----------
+
+    void storm() {
+        String k = "kubejs:resonant_crystal", r = "irons_spellbooks:lightning_rune";
+        eq("共鳴結晶4個と雷のルーンで共鳴基板", idOf(craft(3, 3, "", k, "", k, r, k, "", k, "")), "kubejs:resonant_plate");
+        var book = craft(2, 1, "kubejs:battery_grimoire", "kubejs:storm_rune");
+        eq("電池式の魔導書を改にできる", idOf(book), "kubejs:storm_grimoire");
+        var spells = io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(book).getActiveSpells().stream().map(x -> x.getSpell().getSpellId() + x.getLevel()).sorted().toList();
+        eq("改には2つの魔法が入っている", spells, "[irons_spellbooks:lightning_lance1, kubejs:lightning_dig1]");
+
+        ready(100);
+        var old = Utils.getPlayerSpellbookStack(player);
+        Utils.setPlayerSpellbookStack(player, book);
+        player.getInventory().setItem(3, battery(200));
+        MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+        for (var p : BlockPos.betweenClosed(new BlockPos(AX - 3, 99, AZ - 3), new BlockPos(AX + 14, 106, AZ + 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        var golem = (net.minecraft.world.entity.Mob) mob("minecraft:iron_golem", 7.3); // 弾は1tickに3マス進む。区切りと重ならない距離に置く
+        golem.setNoAi(true); golem.setNoGravity(true);
+        look(Direction.EAST);
+        tick(30);
+        SpellRegistry.getSpell("irons_spellbooks:lightning_lance").attemptInitiateCast(ItemStack.EMPTY, 1, level, player, CastSource.SPELLBOOK, true, "mainhand");
+        tick(80);
+        float d = golem.getMaxHealth() - golem.getHealth();
+        ok("ライトニングランスが当たる(威力" + d + ")", d > 5);
+        eq("1発で電池が50減る", slot(3).getDamageValue(), 50);
+        note("ライトニングランス: 威力" + d + "、電池1個で4発、待ち時間8秒");
+        golem.discard();
+        Utils.setPlayerSpellbookStack(player, old);
+        player.getInventory().clearContent();
+    }
+
+    // ---------- 巻物とインク ----------
+
+    static final String[] RANKS = { "common", "uncommon", "rare", "epic", "legendary" };
+
+    ItemStack scroll(io.redspace.ironsspellbooks.api.spells.AbstractSpell sp, int lv) {
+        var s = item("irons_spellbooks:scroll");
+        io.redspace.ironsspellbooks.api.spells.ISpellContainer.createScrollContainer(sp, lv, s);
+        return s;
+    }
+
+    void scrolls() {
+        var rm = server.getRecipeManager();
+        // 全部の巻物が、本物の等級と同じインクに戻るか
+        var ing = new HashMap<String, net.minecraft.world.item.crafting.Ingredient>();
+        for (String r : RANKS) rm.byKey(id("kubejs:scroll_to_" + r + "_ink")).ifPresent(h -> ing.put(r, h.value().getIngredients().get(0)));
+        eq("5等級ぶんのレシピがある", ing.size(), 5);
+        int n = 0;
+        var wrong = new ArrayList<String>();
+        for (var sp : SpellRegistry.REGISTRY) {
+            if (sp.getSpellId().equals("irons_spellbooks:none") || sp.getSpellId().startsWith("kubejs:")) continue;
+            for (int lv = 1; lv <= sp.getMaxLevel(); lv++) {
+                n++;
+                var s = scroll(sp, lv);
+                var hits = Arrays.stream(RANKS).filter(r -> ing.containsKey(r) && ing.get(r).test(s)).toList();
+                String want = "[" + sp.getRarity(lv).name().toLowerCase() + "]";
+                if (!hits.toString().equals(want)) wrong.add(sp.getSpellId() + lv + "=" + hits + "≠" + want);
+            }
+        }
+        ok("巻物" + n + "種類すべてが、本物の等級どおりのインクになる " + (wrong.size() > 6 ? wrong.size() + "件ちがう " + wrong.subList(0, 6) : wrong), wrong.isEmpty() && n > 100);
+        ok("無地の巻物は対象外", ing.values().stream().noneMatch(i -> i.test(item("irons_spellbooks:scroll"))));
+
+        for (String r : new String[] { "uncommon", "rare", "epic", "legendary" })
+            ok("大釜では" + r + "インクを作れない", rm.byKey(id("irons_spellbooks:alchemist_cauldron/brew_" + r + "_ink")).isEmpty());
+
+        // 本物のミキサーで混ぜる
+        var fire = SpellRegistry.getSpell("irons_spellbooks:fireball");
+        var top = mix(new ItemStack[] { scroll(fire, fire.getMaxLevel()) }, "minecraft:water", 250);
+        eq("ミキサーで最高レベルの火球の巻物を戻す", top, "irons_spellbooks:arcane_essence irons_spellbooks:legendary_ink250");
+        eq("ミキサーで共鳴結晶からコモンインク", mix(new ItemStack[] { item("kubejs:resonant_crystal"), new ItemStack(Items.BLACK_DYE) }, "minecraft:water", 250), "irons_spellbooks:common_ink250");
+        eq("ミキサーでコモンからアンコモンインク", mix(new ItemStack[] { item("kubejs:resonant_crystal"), item("create:copper_sheet") }, "irons_spellbooks:common_ink", 500), "irons_spellbooks:uncommon_ink250");
+
+        // 上位インクの組立ラインを、工程の順に最後までたどる
+        line("rare", "uncommon", 6);
+        line("epic", "rare", 12);
+        line("legendary", "epic", 30);
+    }
+
+    /** ミキサーと大鍋を置いて混ぜ、出来た物を返す */
+    String mix(ItemStack[] in, String fluid, int amount) {
+        var c = new BlockPos(AX, 120, AZ + 6);
+        stand(level, AX, 128, AZ);
+        for (var p : BlockPos.betweenClosed(c.offset(-3, -1, -3), c.offset(3, 5, 3))) level.setBlock(p, p.getY() == 119 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        clearDrops(level, c); // 前の材料が大鍋に落ちて戻らないように
+        level.setBlock(c, block("create:basin").defaultBlockState(), 3);
+        level.setBlock(c.above(2), block("create:mechanical_mixer").defaultBlockState(), 3);
+        // ミキサーは歯車で回る。となりに大きさの同じ歯車を置き、その上からモーターで回す
+        level.setBlock(c.above(2).east(), block("create:cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y), 3);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "setblock " + (c.getX() + 1) + " " + (c.getY() + 3) + " " + c.getZ() + " create:creative_motor[facing=down]{ScrollValue:128}");
+        tick(10);
+        var items = level.getCapability(Capabilities.ItemHandler.BLOCK, c, Direction.UP);
+        var tank = level.getCapability(Capabilities.FluidHandler.BLOCK, c, Direction.UP);
+        for (int i = 0; i < in.length; i++) {
+            var rest = in[i].copy();
+            for (int s = 0; s < items.getSlots() && !rest.isEmpty(); s++) rest = items.insertItem(s, rest, false);
+            if (!rest.isEmpty()) return "大鍋に入らない";
+        }
+        tank.fill(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(id(fluid)), amount), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        var first = contents(items, tank);
+        for (int i = 0; i < 1200 && contents(items, tank).equals(first); i++) tick(1);
+        tick(5);
+        var got = contents(items, tank);
+        return got.equals(first) ? "60秒待っても混ざらない" : got;
+    }
+    String contents(net.neoforged.neoforge.items.IItemHandler items, net.neoforged.neoforge.fluids.capability.IFluidHandler tank) {
+        var l = new TreeSet<String>();
+        for (int s = 0; s < items.getSlots(); s++) if (!items.getStackInSlot(s).isEmpty()) l.add(idOf(items.getStackInSlot(s)));
+        for (int s = 0; s < tank.getTanks(); s++) if (!tank.getFluidInTank(s).isEmpty()) l.add(BuiltInRegistries.FLUID.getKey(tank.getFluidInTank(s).getFluid()).toString().replace("flowing_", "") + tank.getFluidInTank(s).getAmount());
+        return String.join(" ", l);
+    }
+
+    void line(String to, String from, int want) {
+        var h = server.getRecipeManager().byKey(id("kubejs:" + to + "_ink")).orElse(null);
+        if (h == null || !(h.value() instanceof com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe r)) { add(to + "インクの組立ライン", false, "レシピがない"); return; }
+        ItemStack now = item("irons_spellbooks:" + from + "_ink");
+        int steps = 0;
+        var seq = r.getSequence();
+        while (!idOf(now).equals("irons_spellbooks:" + to + "_ink") && steps < 100) {
+            var next = seq.get(steps % seq.size()).getRecipe();
+            var found = com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.getRecipe(level, now, (net.minecraft.world.item.crafting.RecipeType) next.getType(), (Class) next.getClass());
+            if (found.isEmpty()) { add(to + "インクの組立ライン", false, steps + "工程目で止まる: " + now); return; }
+            var out = ((com.simibubi.create.content.processing.recipe.ProcessingRecipe<?, ?>) ((RecipeHolder<?>) found.get()).value()).rollResults(level.random);
+            now = ((ItemStack) out.get(0)).copy();
+            steps++;
+        }
+        eq(to + "インクは" + want + "工程の組立ラインで完成する", idOf(now) + " " + steps, "irons_spellbooks:" + to + "_ink " + want);
     }
 
     // ---------- 機械と爆発 ----------
@@ -737,6 +1079,8 @@ public class DenkiTest {
         for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())
             if (r.id().getPath().contains("andesite_casing")) made.add("create:andesite_casing"); // 右クリックで作る物は完成品を返さない
         made.add("irons_spellbooks:scroll"); // 宝箱から出る
+        made.add("kubejs:resonant_crystal"); // 共鳴した敵が落とす
+        made.add("irons_spellbooks:arcane_essence"); // 巻物をミキサーで溶かすと出る
         var hard = new TreeSet<String>();
         for (var q : all) for (var t : q.getTasks()) if (t instanceof ItemTask i && !made.contains(idOf(i.getItemStack()))) hard.add(idOf(i.getItemStack()));
         eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
@@ -776,7 +1120,7 @@ public class DenkiTest {
                 } else if (t instanceof CheckmarkTask) t.submitTask(data, player);
                 else if (t instanceof AdvancementTask) {
                     int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ
-                    if (y < 0) ok("浅い所の雷掘りでは「深層へ」は終わらない", !data.isCompleted(next));
+                    if (y < 0) ok("浅い所の轟雷穿では「深層へ」は終わらない", !data.isCompleted(next));
                     ready(y);
                     player.getInventory().setItem(3, battery(200));
                     MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
