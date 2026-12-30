@@ -208,13 +208,17 @@ function playMeteorMovie(player, king) {
     server.persistentData.remove(METEOR_PENDING)
     level.spawnParticles('minecraft:explosion_emitter', true, goal.x, goal.y + 2, goal.z, 5, 2, 5, 14, 0)
     level.spawnParticles('minecraft:flame', true, goal.x, goal.y, goal.z, 4, 2, 4, 300, 0.35)
-    level.spawnParticles('minecraft:campfire_signal_smoke', true, goal.x, goal.y, goal.z, 4, 1, 4, 120, 0.04)
+    // のろしの煙は15秒も残って字幕を隠すので、すぐ消える煙にする
+    level.spawnParticles('minecraft:large_smoke', true, goal.x, goal.y + 1, goal.z, 4, 2, 4, 260, 0.12)
     if (!state.skipped) DirectorsCamera.positionedShake(level, goal.x, goal.y, goal.z, 200, DirectorsCamera.shakeData(2, 18, 40, 1.2, 0.8))
   })
 
   // ---- 場面3: 星呼びの王の幻 ----
   let speech = sky + MOVIE.sceneSky
   let stand = { x: goal.x, y: at.y + 3.2, z: goal.z }
+  let speechY = Math.max(stand.y + 1.5, level.getHeight($Heightmap.MOTION_BLOCKING, Math.floor(goal.x + dx * 15), Math.floor(goal.z + dz * 15)) + 2)
+  // 字幕は王とカメラの間、画面の下のほう
+  let subtitle = { x: stand.x + dx * 6, y: stand.y + 0.9 + (speechY - stand.y - 0.9) * 6 / 13 - 1.9, z: stand.z + dz * 6 }
   let yaw = Math.atan2(-dx, dz) * 180 / Math.PI
   after(speech, () => {
     if (state.skipped) return
@@ -224,10 +228,9 @@ function playMeteorMovie(player, king) {
       'ArmorItems:[{id:"irons_spellbooks:shadowwalker_boots",count:1},{id:"irons_spellbooks:shadowwalker_leggings",count:1},{id:"irons_spellbooks:shadowwalker_chestplate",count:1},{id:"irons_spellbooks:shadowwalker_helmet",count:1}],' +
       'Pose:{LeftArm:[-25f,0f,-55f],RightArm:[-110f,20f,30f],Head:[8f,0f,0f]}}')
     let third = scene('kubejs:meteor_speech', MOVIE.sceneSpeech)
-    let camY = Math.max(stand.y + 1.5, level.getHeight($Heightmap.MOTION_BLOCKING, Math.floor(goal.x + dx * 15), Math.floor(goal.z + dz * 15)) + 2)
     for (let i = 0; i <= 4; i++) {
       let far = 15 - i * 0.9
-      third.getPath().addLookingAt(goal.x + dx * far + sx * (i - 2) * 0.5, camY, goal.z + dz * far + sz * (i - 2) * 0.5, stand.x, stand.y + 0.9, stand.z)
+      third.getPath().addLookingAt(goal.x + dx * far + sx * (i - 2) * 0.5, speechY, goal.z + dz * far + sz * (i - 2) * 0.5, stand.x, stand.y + 0.9, stand.z)
     }
     third.fadeToBlack(0, 0, 4, 16).fadeToBlack(MOVIE.sceneSpeech - 16, 14, 6, 10)
       .sound(4, 'minecraft:entity.illusioner.mirror_move', { volume: 1.0, pitch: 0.6 })
@@ -236,7 +239,8 @@ function playMeteorMovie(player, king) {
     show(third)
   })
   for (let t = 0; t < MOVIE.sceneSpeech - 16; t += 2) after(speech + t, () => {
-    level.spawnParticles('minecraft:campfire_signal_smoke', true, goal.x, goal.y - 3, goal.z, 4, 0.5, 4, 2, 0.02)
+    // 煙は王の後ろだけ。カメラと字幕の側には出さない
+    level.spawnParticles('minecraft:large_smoke', true, goal.x - dx * 7, goal.y, goal.z - dz * 7, 2, 0.3, 2, 3, 0.02)
     if (state.skipped) return
     level.spawnParticles('minecraft:end_rod', true, stand.x, stand.y + 1.5, stand.z, 1.2, 1.4, 1.2, 2, 0.01)
     level.spawnParticles('minecraft:reverse_portal', true, stand.x, stand.y + 0.4, stand.z, 0.5, 0.3, 0.5, 6, 0.03)
@@ -245,9 +249,9 @@ function playMeteorMovie(player, king) {
   MOVIE.lines.forEach((line, i) => after(speech + 20 + each * i, () => {
     if (state.skipped) return
     movieCommand(level, 'kill @e[tag=denki_line]')
-    movieCommand(level, 'summon minecraft:text_display ' + (stand.x + dx * 3).toFixed(2) + ' ' + (stand.y - 1.6).toFixed(2) + ' ' + (stand.z + dz * 3).toFixed(2) +
-      ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-1442840576,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
-      'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,0f,0f,1f]}}')
+    movieCommand(level, 'summon minecraft:text_display ' + subtitle.x.toFixed(2) + ' ' + subtitle.y.toFixed(2) + ' ' + subtitle.z.toFixed(2) +
+      ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-872415232,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
+      'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.8f,0.8f,0.8f],right_rotation:[0f,0f,0f,1f]}}')
   }))
 
   // ---- 終わり ----
