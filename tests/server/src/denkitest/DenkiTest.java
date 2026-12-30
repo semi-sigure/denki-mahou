@@ -886,7 +886,42 @@ public class DenkiTest {
         return s;
     }
 
+    /** 宝箱を何度も開けて、巻物が1つ以上入っている割合(%)を返す */
+    int scrollRate(String table) {
+        var t = server.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, id(table)));
+        int hit = 0, n = 1000;
+        for (int i = 0; i < n; i++) {
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            if (t.getRandomItems(params).stream().anyMatch(x -> idOf(x).equals("irons_spellbooks:scroll"))) hit++;
+        }
+        return hit * 100 / n;
+    }
+
+    /** 魔法使いを倒して、巻物を落とす割合(%)を返す */
+    int scrollDrop(String type) {
+        int hit = 0, n = 300;
+        var c = new BlockPos(AX, 150, AZ);
+        stand(level, AX, 150, AZ);
+        for (int i = 0; i < n; i++) {
+            var m = mob(type, 1);
+            m.hurt(level.damageSources().playerAttack(player), 10000);
+            boolean got = false;
+            for (var e : level.getEntitiesOfClass(ItemEntity.class, new AABB(c).inflate(8))) { if (idOf(e.getItem()).equals("irons_spellbooks:scroll")) got = true; e.discard(); }
+            if (got) hit++;
+            m.discard();
+        }
+        return hit * 100 / n;
+    }
+
     void scrolls() {
+        // クエスト「拾いものの魔法」に書いた入手先から、本当に出るか
+        for (String t : new String[] { "minecraft:chests/simple_dungeon", "minecraft:chests/abandoned_mineshaft", "minecraft:chests/desert_pyramid", "minecraft:chests/jungle_temple", "minecraft:chests/pillager_outpost", "minecraft:chests/woodland_mansion", "minecraft:chests/shipwreck_treasure", "minecraft:chests/buried_treasure", "minecraft:chests/igloo_chest", "minecraft:chests/underwater_ruin_big", "minecraft:chests/village/village_temple", "minecraft:chests/ancient_city", "minecraft:chests/nether_bridge", "minecraft:chests/ruined_portal", "minecraft:chests/stronghold_library", "minecraft:chests/trial_chambers/reward", "irons_spellbooks:chests/mangrove_hut", "irons_spellbooks:chests/evoker_fort", "irons_spellbooks:chests/mountain_tower/mountain_tower" })
+            note("巻物が入っている割合 " + t + ": " + scrollRate(t) + "%");
+        for (String t : new String[] { "necromancer", "pyromancer", "cryomancer", "archevoker" })
+            note("巻物を落とす割合 " + t + ": " + scrollDrop("irons_spellbooks:" + t) + "%");
         var rm = server.getRecipeManager();
         // 全部の巻物が、本物の等級と同じインクに戻るか
         var ing = new HashMap<String, net.minecraft.world.item.crafting.Ingredient>();
