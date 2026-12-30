@@ -16,6 +16,7 @@ const MOVIE = {
   distances: [80, 96, 64, 48], // 王を倒した場所から、落ちる場所までの距離
   crater: 9,            // クレーターの半径
   rock: 4,              // 隕石の半径
+  night: false,         // trueにすると、上映中だけ夜にする
   lines: [
     '「……見事だ。私にはできなかったことを、お前がやった」',
     '「これは最初の一歩だ。次は、もっと大きな星を降らせる」',
@@ -170,7 +171,7 @@ function playMeteorMovie(player, king) {
   let sky = MOVIE.sceneKing
   after(sky, () => {
     clearProps(level)
-    level.setDayTime(day - (day % 24000) + 18000)
+    if (MOVIE.night) level.setDayTime(day - (day % 24000) + 18000)
     server.runCommandSilent('weather clear')
     let p = rockAt(0)
     summonRock(level, p, 'ae2:sky_stone_block', 6, [1, 1, 0], 0.8)
@@ -257,7 +258,7 @@ function playMeteorMovie(player, king) {
   // ---- 終わり ----
   after(speech + MOVIE.sceneSpeech, () => {
     clearProps(level)
-    level.setDayTime(day + sky + MOVIE.sceneSky + MOVIE.sceneSpeech)
+    if (MOVIE.night) level.setDayTime(day + sky + MOVIE.sceneSky + MOVIE.sceneSpeech)
     finishMeteor(player, at)
   })
   return at

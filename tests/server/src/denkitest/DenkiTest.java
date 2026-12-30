@@ -1241,6 +1241,7 @@ public class DenkiTest {
         if (at.length < 3) return;
         note("落ちる場所 " + Arrays.toString(at) + " プレイヤーからの距離 " + Math.round(Math.hypot(at[0] - player.getX(), at[2] - player.getZ())));
         tick(100);
+        ok("上映中も時刻は変わらない", Math.abs(level.getDayTime() - day) < 600);
         eq("落ちてくる隕石が見える(4つの塊)", tagged("denki_meteor"), 4);
         double high = 0; for (var e : level.getAllEntities()) if (e.getTags().contains("denki_meteor")) high = e.getY();
         tick(40);
@@ -1264,7 +1265,7 @@ public class DenkiTest {
         ok("字幕が出る " + said, said.contains("「"));
         tick(280);
         eq("終わると小道具が全部消える", tagged("denki_movie"), 0);
-        ok("昼夜が元に戻る", Math.abs(level.getDayTime() - day) < 1200);
+        ok("ムービーの後も時刻は飛ばない", Math.abs(level.getDayTime() - day) < 1200);
         ok("途中の印が消える", !data.contains("kubejs_small_meteor_pending"));
         ok("進捗がもらえる", player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:small_meteor"))).isDone());
         ok("2回目は流れない印が付く", data.getBoolean("kubejs_small_meteor_done"));
