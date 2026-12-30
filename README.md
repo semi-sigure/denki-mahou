@@ -1,7 +1,7 @@
 # 工業で魔法使いになるmodpack(試作1)
 
 「電池で雷を撃って深い石を掘る」が面白いかを確かめるための試作です。
-Minecraft 1.21.1 / NeoForge 21.1.221以上 / 1人用
+Minecraft 1.21.1 / NeoForge 21.1.269以上 / 1人用
 
 ## 入れ方(CurseForge)
 
