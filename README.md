@@ -18,7 +18,7 @@ zipは `./build.sh` で `dist/` に作れます。中のmodの版は `manifest.j
 Create 6.0.10 / Iron's Spells 3.16.5 / KubeJS 2101.7.2 / KubeJS Create 2101.3.1 / KubeJS Iron's Spells 7.2 / JEI 19.76.1
 クエスト: FTB Quests 2101.1.42(前提: FTB Library、FTB Teams、Architectury)、FTB XMod Compat 21.1.15(クエストのアイテムをクリックするとJEIのレシピが開く)
 前提: Rhino、Curios、GeckoLib、playerAnimator、Iron's Lib、MezzConfig
-軽量化: Sodium 0.6.13、Lithium、FerriteCore、ModernFix、Entity Culling
+軽量化: Sodium 0.8.15、Lithium、FerriteCore、ModernFix、Entity Culling
 
 Sodiumは0.8系だとクラッシュ報告があるため、0.6系に固定しています。
 
