@@ -160,8 +160,25 @@ gear=img(['................']*8+[
 '.........00rq00.',
 '...........00...'])
 for k in('rare','epic','legendary'): save(f'incomplete_{k}_ink',gear,[f'irons_spellbooks:item/{k}_ink'])
+# ---- 共鳴した敵の素材 ----
+ramp('ABCDE','3d1626 6e2a3c a64a55 d6837f f2bdae')
+ramp('FGHIJ','4f4636 85785c b8aa86 ddd3b3 f7f2df')
+ramp('KLMNO','1c2a1e 31492f 52713f 7f9c50 b5c87a')
+save('resonant_nerve',img([
+'................','.45.........54..','..34.......43...','...C4.....4C....','...BC4...4DB....','....BDC.CDB..45.','.....CEDEC.44C..','.....BDEDCCDB...',
+'..44CCDEDBB.....','.4BBBCDEDB......','.....BDEDC......','....BDC.CDC.....','...B4C...CD4....','...4B.....C34...','..45.......45...','................']))
+save('resonant_bone',img([
+'................','...........HIJ..','..........HJIIH.','..........IJ5IHG','.........HI4IHHG','........HJ54HGG.','.......HJ54IG...','......HJ45IG....',
+'.....HJ54IG.....','...HHJ45IG......','..HJJ54IGF......','.HJI4IIGF.......','.HII5HGF........','..GHHHF.........','...GGF..........','................']))
+save('charged_organ',img([
+'................','......CDC.......','.....CB.DC...t..','.....CB..CD.s...','....LMMMLBC.....','...MNONMMLC.t...','..MNOONMLsLK....','.LNOONMMsLMLK...',
+'.LNONMLst sLK...'.replace(' ','t'),'.LMNMMLLsMMLK...','.LMMsLMsLMLLK...','..LMMssMMLLK....','..KLMMMMLLKK.t..','...KLLLLKK..s...','.t...KKKK.......','................']))
+# ---- 星鉄板(Createの鉄板の上に、星の模様) ----
+ISHEET='create:item/sturdy_sheet'
+save('incomplete_star_iron_plate',over({(7,7):'3',(6,8):'3',(7,8):'5',(8,8):'3',(7,9):'2'}),[ISHEET])
+save('star_iron_plate',over({(7,5):'3',(7,6):'4',(7,7):'5',(4,8):'3',(5,8):'4',(6,8):'5',(7,8):'6',(8,8):'5',(9,8):'4',(10,8):'3',(7,9):'5',(7,10):'4',(6,7):'3',(8,7):'3',(6,9):'3',(8,9):'3',(10,6):'t',(4,10):'5',(11,9):'4'}),[ISHEET])
 # 確認用: 元のmodの絵と並べる
-cmp=['irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
+cmp=['create:item/sturdy_sheet','irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
 k=9;c=16*k+10;n=7
 al=OUT+[('* '+t.split('/')[-1],Image.open(REF+t.split(':')[0]+'/textures/'+t.split(':')[1]+'.png').convert('RGBA').crop((0,0,16,16))) for t in cmp]
 S=Image.new('RGBA',(n*c,((len(al)+n-1)//n)*(c+14)),(139,139,139,255));d=ImageDraw.Draw(S)

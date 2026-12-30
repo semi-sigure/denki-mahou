@@ -348,9 +348,57 @@ q('recharge',7.5,-2.5,['rplate'],'充電式電池','もう、使い捨てない'
  '粗末な電池と一緒に持っていると、充電式から先に使う。'],
  [item('kubejs:rechargeable_battery',1)],[('minecraft:coal',16)],opt=True,shape='gear',ch=2)
 
+q('star',0,0,['king_story'],'落ちた星','野望の、最初の一歩',[
+ '死せる王が倒れた直後、空から星が落ちてきた。',
+ '落ちた場所は、地図に「落ちた星」として印が付いている。',
+ '',
+ '星の欠片は、これ1つではないらしい。',
+ '&6まだ誰も行っていない土地&rを歩けば、ほかのクレーターも見つかる。'],
+ [adv('kubejs:small_meteor','星が落ちるのを見届ける')],[('kubejs:crude_battery',2)],icon='ae2:mysterious_cube',shape='hexagon',size=1.5,ch=3)
+q('sky',2.5,-1.5,['star'],'空の石','星の殻',[
+ 'クレーターの底に、黒い石のかたまりが埋まっている。',
+ '',
+ '&6鉄より良いツルハシ&rで掘る。鉄でも掘れるが、とても時間がかかる。'],
+ [item('ae2:sky_stone_block',16)],[('minecraft:torch',16)],ch=3)
+q('certus',2.5,1.5,['star'],'ケルタスクォーツ','星の中で育つ結晶',[
+ '隕石の芯のまわりに、芽を出す水晶のブロックがある。',
+ '待っていると芽が育ち、大きくなった芽を壊すとケルタスクォーツが採れる。',
+ '',
+ '&6芽生えた水晶のブロックそのものは壊さないこと。&r',
+ '特に「無傷の芽生えたクォーツ」は、何度育てても減らない。'],
+ [item('ae2:certus_quartz_crystal',8)],[('kubejs:resonant_crystal',2)],ch=3)
+q('cube',5,-1.5,['sky'],'謎の立方体','星の芯にあったもの',[
+ '隕石のちょうど真ん中に、見慣れない立方体がある。',
+ '壊すと、4枚の型が出てくる。',
+ '',
+ '自然にできた物とは思えない。誰かが、星に入れたのだろうか。'],
+ [item('ae2:silicon_press',1),item('ae2:logic_processor_press',1),item('ae2:calculation_processor_press',1),item('ae2:engineering_processor_press',1)],[('minecraft:redstone',16)],icon='ae2:mysterious_cube',ch=3)
+q('stariron',5,1.5,['sky','certus'],'星鉄板','星を、鉄にする',[
+ '共鳴基板に、星の石と結晶を重ねて打ち固める。',
+ '',
+ '&61. デプロイヤーで空の石をのせる&r',
+ '&62. デプロイヤーでケルタスクォーツをのせる&r',
+ '&63. メカニカルプレスで押す&r',
+ '',
+ 'これを&63周&r。1枚に、空の石とケルタスクォーツを3個ずつ使う。',
+ '3章の装備は、すべてこの板から作る。'],
+ [item('kubejs:star_iron_plate',1)],[('ae2:certus_quartz_crystal',4)],shape='hexagon',size=1.5,ch=3)
+q('crab',7.5,0,['stariron'],'Amethyst Crab','洞窟の主',[
+ '&6繁茂した洞窟&rの奥に、アメジストの巣がある。',
+ 'そこに、結晶の殻をまとった巨大なカニがいる。',
+ '',
+ '電池を多めに持っていこう。'],
+ [kill('cataclysm:amethyst_crab',1,'Amethyst Crabを倒す')],[('ae2:certus_quartz_crystal',16)],icon='minecraft:amethyst_cluster',shape='hexagon',size=1.5,ch=3)
+story('crab',10,0,3,'minecraft:amethyst_cluster')
+q('end3',12.5,0,['crab_story'],'今はここまで','次は、体を作り替える',[
+ '第3章の続きと第4章は、まだ作っている途中。',
+ '',
+ '第4章では、共鳴した敵の素材で、自分の体を作り替える。'],
+ [check('続きを待つ')],ch=3)
+
 ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
 def s(v): return json.dumps(v,ensure_ascii=False)
-CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal')}
+CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate')}
 lang={'file.0000000000000001.title':'工業で魔法使いになる'}
 files={}
 for n,(cid,fn,title,icon) in CHAPTERS.items():

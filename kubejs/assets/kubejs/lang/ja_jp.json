@@ -21,5 +21,10 @@
   "item.kubejs.rechargeable_battery": "充電式電池",
   "tooltip.kubejs.rechargeable": "マナ %s / %s",
   "tooltip.kubejs.rechargeable.how": "Oritechの装備充電器で充電できる",
-  "message.kubejs.meteor": "星が落ちた。場所は %s。地図にも印が付いた。"
+  "message.kubejs.meteor": "星が落ちた。場所は %s。地図にも印が付いた。",
+  "item.kubejs.resonant_nerve": "共鳴神経",
+  "item.kubejs.resonant_bone": "共鳴骨",
+  "item.kubejs.charged_organ": "帯電器官",
+  "item.kubejs.incomplete_star_iron_plate": "作りかけの星鉄板",
+  "item.kubejs.star_iron_plate": "星鉄板"
 }

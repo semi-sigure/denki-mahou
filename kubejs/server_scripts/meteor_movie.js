@@ -26,6 +26,16 @@ const MOVIE = {
 const METEOR_DONE = 'kubejs_small_meteor_done'
 const METEOR_PENDING = 'kubejs_small_meteor_pending'
 const MOVIE_TAG = 'denki_movie'
+// 最初の隕石が落ちた後は、初めて行く場所にも隕石が見つかる
+const STARFALL = 'kubejs_starfall'
+const STARFALL_CELLS = 'kubejs_starfall_cells'
+const WILD = {
+  spacing: 28,   // この数のチャンク四方に1か所(数字を小さくすると増える)
+  spread: 20,
+  tries: 4,      // 1区画の候補の数
+  rockMin: 3,    // 隕石の半径
+  rockMax: 6
+}
 
 function surfaceY(level, x, z) {
   return level.getHeight($Heightmap.MOTION_BLOCKING_NO_LEAVES, Math.floor(x), Math.floor(z))
@@ -59,8 +69,8 @@ function findImpact(level, px, pz) {
 }
 
 // お椀形に地面をえぐり、底に隕石を半分埋める
-function buildMeteorite(level, at) {
-  let r = MOVIE.crater
+function buildMeteorite(level, at, rock, crater) {
+  let r = crater
   let floor = at.y - 5
   for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
     let flat = dx * dx + dz * dz
@@ -75,7 +85,7 @@ function buildMeteorite(level, at) {
   let cy = floor + 1
   let budding = ['ae2:flawless_budding_quartz', 'ae2:flawed_budding_quartz', 'ae2:flawed_budding_quartz', 'ae2:flawed_budding_quartz', 'ae2:chipped_budding_quartz', 'ae2:chipped_budding_quartz']
   let sides = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
-  let q = MOVIE.rock
+  let q = rock
   for (let dx = -q; dx <= q; dx++) for (let dy = -q; dy <= q; dy++) for (let dz = -q; dz <= q; dz++) {
     let d = Math.sqrt(dx * dx + dy * dy + dz * dz)
     if (d > q + 0.3 || (d > q - 0.7 && Math.random() < 0.2)) continue
@@ -205,8 +215,9 @@ function playMeteorMovie(player, king) {
   // ---- 着弾: ここで本物の隕石を置く ----
   after(sky + MOVIE.fall, () => {
     clearProps(level)
-    buildMeteorite(level, at)
+    buildMeteorite(level, at, MOVIE.rock, MOVIE.crater)
     server.persistentData.remove(METEOR_PENDING)
+    server.persistentData.putBoolean(STARFALL, true)
     level.spawnParticles('minecraft:explosion_emitter', true, goal.x, goal.y + 2, goal.z, 5, 2, 5, 14, 0)
     level.spawnParticles('minecraft:flame', true, goal.x, goal.y, goal.z, 4, 2, 4, 300, 0.35)
     // のろしの煙は15秒も残って字幕を隠すので、すぐ消える煙にする
@@ -274,6 +285,66 @@ EntityEvents.death('irons_spellbooks:dead_king', event => {
   server.scheduleInTicks(40, () => playMeteorMovie(killer, king))
 })
 
+// ---- 初めて生成された場所の隕石 ----
+// 生成の途中で地面を変えると固まるので、印だけ付けておき、周りがそろってから置く
+let wildQueue = []
+
+// 区画ごとに決まる乱数(同じワールドなら同じ場所になる)
+function cellRandom(seed, cx, cz, salt) {
+  let n = Math.sin(cx * 127.1 + cz * 311.7 + salt * 74.7 + seed) * 43758.5453
+  return n - Math.floor(n)
+}
+
+// 1区画に候補は4か所。海などで置けなければ、次の候補に任せる。置けるのは1区画に1つだけ
+function checkNewChunk(level, cx, cz) {
+  let gx = Math.floor(cx / WILD.spacing), gz = Math.floor(cz / WILD.spacing)
+  let seed = Number(level.getSeed() % 100000)
+  for (let k = 0; k < WILD.tries; k++) {
+    if (cx - gx * WILD.spacing != Math.floor(cellRandom(seed, gx, gz, k * 2 + 1) * WILD.spread)) continue
+    if (cz - gz * WILD.spacing != Math.floor(cellRandom(seed, gx, gz, k * 2 + 2) * WILD.spread)) continue
+    wildQueue.push({ cx: cx, cz: cz, cell: gx + '_' + gz })
+    return
+  }
+}
+
+function placeWildMeteorite(level, cx, cz, cell) {
+  let done = level.server.persistentData.getCompound(STARFALL_CELLS)
+  if (done.contains(cell)) return true
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (!level.hasChunk(cx + dx, cz + dz)) return false
+  let x = cx * 16 + 8, z = cz * 16 + 8
+  let at = { x: x, y: surfaceY(level, x, z), z: z }
+  // 海や川には落とさない。村などの建物も壊さない
+  if (!level.getBlock(x, at.y - 1, z).blockState.getFluidState().isEmpty()) return true
+  let built = false
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    level.getChunk(cx + dx, cz + dz).getBlockEntities().keySet().forEach(pos => { if (pos.getY() > at.y - 14) built = true })
+  }
+  if (built) return true
+  let rock = WILD.rockMin + Math.floor(Math.random() * (WILD.rockMax - WILD.rockMin + 1))
+  buildMeteorite(level, at, rock, rock * 2 + 1)
+  done.putBoolean(cell, true)
+  level.server.persistentData.put(STARFALL_CELLS, done)
+  console.info('隕石を置きました: X ' + x + ' / Y ' + at.y + ' / Z ' + z)
+  return true
+}
+
+ServerEvents.tick(event => {
+  let level = event.server.getLevel('minecraft:overworld')
+  if (!event.server.persistentData.getBoolean(STARFALL)) return global.newChunks.clear()
+  for (let next = global.newChunks.poll(); next != null; next = global.newChunks.poll()) {
+    let at = String(next).split(',')
+    checkNewChunk(level, Number(at[0]), Number(at[1]))
+  }
+  if (wildQueue.length == 0 || event.server.tickCount % 20 != 0) return
+  // 重くならないよう、1秒に1個まで
+  for (let i = 0; i < wildQueue.length; i++) {
+    if (!placeWildMeteorite(level, wildQueue[i].cx, wildQueue[i].cz, wildQueue[i].cell)) continue
+    wildQueue.splice(i, 1)
+    return
+  }
+  if (wildQueue.length > 200) wildQueue.shift()
+})
+
 // 途中でゲームを閉じても、次に入ったときに隕石は残る
 PlayerEvents.loggedIn(event => {
   let data = event.server.persistentData
@@ -283,7 +354,8 @@ PlayerEvents.loggedIn(event => {
   let level = event.server.getLevel('minecraft:overworld')
   let at = { x: p[0], y: p[1], z: p[2] }
   clearProps(level)
-  buildMeteorite(level, at)
+  buildMeteorite(level, at, MOVIE.rock, MOVIE.crater)
+  data.putBoolean(STARFALL, true)
   finishMeteor(event.player, at)
 })
 

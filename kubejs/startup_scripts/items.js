@@ -20,6 +20,15 @@ StartupEvents.registry('item', event => {
   event.create('incomplete_storm_rune', 'create:sequenced_assembly')
   event.create('storm_rune')
 
+  // 共鳴した敵が落とす、体の改造の素材(使うのは4章)
+  event.create('resonant_nerve')
+  event.create('resonant_bone')
+  event.create('charged_organ')
+
+  // 3章の鍵の素材
+  event.create('incomplete_star_iron_plate', 'create:sequenced_assembly')
+  event.create('star_iron_plate')
+
   // 攻撃魔法も入った魔導書
   event.create('storm_grimoire', 'irons_spells_js:spellbook')
     .setMaxSpellSlots(5)

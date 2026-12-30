@@ -21,5 +21,10 @@
   "item.kubejs.rechargeable_battery": "Rechargeable Battery",
   "tooltip.kubejs.rechargeable": "Mana %s / %s",
   "tooltip.kubejs.rechargeable.how": "Charge it in Oritech's Equipment Charger",
-  "message.kubejs.meteor": "A star has fallen at %s. It is marked on your map."
+  "message.kubejs.meteor": "A star has fallen at %s. It is marked on your map.",
+  "item.kubejs.resonant_nerve": "Resonant Nerve",
+  "item.kubejs.resonant_bone": "Resonant Bone",
+  "item.kubejs.charged_organ": "Charged Organ",
+  "item.kubejs.incomplete_star_iron_plate": "Incomplete Star Iron Plate",
+  "item.kubejs.star_iron_plate": "Star Iron Plate"
 }

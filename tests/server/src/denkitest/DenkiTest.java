@@ -778,6 +778,20 @@ public class DenkiTest {
             tick(25);
             int drop = level.getEntitiesOfClass(ItemEntity.class, new AABB(c).inflate(16)).stream().filter(e -> idOf(e.getItem()).equals("kubejs:resonant_crystal")).mapToInt(e -> e.getItem().getCount()).sum() + player.getInventory().countItem(item("kubejs:resonant_crystal").getItem());
             eq(t + ": 倒すと共鳴結晶を1個落とす", drop, 1);
+            // 改造の素材: プレイヤーが倒したときだけ
+            String part = Map.of("zombie", "kubejs:resonant_nerve", "skeleton", "kubejs:resonant_bone", "creeper", "kubejs:charged_organ").get(t);
+            int byPlayer = 0, byOther = 0;
+            for (int i = 0; i < 60; i++) for (boolean mine : new boolean[] { true, false }) {
+                clearDrops(level, c); player.getInventory().clearContent();
+                var x = (net.minecraft.world.entity.Mob) BuiltInRegistries.ENTITY_TYPE.get(id("minecraft:" + t)).create(level);
+                x.moveTo(c.getX(), c.getY() + 1, c.getZ()); x.addTag("kubejs_resonant"); level.addFreshEntity(x);
+                x.hurt(mine ? level.damageSources().playerAttack(player) : level.damageSources().generic(), 10000);
+                int n = level.getEntitiesOfClass(ItemEntity.class, new AABB(c).inflate(16)).stream().filter(e -> idOf(e.getItem()).equals(part)).mapToInt(e -> e.getItem().getCount()).sum();
+                if (mine) byPlayer += n; else byOther += n;
+                x.discard();
+            }
+            ok(t + ": 自分で倒すと素材が出る(60体で" + byPlayer + "個)", t.equals("creeper") ? byPlayer == 60 : byPlayer >= 15 && byPlayer <= 45);
+            eq(t + ": 自分以外が倒しても素材は出ない", byOther, 0);
             clearDrops(level, c);
         }
 
@@ -1193,6 +1207,8 @@ public class DenkiTest {
                 }
             }
         }
+        var star = (com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe) server.getRecipeManager().byKey(id("kubejs:star_iron_plate")).orElseThrow().value();
+        eq("星鉄板は3工程を3周", star.getSequence().size() + "工程" + star.getLoops() + "周 " + idOf(star.getResultItem(level.registryAccess())), "3工程3周 kubejs:star_iron_plate");
         eq("1つでマナが20より多く増える装備はない", big, "[]");
         var scrap = new ArrayList<String>();
         for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())
@@ -1269,6 +1285,25 @@ public class DenkiTest {
         ok("途中の印が消える", !data.contains("kubejs_small_meteor_pending"));
         ok("進捗がもらえる", player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:small_meteor"))).isDone());
         ok("2回目は流れない印が付く", data.getBoolean("kubejs_small_meteor_done"));
+
+        // 初めて生成される場所の隕石
+        ok("最初の隕石が落ちた印がある", data.getBoolean("kubejs_starfall"));
+        int span = 50, base = 0, most = -1; // まだ誰も行っていない遠い場所のうち、陸の多い所
+        var src = level.getChunkSource();
+        for (int b = 700; b < 2700; b += 100) {
+            int land = 0;
+            for (int i = 0; i < 100; i++) if (src.getGenerator().getBaseHeight((b + i % 10 * 5) * 16, (b + i / 10 * 5) * 16, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, src.randomState()) > 64) land++;
+            if (land > most) { most = land; base = b; }
+        }
+        note("調べる場所の陸の割合 " + most + "%");
+        for (int cx = base; cx < base + span; cx++) for (int cz = base; cz < base + span; cz++) { level.setChunkForced(cx, cz, true); if (cz % 8 == 0) tick(1); }
+        tick(200);
+        var cubes = new ArrayList<BlockPos>();
+        for (int cx = base; cx < base + span; cx++) for (int cz = base; cz < base + span; cz++)
+            level.getChunk(cx, cz).findBlocks(b -> b.is(block("ae2:mysterious_cube")), (p, b) -> cubes.add(p.immutable()));
+        note("新しい土地" + span + "x" + span + "チャンクで見つかった隕石 " + cubes);
+        ok("初めて行く場所にも隕石がある", !cubes.isEmpty());
+        for (int cx = base; cx < base + span; cx++) for (int cz = base; cz < base + span; cz++) level.setChunkForced(cx, cz, false);
     }
 
     // ---------- クエスト ----------
@@ -1303,6 +1338,8 @@ public class DenkiTest {
             if (r.id().getPath().contains("andesite_casing")) made.add("create:andesite_casing"); // 右クリックで作る物は完成品を返さない
         made.add("irons_spellbooks:scroll"); // 宝箱から出る
         made.add("kubejs:resonant_crystal"); // 共鳴した敵が落とす
+        // 落ちた隕石から採れる
+        for (String x : new String[] { "ae2:sky_stone_block", "ae2:certus_quartz_crystal", "ae2:silicon_press", "ae2:logic_processor_press", "ae2:calculation_processor_press", "ae2:engineering_processor_press" }) made.add(x);
         made.add("irons_spellbooks:arcane_essence"); // 巻物をミキサーで溶かすと出る
         var hard = new TreeSet<String>();
         for (var q : all) for (var t : q.getTasks()) if (t instanceof ItemTask i && !made.contains(idOf(i.getItemStack()))) hard.add(idOf(i.getItemStack()));
@@ -1351,6 +1388,10 @@ public class DenkiTest {
                     for (int n = 0; n < 40 && !data.isCompleted(next); n++) { boss.invulnerableTime = 0; boss.hurt(level.damageSources().playerAttack(player), 10000); tick(5); }
                     ok("ボスを倒すと課題が終わる: " + title(next), data.isCompleted(next));
                     boss.discard();
+                }
+                else if (t instanceof AdvancementTask && title(next).equals("落ちた星")) {
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:small_meteor");
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:small_meteor");
                 }
                 else if (t instanceof AdvancementTask) {
                     int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ

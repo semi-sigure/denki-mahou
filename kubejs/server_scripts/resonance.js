@@ -101,8 +101,19 @@ EntityEvents.beforeHurt(event => {
   event.damage = event.damage * (type.startsWith('explosion') ? RESONANCE.blastDamage : RESONANCE.spellDamage)
 })
 
+// 改造の素材は、プレイヤーが倒したときだけ落とす(放置で集まらないように)
+const RESONANT_PARTS = {
+  'minecraft:zombie': { item: 'kubejs:resonant_nerve', chance: 0.5 },
+  'minecraft:skeleton': { item: 'kubejs:resonant_bone', chance: 0.5 },
+  'minecraft:creeper': { item: 'kubejs:charged_organ', chance: 1 }
+}
+
 EntityEvents.drops(event => {
-  if (event.entity.tags.contains(RESONANT)) event.addDrop('kubejs:resonant_crystal')
+  if (!event.entity.tags.contains(RESONANT)) return
+  event.addDrop('kubejs:resonant_crystal')
+  let killer = event.source.actual
+  let part = RESONANT_PARTS[String(event.entity.type)]
+  if (killer != null && killer.isPlayer() && part && Math.random() < part.chance) event.addDrop(part.item)
 })
 
 // 見分けられるように火花を出す

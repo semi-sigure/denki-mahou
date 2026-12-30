@@ -63,6 +63,16 @@ ServerEvents.recipes(event => {
     steps: [press(), cut(), press()]
   })
 
+  // 星鉄板: 空の石とケルタスクォーツを重ねてプレス、を3周
+  assembly(event, {
+    id: 'kubejs:star_iron_plate',
+    from: 'kubejs:resonant_plate',
+    via: 'kubejs:incomplete_star_iron_plate',
+    to: 'kubejs:star_iron_plate',
+    loops: 3,
+    steps: [deploy('ae2:sky_stone_block'), deploy('ae2:certus_quartz_crystal'), press()]
+  })
+
   // 帯電剣
   event.shaped('kubejs:charged_sword', ['CR', 'C ', 'S '], {
     C: '#c:ingots/copper',
