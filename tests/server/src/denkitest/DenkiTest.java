@@ -1262,6 +1262,8 @@ public class DenkiTest {
         double high = 0; for (var e : level.getAllEntities()) if (e.getTags().contains("denki_meteor")) high = e.getY();
         tick(40);
         double low = 0; for (var e : level.getAllEntities()) if (e.getTags().contains("denki_meteor")) low = e.getY();
+        int around = tagged("denki_movie") - tagged("denki_meteor");
+        ok("本命のまわりにも小さな星が降っている(" + around / 2 + "個)", around >= 2);
         ok("隕石が落ちてきている " + Math.round(high) + "→" + Math.round(low), low < high - 5);
         tick(90);
         eq("着弾で飛んでいる岩は消える", tagged("denki_meteor"), 0);
@@ -1275,11 +1277,14 @@ public class DenkiTest {
         eq("減らない芽生えたケルタスクォーツが1個ある", found.get("ae2:flawless_budding_quartz"), 1);
         ok("空の石が150個以上ある", found.getOrDefault("ae2:sky_stone_block", 0) >= 150);
         tick(90);
-        eq("星呼びの王が現れて話す", tagged("denki_movie"), 2);
+        int kings = 0, small = 0;
+        for (var e : level.getAllEntities()) if (e.getTags().contains("denki_movie")) { if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) kings++; else if (e instanceof net.minecraft.world.entity.Display.BlockDisplay) small++; }
+        eq("星呼びの王が現れて話す", kings, 1);
+        ok("王の後ろに小さな星が降っている(" + small / 2 + "個)", small >= 2);
         String said = "";
         for (var e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.Display.TextDisplay t) said = t.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getString("text");
         ok("字幕が出る " + said, said.contains("「"));
-        tick(280);
+        tick(360);
         eq("終わると小道具が全部消える", tagged("denki_movie"), 0);
         ok("ムービーの後も時刻は飛ばない", Math.abs(level.getDayTime() - day) < 1200);
         ok("途中の印が消える", !data.contains("kubejs_small_meteor_pending"));

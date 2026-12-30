@@ -12,13 +12,16 @@ const MOVIE = {
   sceneKing: 90,        // 場面1: 王の体から光が抜ける
   sceneSky: 190,        // 場面2: 隕石が落ちてくる
   fall: 130,            //   そのうち、落ち始めから着弾まで
-  sceneSpeech: 260,     // 場面3: 星呼びの王が話す
+  sceneSpeech: 330,     // 場面3: 星呼びの王が話す
   distances: [80, 96, 64, 48], // 王を倒した場所から、落ちる場所までの距離
   crater: 9,            // クレーターの半径
   rock: 4,              // 隕石の半径
+  showerSky: 12,        // 場面2で、まわりに降る小さな星の数
+  showerSpeech: 12,     // 場面3で、王の後ろに降る小さな星の数
   night: false,         // trueにすると、上映中だけ夜にする
   lines: [
     '「……見事だ。私にはできなかったことを、お前がやった」',
+    '「砕けた欠片は、この地のあちこちに降り注いだ」',
     '「これは最初の一歩だ。次は、もっと大きな星を降らせる」',
     '「また会おう。才能なき魔法使いよ」'
   ]
@@ -103,7 +106,7 @@ function clearProps(level) {
 }
 
 // 立方体を回転させても中心がずれないようにして出す
-function summonRock(level, p, block, size, axis, angle) {
+function summonRock(level, p, block, size, axis, angle, tag) {
   let s = Math.sin(angle / 2), n = Math.sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2])
   let q = [axis[0] / n * s, axis[1] / n * s, axis[2] / n * s, Math.cos(angle / 2)]
   let v = [size / 2, size / 2, size / 2]
@@ -115,7 +118,7 @@ function summonRock(level, p, block, size, axis, angle) {
   ]
   let f = a => '[' + a.map(n => n.toFixed(4) + 'f').join(',') + ']'
   movieCommand(level, 'summon minecraft:block_display ' + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + ' ' + p.z.toFixed(2) +
-    ' {Tags:["' + MOVIE_TAG + '","denki_meteor"],block_state:{Name:"' + block + '"},view_range:8f,teleport_duration:2,brightness:{sky:15,block:15},' +
+    ' {Tags:["' + MOVIE_TAG + '","' + tag + '"],block_state:{Name:"' + block + '"},view_range:8f,teleport_duration:2,brightness:{sky:15,block:15},' +
     'transformation:{translation:' + f(c.map(n => -n)) + ',left_rotation:' + f(q) + ',scale:' + f([size, size, size]) + ',right_rotation:[0f,0f,0f,1f]}}')
 }
 
@@ -184,10 +187,10 @@ function playMeteorMovie(player, king) {
     if (MOVIE.night) level.setDayTime(day - (day % 24000) + 18000)
     server.runCommandSilent('weather clear')
     let p = rockAt(0)
-    summonRock(level, p, 'ae2:sky_stone_block', 6, [1, 1, 0], 0.8)
-    summonRock(level, p, 'minecraft:magma_block', 5.6, [0, 1, 1], 1.1)
-    summonRock(level, p, 'minecraft:amethyst_block', 5.4, [1, 0, 1], 0.6)
-    summonRock(level, p, 'minecraft:glowstone', 4.6, [1, 2, 3], 1.9)
+    summonRock(level, p, 'ae2:sky_stone_block', 6, [1, 1, 0], 0.8, 'denki_meteor')
+    summonRock(level, p, 'minecraft:magma_block', 5.6, [0, 1, 1], 1.1, 'denki_meteor')
+    summonRock(level, p, 'minecraft:amethyst_block', 5.4, [1, 0, 1], 0.6, 'denki_meteor')
+    summonRock(level, p, 'minecraft:glowstone', 4.6, [1, 2, 3], 1.9, 'denki_meteor')
     let second = scene('kubejs:meteor_fall', MOVIE.sceneSky)
     let cam = { x: goal.x + dx * 48, y: ridge, z: goal.z + dz * 48 }
     let steps = 19
@@ -212,9 +215,48 @@ function playMeteorMovie(player, king) {
   })
   for (let t = 1; t < MOVIE.fall; t++) fallStep(t)
 
+  // ---- まわりに降る小さな星(見た目だけ。地面は壊さない) ----
+  let starStep = (tag, a, b, t, ticks) => {
+    let p = t / ticks
+    let x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p, z = a.z + (b.z - a.z) * p
+    movieCommand(level, 'execute as @e[tag=' + tag + '] run tp @s ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + z.toFixed(2))
+    level.spawnParticles('minecraft:flame', true, x, y, z, 0.35, 0.35, 0.35, 6, 0.02)
+    level.spawnParticles('minecraft:end_rod', true, x, y, z, 0.25, 0.25, 0.25, 2, 0.02)
+  }
+  let starEnd = (tag, b) => {
+    movieCommand(level, 'kill @e[tag=' + tag + ']')
+    level.spawnParticles('minecraft:explosion', true, b.x, b.y + 1, b.z, 1.2, 0.8, 1.2, 6, 0)
+    level.spawnParticles('minecraft:flame', true, b.x, b.y + 1, b.z, 0.8, 0.5, 0.8, 50, 0.18)
+  }
+  // back=本命の隕石より奥への距離  side=横のずれ
+  let star = (tag, start, ticks, back, side, size) => {
+    let tx = goal.x - dx * back + sx * side, tz = goal.z - dz * back + sz * side
+    let b = { x: tx, y: 0, z: tz }, a = { x: tx + sx * 38, y: 0, z: tz + sz * 38 }
+    after(start, () => {
+      if (state.skipped || !level.hasChunk(Math.floor(tx) >> 4, Math.floor(tz) >> 4)) return
+      b.y = surfaceY(level, tx, tz)
+      a.y = b.y + 95
+      summonRock(level, a, 'ae2:sky_stone_block', size, [1, 1, 0], 0.8, tag)
+      summonRock(level, a, 'minecraft:magma_block', size * 0.95, [0, 1, 1], 1.1, tag)
+      for (let t = 1; t < ticks; t++) starLater(tag, a, b, t, ticks)
+      after(ticks, () => starEnd(tag, b))
+    })
+  }
+  let starLater = (tag, a, b, t, ticks) => after(t, () => starStep(tag, a, b, t, ticks))
+  let shower = (name, count, start, length, backMin, backMax, width) => {
+    for (let i = 0; i < count; i++) {
+      // 左右に散らし、同じ場所に固まらないようにする
+      let side = ((i * 5 % count) / (count - 1) - 0.5) * 2 * width + (Math.random() - 0.5) * 10
+      if (Math.abs(side) < 12) side = side < 0 ? side - 12 : side + 12
+      star('denki_star_' + name + i, start + Math.floor(length * i / count + Math.random() * 6), 42 + Math.floor(Math.random() * 20),
+        backMin + Math.random() * (backMax - backMin), side, 1.2 + Math.random() * 1.2)
+    }
+  }
+  shower('sky', MOVIE.showerSky, sky + 15, 140, 5, 45, 60)
+
   // ---- 着弾: ここで本物の隕石を置く ----
   after(sky + MOVIE.fall, () => {
-    clearProps(level)
+    movieCommand(level, 'kill @e[tag=denki_meteor]')
     buildMeteorite(level, at, MOVIE.rock, MOVIE.crater)
     server.persistentData.remove(METEOR_PENDING)
     server.persistentData.putBoolean(STARFALL, true)
@@ -246,6 +288,9 @@ function playMeteorMovie(player, king) {
     }
     third.fadeToBlack(0, 0, 4, 16).fadeToBlack(MOVIE.sceneSpeech - 16, 14, 6, 10)
       .sound(4, 'minecraft:entity.illusioner.mirror_move', { volume: 1.0, pitch: 0.6 })
+      .sound(60, 'minecraft:entity.generic.explode', { volume: 0.25, pitch: 0.5 })
+      .sound(135, 'minecraft:entity.generic.explode', { volume: 0.25, pitch: 0.45 })
+      .sound(215, 'minecraft:entity.generic.explode', { volume: 0.25, pitch: 0.55 })
       .sound(6, 'minecraft:block.beacon.ambient', { volume: 1.0, pitch: 0.5 })
       .sound(MOVIE.sceneSpeech - 24, 'minecraft:entity.illusioner.cast_spell', { volume: 1.0, pitch: 0.6 })
     show(third)
@@ -265,6 +310,8 @@ function playMeteorMovie(player, king) {
       ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-872415232,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
       'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.8f,0.8f,0.8f],right_rotation:[0f,0f,0f,1f]}}')
   }))
+
+  shower('speech', MOVIE.showerSpeech, speech + 10, MOVIE.sceneSpeech - 90, 30, 55, 45)
 
   // ---- 終わり ----
   after(speech + MOVIE.sceneSpeech, () => {
