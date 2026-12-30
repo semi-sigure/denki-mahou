@@ -1122,6 +1122,19 @@ public class DenkiTest {
         eq("充電式を先に使い、足りない分を粗末な電池から引く", idOf(slot(3)) + energy(slot(3)).getEnergyStored() + " " + slot(2).getDamageValue(), "kubejs:rechargeable_battery0 5");
 
         ok("残量の棒が出る", recharge(200).isBarVisible());
+        // 画面に出すときに呼ばれる処理。ここで落ちるとゲームごと落ちる
+        var broken = new ArrayList<String>();
+        for (var it : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            var st = new ItemStack(it);
+            if (!idOf(st).startsWith("kubejs:")) continue;
+            try {
+                if (st.isBarVisible()) { st.getBarWidth(); st.getBarColor(); }
+                st.getBarColor(); st.getHoverName().getString(); st.hasFoil();
+                st.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), player, net.minecraft.world.item.TooltipFlag.ADVANCED);
+            } catch (Throwable e) { if (!String.valueOf(e.getMessage()).contains("invalid dist")) broken.add(idOf(st) + " " + e); } // 画面専用の処理はサーバーでは試せない
+        }
+        eq("棒の色は青", Integer.toHexString(recharge(200).getBarColor() & 0xFFFFFF), "4fd8ff");
+        eq("自作アイテムを画面に出しても落ちない", broken, "[]");
         eq("半分なら棒も半分", recharge(200).getBarWidth(), 7);
         var lines = new ArrayList<net.minecraft.network.chat.Component>();
         NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.ItemTooltipEvent(recharge(200), player, lines, net.minecraft.world.item.TooltipFlag.NORMAL, net.minecraft.world.item.Item.TooltipContext.EMPTY));

@@ -10,6 +10,9 @@ const $TooltipEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player
 
 // 調整はここ: mana=ためられるマナ、input=1tickに受け取れるFE(1000で、満タンまで20秒)
 const FE_PER_MANA = 1000
+// 残量の棒の色。数字のまま渡すとゲームが落ちるので、色に変換しておく
+const $SimpleColor = Java.loadClass('dev.latvian.mods.kubejs.color.SimpleColor')
+const BAR_COLOR = new $SimpleColor(0x4FD8FF)
 const RECHARGEABLE = {
   'kubejs:rechargeable_battery': { mana: 400, input: 1000 }
 }
@@ -37,7 +40,7 @@ StartupEvents.registry('item', event => {
   Object.keys(RECHARGEABLE).forEach(id => {
     event.create(id).unstackable()
       .barWidth(stack => Math.round(13 * manaLeft(stack) / RECHARGEABLE[id].mana))
-      .barColor(stack => 0x4FD8FF)
+      .barColor(stack => BAR_COLOR)
   })
 })
 
