@@ -76,6 +76,15 @@ ServerEvents.recipes(event => {
     R: 'irons_spellbooks:lightning_rune'
   })
 
+  // 充電式電池: 粗末な電池と同じ銅と亜鉛に、共鳴基板と真空管を足す
+  event.shaped('kubejs:rechargeable_battery', ['CTC', 'ZBZ', 'CKC'], {
+    C: 'create:copper_sheet',
+    T: 'create:electron_tube',
+    Z: 'create:zinc_ingot',
+    B: 'kubejs:crude_battery',
+    K: 'kubejs:resonant_plate'
+  })
+
   // TNT: 真ん中の火薬が雷のルーンに変わる。深い石を壊せる唯一の爆弾
   event.shaped('minecraft:tnt', ['GSG', 'SRS', 'GSG'], {
     G: 'minecraft:gunpowder',

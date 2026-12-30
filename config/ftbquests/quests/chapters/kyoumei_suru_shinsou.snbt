@@ -226,5 +226,20 @@
 			x: 15.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["200000000000001A"]
+			id: "2000000000000027"
+			optional: true
+			rewards: [
+				{ count: 16, id: "400000000000004C", item: { count: 1, id: "minecraft:coal" }, type: "item" }
+				{ id: "400000000000004D", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "300000000000002B", item: { count: 1, id: "kubejs:rechargeable_battery" }, type: "item" }
+			]
+			x: 7.5d
+			y: -2.5d
+		}
 	]
 }

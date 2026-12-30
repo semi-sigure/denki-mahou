@@ -17,5 +17,8 @@
   "entity.kubejs.resonant": "Resonant %s",
   "message.kubejs.hard": "Stone is harder at this depth (%sx dig time)",
   "message.kubejs.too_hard": "This stone is far too hard (%sx dig time). Magic could shatter it",
-  "message.kubejs.resonance": "Something was drawn to the resonance..."
+  "message.kubejs.resonance": "Something was drawn to the resonance...",
+  "item.kubejs.rechargeable_battery": "Rechargeable Battery",
+  "tooltip.kubejs.rechargeable": "Mana %s / %s",
+  "tooltip.kubejs.rechargeable.how": "Charge it in Oritech's Equipment Charger"
 }

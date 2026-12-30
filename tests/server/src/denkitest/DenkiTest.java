@@ -92,6 +92,7 @@ public class DenkiTest {
                 section("レシピ", this::recipes);
                 section("組立ライン", this::assembly);
                 section("電池とマナ", this::battery);
+                section("充電式電池", this::recharge);
                 section("轟雷穿", this::lightning);
                 section("硬い石の説明", this::hardMessage);
                 section("帯電剣", this::sword);
@@ -1084,6 +1085,67 @@ public class DenkiTest {
         for (var p : BlockPos.betweenClosed(c.offset(-3, -3, -3), c.offset(4, 3, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         clearDrops(level, c);
         return n >= 6000 ? -1 : n;
+    }
+
+    // ---------- 充電式電池 ----------
+
+    net.neoforged.neoforge.energy.IEnergyStorage energy(ItemStack st) { return st.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM); }
+    ItemStack recharge(int mana) { var st = item("kubejs:rechargeable_battery"); for (int i = 0; i < mana; i++) energy(st).receiveEnergy(1000, false); return st; }
+
+    void recharge() {
+        var c = ready(-40);
+        var empty = recharge(0);
+        eq("容量は40万FE(マナ400)", energy(empty).getMaxEnergyStored(), 400000);
+        eq("1tickに受け取るのは1000FEまで", energy(empty).receiveEnergy(999999, true), 1000);
+        player.getInventory().setItem(3, empty);
+        tick(20);
+        eq("空の充電式電池ではマナ0", mana(), 0.0f);
+        press();
+        eq("空では撃てない", holes(c), 0);
+
+        c = ready(-40);
+        player.getInventory().setItem(3, recharge(400));
+        tick(20);
+        eq("満タンの充電式電池でマナ100", mana(), 100.0f);
+        eq("機械へ電気を戻せない", energy(slot(3)).extractEnergy(1000, false), 0);
+        MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+        press();
+        eq("1回撃つと9個掘れる", holes(c), 9);
+        eq("1回でマナ10(1万FE)減る", energy(slot(3)).getEnergyStored(), 390000);
+
+        c = ready(-40);
+        player.getInventory().setItem(2, battery(200));
+        player.getInventory().setItem(3, recharge(5));
+        tick(20);
+        MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+        press();
+        eq("充電式を先に使い、足りない分を粗末な電池から引く", idOf(slot(3)) + energy(slot(3)).getEnergyStored() + " " + slot(2).getDamageValue(), "kubejs:rechargeable_battery0 5");
+
+        ok("残量の棒が出る", recharge(200).isBarVisible());
+        eq("半分なら棒も半分", recharge(200).getBarWidth(), 7);
+        var lines = new ArrayList<net.minecraft.network.chat.Component>();
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.ItemTooltipEvent(recharge(200), player, lines, net.minecraft.world.item.TooltipFlag.NORMAL, net.minecraft.world.item.Item.TooltipContext.EMPTY));
+        eq("説明に残量が出る", lines.size(), 2);
+        var tag = recharge(123).save(level.registryAccess());
+        eq("保存して読み直しても残量が残る", energy(ItemStack.parseOptional(level.registryAccess(), (net.minecraft.nbt.CompoundTag) tag)).getEnergyStored(), 123000);
+
+        // 本物の装備充電器で充電する
+        var at = player.blockPosition().above(4); // 動いているチャンク(プレイヤーの近く)に置く
+        ok("置く場所の機械が動く", level.isPositionEntityTicking(at));
+        level.setBlockAndUpdate(at, block("oritech:charger_block").defaultBlockState());
+        var charger = (rearth.oritech.block.entity.interaction.ChargerBlockEntity) level.getBlockEntity(at);
+        charger.inventory.setItem(0, recharge(0));
+        int ticks = 0;
+        for (; ticks < 1000 && energy(charger.inventory.getItem(0)) != null && energy(charger.inventory.getItem(0)).getEnergyStored() < 400000; ticks++) {
+            for (var d : net.minecraft.core.Direction.values()) { var e = charger.getEnergyStorage(d); if (e != null) { e.insert(100000, false); break; } }
+            tick(1);
+            if (!charger.inventory.getItem(1).isEmpty()) break;
+        }
+        var done = charger.inventory.getItem(1).isEmpty() ? charger.inventory.getItem(0) : charger.inventory.getItem(1);
+        eq("装備充電器で満タンになる", done.isEmpty() ? "なし" : idOf(done) + " " + energy(done).getEnergyStored(), "kubejs:rechargeable_battery 400000");
+        note("満タンまで " + ticks / 20.0 + "秒");
+        charger.inventory.clearContent();
+        level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
     }
 
     // ---------- 装備の強さ ----------

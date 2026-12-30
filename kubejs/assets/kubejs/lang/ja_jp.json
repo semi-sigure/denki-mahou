@@ -17,5 +17,8 @@
   "entity.kubejs.resonant": "共鳴した%s",
   "message.kubejs.hard": "この深さの石は硬い（掘る時間 %s倍）",
   "message.kubejs.too_hard": "石が硬すぎる（掘る時間 %s倍）。魔法なら砕ける",
-  "message.kubejs.resonance": "結晶の震えに、何かが引き寄せられた……"
+  "message.kubejs.resonance": "結晶の震えに、何かが引き寄せられた……",
+  "item.kubejs.rechargeable_battery": "充電式電池",
+  "tooltip.kubejs.rechargeable": "マナ %s / %s",
+  "tooltip.kubejs.rechargeable.how": "Oritechの装備充電器で充電できる"
 }

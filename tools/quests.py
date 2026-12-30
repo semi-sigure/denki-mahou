@@ -295,7 +295,7 @@ q('end2',17.5,0,['king_story'],'つづく','第2章 おわり',[
  '使い切りの電池では、いつか限界が来る。',
  'もっと大きな電気が必要だ。',
  '',
- '第3章では、発電機と充電できる電池を作る予定。',
+ '第3章では、もっと大きな電気と、空から来た結晶を追いかける。',
  '',
  '&7（いまの試作はここまで。面白かった所、面倒だった所をメモしておこう）&r'],
  [check('第2章を終える')],[],icon='minecraft:writable_book',shape='hexagon',size=1.5,ch=2)
@@ -335,6 +335,18 @@ def story(key,x,y,ch,icon):
     n,sub,life,found=STORY[key]
     q(key+'_story',x,y,[key],n+'の生い立ち',sub,life+['']+found,[check('読み終えた')],icon=icon,ch=ch)
 story('king',15,0,2,'irons_spellbooks:blood_staff')
+
+q('recharge',7.5,-2.5,['rplate'],'充電式電池','もう、使い捨てない',[
+ '空になっても消えない電池。&6満タンでマナ400&r。粗末な電池の2個分だ。',
+ '',
+ '作りたては空っぽ。電気を入れないと使えない。',
+ '',
+ '&61. Oritechの「基本の発電機」に石炭を入れて、電気を作る。&r',
+ '&62. エネルギーパイプで「装備充電器」につなぐ。&r',
+ '&63. 充電器に電池を入れる。20秒ほどで満タンになる。&r',
+ '',
+ '粗末な電池と一緒に持っていると、充電式から先に使う。'],
+ [item('kubejs:rechargeable_battery',1)],[('minecraft:coal',16)],opt=True,shape='gear',ch=2)
 
 ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
 def s(v): return json.dumps(v,ensure_ascii=False)

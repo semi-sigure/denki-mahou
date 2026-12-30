@@ -4,37 +4,35 @@ const $SpellUtils = Java.loadClass('io.redspace.ironsspellbooks.api.util.Utils')
 const BATTERY_ID = 'kubejs:crude_battery'
 let syncingMana = false
 
+// 手持ちの電池。充電式を先に、同じ種類では残りの少ない順に使う
 function batterySlots(player) {
   let inv = player.getInventory()
   let slots = []
   for (let i = 0; i < inv.getContainerSize(); i++) {
     let stack = inv.getItem(i)
-    if (stack.id == BATTERY_ID) slots.push(stack)
+    if (stack.id == BATTERY_ID) slots.push({ stack: stack, rechargeable: false, charge: stack.getMaxDamage() - stack.getDamageValue() })
+    else if (global.rechargeMana(stack) > 0) slots.push({ stack: stack, rechargeable: true, charge: global.rechargeMana(stack) })
   }
+  slots.sort((a, b) => a.rechargeable == b.rechargeable ? a.charge - b.charge : a.rechargeable ? -1 : 1)
   return slots
 }
 
 function totalCharge(player) {
   let sum = 0
-  for (let stack of batterySlots(player)) sum += stack.getMaxDamage() - stack.getDamageValue()
+  for (let slot of batterySlots(player)) sum += slot.charge
   return sum
 }
 
-// 減りかけの電池から順に使い、空になったら消える
+// 使い切りの電池は空になったら消える。充電式は空のまま残る
 function drainBatteries(player, amount) {
   let left = Math.ceil(amount)
-  let slots = batterySlots(player)
-  slots.sort((a, b) => b.getDamageValue() - a.getDamageValue())
-  for (let stack of slots) {
+  for (let slot of batterySlots(player)) {
     if (left <= 0) break
-    let charge = stack.getMaxDamage() - stack.getDamageValue()
-    if (left >= charge) {
-      stack.shrink(1)
-      left -= charge
-    } else {
-      stack.setDamageValue(stack.getDamageValue() + left)
-      left = 0
-    }
+    let use = Math.min(left, slot.charge)
+    if (slot.rechargeable) global.rechargeDrain(slot.stack, use)
+    else if (use >= slot.charge) slot.stack.shrink(1)
+    else slot.stack.setDamageValue(slot.stack.getDamageValue() + use)
+    left -= use
   }
 }
 
@@ -87,4 +85,4 @@ ISSEvents.spellPreCast('minecraft:player', event => {
   if (!canPay(event.entity, event.spellId, event.spellLevel, event.castSource)) event.cancel()
 })
 
-ItemEvents.dropped(BATTERY_ID, event => stopUnpaidCast(event.player))
+ItemEvents.dropped(event => stopUnpaidCast(event.player))
