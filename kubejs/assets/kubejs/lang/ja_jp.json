@@ -20,5 +20,6 @@
   "message.kubejs.resonance": "星鳴りに、何かが引き寄せられた……",
   "item.kubejs.rechargeable_battery": "充電式電池",
   "tooltip.kubejs.rechargeable": "マナ %s / %s",
-  "tooltip.kubejs.rechargeable.how": "Oritechの装備充電器で充電できる"
+  "tooltip.kubejs.rechargeable.how": "Oritechの装備充電器で充電できる",
+  "message.kubejs.meteor": "星が落ちた。場所は %s。地図にも印が付いた。"
 }

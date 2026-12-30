@@ -102,6 +102,7 @@ public class DenkiTest {
                 section("機械と爆発の抜け道", this::loopholes);
                 section("装備の強さ", this::gear);
                 section("AE2の隕石", this::meteorite);
+                section("隕石のムービー", this::movie);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1219,6 +1220,51 @@ public class DenkiTest {
         note("落とした隕石の中身 " + found);
         ok("コマンドで落とした隕石に、AE2の謎の立方体がある", found.containsKey("ae2:mysterious_cube"));
         for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced((x >> 4) + cx, (z >> 4) + cz, false);
+    }
+
+    // ---------- 隕石のムービー ----------
+
+    int tagged(String tag) { int n = 0; for (var e : level.getAllEntities()) if (e.getTags().contains(tag)) n++; return n; }
+
+    void movie() {
+        ready(-40);
+        long day = level.getDayTime();
+        var boss = (net.minecraft.world.entity.LivingEntity) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id("irons_spellbooks:dead_king")).create(level);
+        boss.moveTo(player.getX() + 3, player.getY(), player.getZ());
+        level.addFreshEntity(boss);
+        var data = ((dev.latvian.mods.kubejs.core.MinecraftServerKJS) server).kjs$getPersistentData();
+        data.remove("kubejs_small_meteor_done");
+        for (int n = 0; n < 40 && boss.isAlive(); n++) { boss.invulnerableTime = 0; boss.hurt(level.damageSources().playerAttack(player), 10000); tick(1); }
+        tick(45);
+        ok("死せる王を倒すとムービーが始まる", data.contains("kubejs_small_meteor_pending"));
+        int[] at = data.getIntArray("kubejs_small_meteor_pending");
+        if (at.length < 3) return;
+        note("落ちる場所 " + Arrays.toString(at) + " プレイヤーからの距離 " + Math.round(Math.hypot(at[0] - player.getX(), at[2] - player.getZ())));
+        tick(100);
+        eq("落ちてくる隕石が見える(4つの塊)", tagged("denki_meteor"), 4);
+        double high = 0; for (var e : level.getAllEntities()) if (e.getTags().contains("denki_meteor")) high = e.getY();
+        tick(40);
+        double low = 0; for (var e : level.getAllEntities()) if (e.getTags().contains("denki_meteor")) low = e.getY();
+        ok("隕石が落ちてきている " + Math.round(high) + "→" + Math.round(low), low < high - 5);
+        tick(90);
+        eq("着弾で飛んでいる岩は消える", tagged("denki_meteor"), 0);
+        var found = new TreeMap<String, Integer>();
+        for (var p : BlockPos.betweenClosed(at[0] - 12, at[1] - 16, at[2] - 12, at[0] + 12, at[1] + 10, at[2] + 12)) {
+            String b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString();
+            if (b.startsWith("ae2:")) found.merge(b, 1, Integer::sum);
+        }
+        note("残った隕石 " + found);
+        eq("謎の立方体が1個ある", found.get("ae2:mysterious_cube"), 1);
+        eq("減らない芽生えたケルタスクォーツが1個ある", found.get("ae2:flawless_budding_quartz"), 1);
+        ok("空の石が150個以上ある", found.getOrDefault("ae2:sky_stone_block", 0) >= 150);
+        tick(90);
+        eq("星呼びの王が現れて話す", tagged("denki_movie"), 2);
+        tick(280);
+        eq("終わると小道具が全部消える", tagged("denki_movie"), 0);
+        ok("昼夜が元に戻る", Math.abs(level.getDayTime() - day) < 1200);
+        ok("途中の印が消える", !data.contains("kubejs_small_meteor_pending"));
+        ok("進捗がもらえる", player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:small_meteor"))).isDone());
+        ok("2回目は流れない印が付く", data.getBoolean("kubejs_small_meteor_done"));
     }
 
     // ---------- クエスト ----------

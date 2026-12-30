@@ -20,5 +20,6 @@
   "message.kubejs.resonance": "Something was drawn to the resonance...",
   "item.kubejs.rechargeable_battery": "Rechargeable Battery",
   "tooltip.kubejs.rechargeable": "Mana %s / %s",
-  "tooltip.kubejs.rechargeable.how": "Charge it in Oritech's Equipment Charger"
+  "tooltip.kubejs.rechargeable.how": "Charge it in Oritech's Equipment Charger",
+  "message.kubejs.meteor": "A star has fallen at %s. It is marked on your map."
 }
