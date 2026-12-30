@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "irons_spellbooks:item/gold_spell_book",
+    "layer1": "kubejs:item/storm_grimoire"
+  }
+}
