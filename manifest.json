@@ -1,7 +1,7 @@
 {
   "minecraft": {
     "version": "1.21.1",
-    "modLoaders": [{ "id": "neoforge-21.1.250", "primary": true }]
+    "modLoaders": [{ "id": "neoforge-21.1.269", "primary": true }]
   },
   "manifestType": "minecraftModpack",
   "manifestVersion": 1,

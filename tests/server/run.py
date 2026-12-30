@@ -6,7 +6,7 @@
 """
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 
-NEO = '21.1.250'
+NEO = '21.1.269'
 MC = '1.21.1'
 FORM = '1.21.1-20240808.144430'
 HERE = os.path.dirname(os.path.abspath(__file__))
