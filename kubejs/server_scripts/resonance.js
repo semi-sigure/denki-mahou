@@ -1,4 +1,4 @@
-// 共鳴した敵: 深層(Y0より下)の敵の一部が魔法を使う。轟雷穿を撃ち続けると、震えに引き寄せられて現れる
+// 共鳴した敵: 深層(Y0より下)の敵の一部が魔法を使う。轟雷穿を撃ち続けると、星鳴りに引き寄せられて現れる
 const $WizardGoal = Java.loadClass('io.redspace.ironsspellbooks.entity.mobs.goals.WizardAttackGoal')
 const $SpellList = Java.loadClass('java.util.ArrayList')
 
