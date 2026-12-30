@@ -1259,6 +1259,9 @@ public class DenkiTest {
         ok("空の石が150個以上ある", found.getOrDefault("ae2:sky_stone_block", 0) >= 150);
         tick(90);
         eq("星呼びの王が現れて話す", tagged("denki_movie"), 2);
+        String said = "";
+        for (var e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.Display.TextDisplay t) said = t.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getString("text");
+        ok("字幕が出る " + said, said.contains("「"));
         tick(280);
         eq("終わると小道具が全部消える", tagged("denki_movie"), 0);
         ok("昼夜が元に戻る", Math.abs(level.getDayTime() - day) < 1200);

@@ -4,6 +4,7 @@ const $Heightmap = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$
 const $WaypointPacket = Java.loadClass('dev.ftb.mods.ftbchunks.net.AddWaypointPacket')
 const $NetworkManager = Java.loadClass('dev.architectury.networking.NetworkManager')
 const $GlobalPos = Java.loadClass('net.minecraft.core.GlobalPos')
+const $MovieLevel = Java.loadClass('net.minecraft.world.level.Level')
 const $MovieBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
 
 // 調整はここ(時間はtick。20で1秒)
@@ -116,8 +117,9 @@ function finishMeteor(player, at) {
   player.tell(Text.translate('message.kubejs.meteor', text).aqua())
   grantMeteor(player)
   try {
-    let pos = $GlobalPos.of(player.level.dimensionKey == null ? player.level.dimension() : player.level.dimensionKey, new $MovieBlockPos(at.x, at.y, at.z))
+    let pos = $GlobalPos.of($MovieLevel.OVERWORLD, new $MovieBlockPos(at.x, at.y, at.z))
     $NetworkManager.sendToPlayer(player, new $WaypointPacket('落ちた星', pos, 0x4FD8FF, false))
+    console.info('隕石の目印を送りました: ' + pos)
   } catch (e) {
     console.warn('隕石の目印を地図に付けられませんでした: ' + e)
   }
@@ -244,7 +246,7 @@ function playMeteorMovie(player, king) {
     if (state.skipped) return
     movieCommand(level, 'kill @e[tag=denki_line]')
     movieCommand(level, 'summon minecraft:text_display ' + (stand.x + dx * 3).toFixed(2) + ' ' + (stand.y - 1.6).toFixed(2) + ' ' + (stand.z + dz * 3).toFixed(2) +
-      ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",line_width:400,background:-1442840576,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
+      ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-1442840576,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
       'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,0f,0f,1f]}}')
   }))
 
