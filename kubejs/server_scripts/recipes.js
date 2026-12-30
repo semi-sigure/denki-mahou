@@ -26,6 +26,9 @@ ServerEvents.recipes(event => {
   event.remove({ id: 'create:crafting/kinetics/mechanical_drill' })
   event.remove({ id: 'create:crafting/kinetics/mechanical_roller' })
   event.remove({ id: 'minecraft:tnt' })
+  // ネザライトはかまどで焼けない。Oritechの機械で砕いて作る(4章)
+  event.remove({ type: 'minecraft:smelting', output: 'minecraft:netherite_scrap' })
+  event.remove({ type: 'minecraft:blasting', output: 'minecraft:netherite_scrap' })
 
   // 粗末な電池: 銅と亜鉛で紙をはさむ
   event.shaped('kubejs:crude_battery', ['C', 'P', 'Z'], {

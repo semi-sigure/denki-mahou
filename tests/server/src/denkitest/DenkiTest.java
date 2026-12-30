@@ -99,6 +99,8 @@ public class DenkiTest {
                 section("雷撃のルーンと攻撃魔法", this::storm);
                 section("巻物とインクの工業", this::scrolls);
                 section("機械と爆発の抜け道", this::loopholes);
+                section("装備の強さ", this::gear);
+                section("AE2の隕石", this::meteorite);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1082,6 +1084,66 @@ public class DenkiTest {
         for (var p : BlockPos.betweenClosed(c.offset(-3, -3, -3), c.offset(4, 3, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         clearDrops(level, c);
         return n >= 6000 ? -1 : n;
+    }
+
+    // ---------- 装備の強さ ----------
+
+    /** その装備を手や体につけたときに増える量の合計 */
+    double gives(ItemStack st, String attr) {
+        double[] sum = { 0 };
+        st.getAttributeModifiers().modifiers().forEach(m -> { if (m.attribute().getRegisteredName().equals(attr)) sum[0] += m.modifier().amount(); });
+        return sum[0];
+    }
+
+    void gear() {
+        String mana = "irons_spellbooks:max_mana";
+        for (var set : new Object[][] { { "wandering_magician", 20.0 }, { "wizard", 20.0 }, { "electromancer", 40.0 }, { "pyromancer", 40.0 }, { "netherite_mage", 80.0 } }) {
+            double sum = 0;
+            for (String part : new String[] { "helmet", "chestplate", "leggings", "boots" }) sum += gives(item("irons_spellbooks:" + set[0] + "_" + part), mana);
+            eq("一式で増えるマナ: " + set[0], sum, set[1]);
+        }
+        eq("服の雷の威力は変わらない", gives(item("irons_spellbooks:electromancer_chestplate"), "irons_spellbooks:lightning_spell_power") > 0, true);
+        eq("プロメチウムの斧の攻撃力(素手1を足して10)", gives(item("oritech:promethium_axe"), "minecraft:generic.attack_damage"), 9.0);
+        var big = new TreeSet<String>();
+        for (var it : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            var st = new ItemStack(it);
+            if (gives(st, mana) > 20) big.add(idOf(st));
+            for (var slot : new String[] { "ring", "necklace", "belt", "spellbook", "charm", "head", "body", "back", "hands" }) {
+                var ctx = new top.theillusivec4.curios.api.SlotContext(slot, player, 0, false, true);
+                var map = top.theillusivec4.curios.api.CuriosApi.getAttributeModifiers(ctx, id("denkitest:gear"), st);
+                for (var e : map.entries()) if (e.getKey().getRegisteredName().equals(mana) && e.getValue().amount() > 0) {
+                    note("マナが増える装飾品 " + idOf(st) + " +" + e.getValue().amount());
+                    if (e.getValue().amount() > 20) big.add(idOf(st));
+                }
+            }
+        }
+        eq("1つでマナが20より多く増える装備はない", big, "[]");
+        var scrap = new ArrayList<String>();
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())
+            if (r.value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe c && idOf(c.getResultItem(level.registryAccess())).equals("minecraft:netherite_scrap")) scrap.add(r.id().toString());
+        eq("ネザライトはかまどで焼けない", scrap, "[]");
+        ok("ネザライトを砕くOritechのレシピは残っている", server.getRecipeManager().getRecipes().stream().anyMatch(r -> r.id().toString().equals("oritech:grinder/netheritescrap")));
+    }
+
+    void meteorite() {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, id("ae2:meteorite"));
+        var st = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolderOrThrow(key);
+        eq("隕石が自然に出る場所はない", st.value().biomes().size(), 0);
+        ok("地図でも見つからない", level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(st), BlockPos.ZERO, 50, false) == null);
+        // ムービーで使う落とし方: コマンドで好きな場所に置ける
+        int x = 2000, z = 2000;
+        for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced((x >> 4) + cx, (z >> 4) + cz, true);
+        tick(40);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute positioned " + x + " 80 " + z + " run place structure ae2:meteorite " + x + " 80 " + z);
+        tick(20);
+        var found = new TreeMap<String, Integer>();
+        for (var p : BlockPos.betweenClosed(x - 40, -64, z - 40, x + 40, 160, z + 40)) {
+            String b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString();
+            if (b.startsWith("ae2:")) found.merge(b, 1, Integer::sum);
+        }
+        note("落とした隕石の中身 " + found);
+        ok("コマンドで落とした隕石に、AE2の謎の立方体がある", found.containsKey("ae2:mysterious_cube"));
+        for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced((x >> 4) + cx, (z >> 4) + cz, false);
     }
 
     // ---------- クエスト ----------

@@ -13,8 +13,10 @@ zipは `./build.sh` で `dist/` に作れます。中のmodの版は `manifest.j
 
 ## 入っているmod
 
+追加分: AE2 19.2.20(AE2 Wireless Terminals、Advanced AE) / Oritech 1.2.15 / L_Ender's Cataclysm 3.33 / Mowzie's Mobs 1.8.2 / Bosses of Mass Destruction 1.3.3 / Director's Camera 1.0.2 / FTB Chunks 2101.1.25
+
 Create 6.0.10 / Iron's Spells 3.16.5 / KubeJS 2101.7.2 / KubeJS Create 2101.3.1 / KubeJS Iron's Spells 7.2 / JEI 19.76.1
-クエスト: FTB Quests 2101.1.13(前提: FTB Library、FTB Teams、Architectury)、FTB XMod Compat 21.1.4(クエストのアイテムをクリックするとJEIのレシピが開く)
+クエスト: FTB Quests 2101.1.42(前提: FTB Library、FTB Teams、Architectury)、FTB XMod Compat 21.1.15(クエストのアイテムをクリックするとJEIのレシピが開く)
 前提: Rhino、Curios、GeckoLib、playerAnimator、Iron's Lib、MezzConfig
 軽量化: Sodium 0.6.13、Lithium、FerriteCore、ModernFix、Entity Culling
 
