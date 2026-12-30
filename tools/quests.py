@@ -1,0 +1,402 @@
+import os,json
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+Q=f'{R}/config/ftbquests/quests'
+def h(kind,n): return f'{kind}{n:015X}'   # 1=章 2=クエスト 3=課題 4=報酬
+CH='1000000000000001'
+def item(i,n=1,title=None): return dict(t='item',id=i,n=n,title=title)
+def check(title): return dict(t='checkmark',title=title)
+def adv(a,title): return dict(t='advancement',adv=a,title=title)
+# key: (x,y,形,大きさ,任意,前提,アイコン,題,副題,本文,課題,報酬)
+def kill(e,n,title): return dict(t='kill',e=e,n=n,title=title)
+D=[]
+def q(key,x,y,deps,title,sub,desc,tasks,rew=(),icon=None,shape=None,size=None,opt=False,ch=1):
+    D.append(dict(ch=ch,key=key,x=x,y=y,deps=deps,title=title,sub=sub,desc=desc,tasks=tasks,rew=rew,icon=icon,shape=shape,size=size,opt=opt))
+
+q('start',0,0,[], '才能のない魔法使い','はじまり',[
+ 'この世界の魔法は、結晶が細かく震えることで生まれる。',
+ '才能のある者は、自分の体で結晶を震わせられる。&6あなたには、その才能がない。&r',
+ '',
+ 'だが、結晶を震わせる方法は1つではない。',
+ '電気だ。高い電圧で放電させれば、結晶は無理やりにでも震える。',
+ '',
+ '才能がないなら、工業で魔法使いになればいい。'],
+ [check('工業で魔法使いになる')],[('minecraft:bread',8)],icon='irons_spellbooks:lightning_rune',shape='hexagon',size=1.5)
+
+q('iron',2.5,0,['start'],'手で掘れるのは、ここまで','石は深いほど硬い',[
+ 'まずは普通に鉄を集めよう。プレス機に鉄ブロックを使うので、多めに必要になる。',
+ '',
+ 'この世界の石は、&6深いほど硬い&r。掘るのにかかる時間はこう変わる。',
+ 'Y16以上：いつもどおり',
+ 'Y0〜15：3倍',
+ 'Y-1〜-32：20倍',
+ 'Y-33より下：50倍',
+ '',
+ '鉄はY16より上で十分に見つかる。深く潜るのは、魔法を手に入れてからだ。'],
+ [item('minecraft:iron_ingot',16)],[('minecraft:torch',16)])
+
+q('metal',5,-2,['iron'],'銅と亜鉛','電気のもと',[
+ '種類の違う2つの金属があれば、電気を起こせる。',
+ '',
+ '亜鉛鉱石はCreateの鉱石。銅と同じように、掘ってかまどで焼く。'],
+ [item('minecraft:copper_ingot',8),item('create:zinc_ingot',4)],[('minecraft:paper',6)])
+
+q('battery',7.5,-2,['metal'],'粗末な電池','電気を持ち歩く',[
+ '銅・紙・亜鉛を縦に並べるだけの、使い切りの電池。',
+ '',
+ '&6持っている電池の残量が、そのままマナになる。&r',
+ '電池1個で200。一度に使えるマナは100まで。',
+ '空になった電池は消える。電池がなければ、魔法は使えない。',
+ '',
+ '紙は、報酬のほかにサトウキビからも作れる。'],
+ [item('kubejs:crude_battery',1)],[('minecraft:paper',3)],shape='gear')
+
+q('alloy',5,1,['iron'],'安山岩合金','Createの基本素材',[
+ '安山岩と鉄塊を、たがい違いに2個ずつ並べて作る。',
+ '',
+ 'Createの機械は、ほとんどがこの合金から始まる。'],
+ [item('create:andesite_alloy',12)],[('create:andesite_alloy',4)])
+
+q('wheel',7.5,0,['alloy'],'水の力','最初の動力',[
+ '水車に水を流すと回りはじめる。回転はシャフトと歯車で機械まで運ぶ。',
+ '',
+ '回転が機械に届いていれば、機械は動く。遠くまで運ぶより、水車のすぐ近くに機械を置くほうが楽だ。'],
+ [item('create:water_wheel',1),item('create:shaft',4)],[('create:shaft',4),('create:cogwheel',4)])
+
+q('casing',7.5,2,['alloy'],'安山岩ケーシング','機械の体',[
+ '樹皮をはいだ原木を置き、安山岩合金を持って右クリックする。',
+ '作業台では作れないので注意。',
+ '',
+ 'プレス、ソー、デポで1個ずつ使う。'],
+ [item('create:andesite_casing',3)],[('create:andesite_casing',1)])
+
+q('press',10,0,['wheel','casing'],'メカニカルプレス','押しつぶす機械',[
+ 'シャフト、安山岩ケーシング、鉄ブロックを縦に並べて作る。',
+ '',
+ '&6デポの2マス上&rに置き、間を1マス空ける。回転をつなぐと、デポに置いた物をプレスしてくれる。'],
+ [item('create:mechanical_press',1)],[('minecraft:iron_ingot',4)])
+
+q('depot',10,2,['casing'],'デポ','アイテムを置く台',[
+ 'アイテムを持って右クリックで置き、素手の右クリックで取る。',
+ '',
+ 'プレスする物は、この上に置く。'],
+ [item('create:depot',1)],[('minecraft:bread',4)])
+
+q('sheet',12.5,0,['press','depot'],'銅の板','はじめてのプレス',[
+ '銅インゴットをデポに置いて、プレスする。',
+ '',
+ '同じやり方で鉄の板も作れる。このあとメカニカルソーに3枚使うので、一緒に作っておこう。'],
+ [item('create:copper_sheet',4),item('create:iron_sheet',3)],[('minecraft:redstone',4)])
+
+q('plate',15,0,['sheet'],'ルーン基板','雷を刻む板',[
+ 'レッドストーンのまわりに、銅の板を十字に4枚並べる。',
+ '',
+ 'これが雷のルーンの土台になる。'],
+ [item('kubejs:rune_plate',1)],[('create:copper_sheet',4)])
+
+q('saw',15,2,['sheet'],'メカニカルソー','切り込みを入れる機械',[
+ '鉄の板3枚、鉄インゴット、安山岩ケーシングで作る。',
+ '',
+ '&6刃が上を向くように置き&r、回転をつないで、刃の上に物を落とすと加工できる。'],
+ [item('create:mechanical_saw',1)],[('minecraft:iron_ingot',4)])
+
+q('rune',17.5,0,['plate','saw'],'雷のルーン','才能の代わりに、工業で刻む',[
+ '本来は魔法使いが作るルーンを、機械で作る。',
+ '',
+ 'ルーン基板を、次の順番で加工する。',
+ '&61. プレス　2. ソー　3. もう一度プレス&r',
+ '',
+ 'これを&63周&r。全部で9回の加工で完成する。',
+ '途中のルーンにカーソルを合わせると、次にやることが出る。JEIでも順番を確認できる。'],
+ [item('irons_spellbooks:lightning_rune',1)],[('minecraft:redstone',4)],shape='hexagon',size=1.5)
+
+q('diary',17.5,-2,['battery'],'薄っぺらい日記','中身のない魔導書',[
+ '紙6枚、銅インゴット2個、糸1本で作る。',
+ '',
+ '名前のとおり、まだ何の魔法も書かれていない。'],
+ [item('irons_spellbooks:copper_spell_book',1)],[('minecraft:string',2)])
+
+q('grimoire',20,0,['rune','diary'],'電池式の魔導書','轟雷穿、装填',[
+ '薄っぺらい日記と雷のルーンを、作業台で合わせる。',
+ '',
+ '最初から魔法「&6轟雷穿（ごうらいせん）&r」が入っている。',
+ '手に持って右クリックすると、魔導書のスロットに装備できる。'],
+ [item('kubejs:battery_grimoire',1)],[('kubejs:crude_battery',1)],shape='gear',size=1.25)
+
+q('dig',22.5,0,['grimoire'],'最初の雷','才能なんて、いらなかった',[
+ '電池を持ち、石を見て、「選択した呪文を唱える」キーを押す。',
+ 'キーは、設定の「操作設定」で確認できる。',
+ '',
+ '見ている面が&63x3&rで砕ける。',
+ '1回で電池を10使う。電池1個で20回撃てる。',
+ '',
+ '放電の音が消えたとき、目の前の石も消えている。',
+ 'あなたはもう、魔法使いだ。'],
+ [adv('kubejs:lightning_dig','轟雷穿で石を砕く')],[('kubejs:crude_battery',2)],icon='minecraft:lightning_rod',shape='hexagon',size=2)
+
+q('spare',22.5,-2,['dig'],'予備の電池','電池が切れたら、ただの人',[
+ '深い場所で電池が切れると、つるはしで帰り道を掘ることになる。',
+ 'Y-40の深層岩は、鉄のつるはしだと1個に約40秒かかる。',
+ '',
+ '潜る前に、予備を用意しておこう。減りかけの電池から先に使われる。'],
+ [item('kubejs:crude_battery',4)],[('minecraft:cooked_beef',8)],opt=True)
+
+q('deep',25,0,['dig'],'深層へ','つるはしでは届かない場所',[
+ 'Y0より下で、轟雷穿を使う。',
+ '',
+ '手なら20倍、さらに深ければ50倍の時間がかかる石も、雷なら一瞬だ。'],
+ [adv('kubejs:deep_lightning_dig','Y0より下で轟雷穿をする')],[('kubejs:crude_battery',2)],icon='minecraft:deepslate')
+
+q('diamond',27.5,0,['deep'],'雷が照らしたもの','深層の宝',[
+ 'ダイヤモンドは、深いほど見つかりやすい。',
+ '',
+ '轟雷穿は鉱石も砕く。見つけたら、そのまま撃てばいい。'],
+ [item('minecraft:diamond',3)],[('minecraft:experience_bottle',8)])
+
+q('tnt',20,2,['rune'],'雷仕込みのTNT','深い石を壊せる唯一の爆弾',[
+ '真ん中の火薬を、雷のルーンに替えて作る。',
+ '',
+ 'クリーパーの爆発では、Y16より下の硬い石は壊れない。壊せるのはTNTだけだ。',
+ '',
+ '&c爆発に巻き込まれないように、離れて使うこと。&r'],
+ [item('minecraft:tnt',1)],[('minecraft:gunpowder',4)],opt=True)
+
+q('scroll',2.5,2,['start'],'拾いものの魔法','スクロールの手に入れ方',[
+ '一度きりの使い捨ての魔法。その代わり、&6電池がなくても使える&r。',
+ '電池が切れたときの、最後の切り札にしよう。',
+ '',
+ '&b近場で探すなら&r',
+ 'ダンジョン、廃坑、砂漠の寺院、村の聖堂、荒廃したポータルなどの宝箱：約3割',
+ 'ネクロマンサー（夜や洞窟に出る）：倒すと約4分の1で落とす',
+ '',
+ '&b魔法使いを狙うなら&r',
+ '紅蓮術師、氷魔術師、アーキヴォーカー：倒すとほぼ必ず落とす',
+ '森や平原の塔、雪山の塔、砦に住んでいる。建物の宝箱にも入っている。',
+ '',
+ '&b危険な場所&r',
+ 'ネザー要塞の宝箱：約6割　　古代都市の宝箱：約7割',
+ '要塞の図書館：ほぼ必ず'],
+ [item('irons_spellbooks:scroll',1)],[('minecraft:bread',4)],opt=True)
+
+q('end',30,0,['diamond'],'つづく','第1章 おわり',[
+ '深層で雷を放つたび、まわりの結晶が震える。',
+ '',
+ 'その震えに、何かが引き寄せられている気がする。',
+ '',
+ '第2章「共鳴する深層」へ。'],
+ [check('第1章を終える')],[],icon='minecraft:writable_book',shape='hexagon',size=1.5)
+
+# --- 遊んでいるワールドの進み具合を壊さないよう、追加分は必ず末尾に足す(番号がIDになる) ---
+q('sword',7.5,-4,['battery'],'帯電剣','攻撃魔法を覚えるまでのつなぎ',[
+ '銅インゴット2個、レッドストーン、棒で作る。',
+ '',
+ 'ふだんは木の剣と同じ弱さ。だが&6電池を持っていると電気が乗り&r、威力が上がって相手の動きも鈍る。',
+ '1発で電池を2使う。連打した弱い一撃には乗らない。',
+ '',
+ '戦うか、掘るか。電気の使い道は自分で決めよう。'],
+ [item('kubejs:charged_sword',1)],[('minecraft:cooked_beef',4)],opt=True)
+
+q('omen',0,0,['deep'],'深層の気配','震えは、敵も呼ぶ',[
+ 'Y0より下の敵には、結晶の震えに染まった「&b共鳴した敵&r」が混じる。',
+ '体から火花が散っているのが目印だ。',
+ '',
+ 'ゾンビ：感電させてくる',
+ 'スケルトン：離れて雷の槍を撃つ',
+ 'クリーパー：帯電している。近づかれる前に倒そう',
+ '',
+ '&6深層で轟雷穿を20回撃つ&rと、震えに引かれて1体が現れる。'],
+ [check('深層で戦う準備をする')],[('minecraft:cooked_beef',8),('minecraft:shield',1)],icon='minecraft:creeper_head',shape='hexagon',size=1.5,ch=2)
+
+q('crystal',2.5,0,['omen'],'共鳴結晶','倒した敵が残すもの',[
+ '共鳴した敵を倒すと、必ず1個落とす。',
+ '',
+ '震え続ける結晶。電気なしでも、わずかに魔法の素を生み出している。',
+ '',
+ '攻撃魔法がないうちは、帯電剣で戦おう。'],
+ [item('kubejs:resonant_crystal',1)],[('kubejs:crude_battery',2)],shape='gear',ch=2)
+
+q('rplate',5,0,['crystal'],'共鳴基板','結晶でルーンを囲む',[
+ '雷のルーンを、共鳴結晶4個で十字に囲む。'],
+ [item('kubejs:resonant_plate',1)],[('minecraft:redstone',4)],ch=2)
+
+q('srune',7.5,0,['rplate'],'雷撃のルーン','2つ目のルーン',[
+ '雷のルーンと同じ機械で作れる。',
+ '',
+ '&61. プレス　2. ソー　3. もう一度プレス&r',
+ '',
+ '今度は&65周&r。全部で15回の加工になる。',
+ '手で運ぶのが面倒になってきたら、ベルトで流れ作業にする頃合いだ。'],
+ [item('kubejs:storm_rune',1)],[('kubejs:resonant_crystal',1)],shape='hexagon',size=1.5,ch=2)
+
+q('sbook',10,0,['srune'],'電池式の魔導書・改','ついに、攻撃魔法',[
+ '電池式の魔導書と雷撃のルーンを、作業台で合わせる。',
+ '',
+ '轟雷穿に加えて、雷の槍「&bライトニングランス&r」が使える。',
+ '構えてから撃つまでに少し時間がかかるが、威力は高い。',
+ '',
+ '&61発で電池を50使う&r。電池1個で4発しか撃てない。',
+ '魔法の切り替えは、設定の「操作設定」にある「スペルホイールを開く」キーで。'],
+ [item('kubejs:storm_grimoire',1)],[('kubejs:crude_battery',4)],shape='gear',size=1.5,ch=2)
+
+q('mixer',5,2.5,['crystal'],'混ぜる機械','巻物工業の入口',[
+ '鉢の2マス上にメカニカルミキサーを置き、間を1マス空ける。',
+ 'ミキサーは&6横に置いた歯車&rで回す。ゆっくりすぎると動かない。',
+ '',
+ 'これで、液体と材料を混ぜられる。'],
+ [item('create:mechanical_mixer',1),item('create:basin',1)],[('create:andesite_alloy',8)],ch=2)
+
+q('melt',7.5,2.5,['mixer'],'巻物を溶かす','いらない巻物は材料に',[
+ '使わないスクロールを、水と一緒にミキサーで混ぜる。',
+ '',
+ '巻物の等級に合った&6インク&rと、&6秘術のエッセンス&rに戻る。',
+ '強い巻物ほど、上等なインクになる。',
+ '',
+ '錬金術師の大釜でも溶かせるが、半分は失敗する。工業なら必ず成功する。'],
+ [item('irons_spellbooks:arcane_essence',1)],[('minecraft:glass_bottle',4)],ch=2,opt=True)
+
+q('ink1',7.5,4.5,['mixer'],'下位のインク','混ぜるだけで作れる',[
+ '巻物は、インクの等級で強さが決まる。',
+ '',
+ 'コモン：共鳴結晶、黒い染料、水',
+ 'アンコモン：共鳴結晶、銅の板、コモンインク2本ぶん',
+ '',
+ 'できたインクは液体なので、アイテム注液口か大釜でガラス瓶に詰める。'],
+ [item('irons_spellbooks:uncommon_ink',1)],[('kubejs:resonant_crystal',1)],ch=2,opt=True)
+
+q('forge',10,6,['ink1'],'スクロールフォージ','巻物を自分で作る',[
+ 'インク、紙、魔法の種類を決める触媒を入れると、好きな巻物が作れる。',
+ '雷の魔法なら、触媒は「雷入りの瓶」。',
+ '',
+ '作れる巻物の強さは、入れたインクの等級まで。'],
+ [item('irons_spellbooks:scroll_forge',1)],[('minecraft:paper',8)],opt=True,ch=2)
+
+q('ink3',10,4.5,['ink1'],'レアインク','ここからは組立ライン',[
+ '上位のインクは、大釜では作れない。機械を並べた組立ラインが必要だ。',
+ '',
+ 'アンコモンインクに、次の加工を&62周&r。',
+ '&61. デプロイヤーで鉄の板　2. プレス　3. 注液口でアンコモンインク&r',
+ '',
+ 'デプロイヤーには真鍮が要る。'],
+ [item('irons_spellbooks:rare_ink',1)],[('kubejs:resonant_crystal',2)],opt=True,ch=2)
+
+q('ink4',12.5,4.5,['ink3'],'エピックインク','全12工程',[
+ 'レアインクに、次の加工を&63周&r。',
+ '&61. デプロイヤーで金の板　2. プレス　3. デプロイヤーで共鳴結晶　4. 注液口でレアインク&r'],
+ [item('irons_spellbooks:epic_ink',1)],[('kubejs:resonant_crystal',4)],opt=True,ch=2)
+
+q('ink5',15,4.5,['ink4'],'レジェンダリーインク','全30工程の最高峰',[
+ 'エピックインクに、次の加工を&65周&r。',
+ '&61. 精密機構　2. プレス　3. 共鳴結晶　4. ソー　5. アメジストの欠片　6. エピックインク&r',
+ '',
+ '固体はデプロイヤー、液体は注液口。',
+ '手作業ではまず無理だ。工場を建てよう。'],
+ [item('irons_spellbooks:legendary_ink',1)],[('minecraft:experience_bottle',16)],opt=True,shape='hexagon',size=1.5,ch=2)
+
+q('end2',17.5,0,['king_story'],'つづく','第2章 おわり',[
+ '使い切りの電池では、いつか限界が来る。',
+ 'もっと大きな電気が必要だ。',
+ '',
+ '第3章では、発電機と充電できる電池を作る予定。',
+ '',
+ '&7（いまの試作はここまで。面白かった所、面倒だった所をメモしておこう）&r'],
+ [check('第2章を終える')],[],icon='minecraft:writable_book',shape='hexagon',size=1.5,ch=2)
+
+q('king',12.5,0,['sbook'],'死せる王','カタコンベの底で',[
+ '地下のどこかに、カタコンベと呼ばれる古い墓所がある。高さはY-40〜20のあたり。森や平原など、広い範囲の地下に埋まっている。',
+ '',
+ '一番奥に、玉座に座った亡骸がある。&6近づくか触れると、王が目を覚ます。&r',
+ '',
+ '体力は500。電池は多めに、予備の装備も持っていこう。'],
+ [kill('irons_spellbooks:dead_king',1,'死せる王を倒す')],[('kubejs:resonant_crystal',8)],icon='irons_spellbooks:blood_staff',shape='hexagon',size=1.5,ch=2)
+
+# ---- ボスの生い立ち。倒した直後につながる、押すだけのクエストになる ----
+# key: (名前, 副題, 生い立ち, 分かること)。追加modが入ったら story(...) を呼ぶだけでクエストになる
+STORY={
+'king':('死せる王','民を守った王',['300年前、結晶でできた星が落ちてきた。','国王は民を守ろうと、星の震えを一人で受け止めた。','','だが同調しきれず、死ねない体になった。','300年のあいだ、王はここで座り続けていた。'],['王は、良い王だった。','今の国は、家臣が王の座を奪って作ったものだ。']),
+'lich':('Night Lich','届かなかった手紙',['王に仕えた宮廷魔術師。','苦しむ王を救おうと、不死の術をかけた。','','術は成功した。だから、王の苦しみは終わらなくなった。','彼は塔にこもり、術を解く方法を今も探していた。'],['夜空を飛ぶ魂の星は、王への謝罪の手紙だった。','一通も、届いていない。']),
+'maledictus':('Maledictus','裏切り者と呼ばれた騎士',['王の騎士団長。','家臣が王座を奪おうとしたとき、一人だけ逆らった。','','反逆者として氷の牢に入れられ、そこで死んだ。','恨みが墓石に残り、鎧だけが今も動いていた。'],['国の歴史書には、裏切り者と書かれている。','最後まで裏切らなかったのは、彼だけだった。']),
+'tyros':('タイロス','最初の魔法使い',['星の震えに、最初に同調した人間。','暴れる震えを自分の炎で焼き、多くの人を救った。','','燃え尽きたあとも、残り火が空を見張っていた。','二度と、星が落ちないように。'],['魔法は、支配するためではなく、','人を守るために始まった。']),
+'ignis':('Ignis','師を待つ弟子',['タイロスの一番弟子。','師の炎を受け継いだが、認められたい気持ちが強すぎて、炎にのまれた。','','闘技場で、師に見せるための戦いを続けていた。'],['師はとっくに燃え尽きていた。','彼は、それを最後まで知らなかった。']),
+'gauntlet':('Nether Gauntlet','捨てられた片腕',['300年前、才能のない技師がいた。','魔法使いに対抗する兵器を作ろうとし、最初にできたのがこの片腕だ。','','止まらなくなり、ネザーに捨てられた。','命令がないまま、300年拳を握っていた。'],['腕の内側に、巻物の設計図の下書きがある。','巻物は、国の発明ではないらしい。']),
+'monstrosity':('Netherite Monstrosity','炉の主',['技師に部品を作っていた鍛冶師。','国に炉ごと襲われ、溶けた金属と混ざって怪物になった。','','それでも、炉の前を離れなかった。'],['国は、技師に関わった人を全員消していた。','何を、そこまで隠したかったのか。']),
+'wroughtnaut':('Ferrous Wroughtnaut','背中の傷',['技師の護衛をしていた、才能のない兵士。','技師を逃がすため、一人で通路に立ちふさがった。','','正面からは、誰も彼を倒せなかった。','だから、背中から刺された。'],['刺したのは、信じていた味方だった。','今も、弱点は背中だけだ。']),
+'harbinger':('The Harbinger','目覚めなかった兵器',['技師の最後の作品。','才能のない人を、魔法使いから守るために作られた。','','完成した日に、技師は捕まった。','守る相手を知らないまま、300年眠っていた。'],['技師の手記が残っている。','&6「巻物は、才能のない人のために作った。使っても、怪物になどならない」&r','国の教えは、嘘だった。']),
+'leviathan':('Leviathan','都を沈めた守り神',['海の都を守っていた生き物。','星の欠片が海に落ちたとき、都を守ろうと飲み込んだ。','','震えに正気を奪われ、自分の手で都を沈めた。'],['都の壁に、最後の言葉が残っている。','&6「どうか、あの子を責めないで」&r']),
+'scylla':('Scylla','嵐の巫女',['海の都の、ただ一人の生き残り。','都が沈んだ日から、嵐で海を閉ざしている。','','Leviathanが陸へ向かわないように。','そして、誰も近づかないように。'],['嵐は人を襲うためではなく、','遠ざけるためのものだった。']),
+'obsidilith':('Obsidilith','落ちなかった欠片',['隕石と同じ星から来た、もう一つの欠片。','地上に落ちず、エンドにとどまった。','','長い時間のなかで、石は考えることを覚えた。'],['空の向こうには、まだ大きな欠片がたくさんある。','呼べば、落ちてくる。']),
+'guardian':('Ender Guardian','星の道の番人',['エンドの民が、星の通り道をふさぐために作った番人。','','民は滅び、命令だけが残った。','番人は、誰もいない門を守り続けていた。'],['最近、ここを訪れた人間がいる。','星呼びの王は、ここで星の呼び方を学んだ。']),
+'crab':('Amethyst Crab','星を食べたカニ',['もとは、洞窟にいたただの小さなカニ。','星の欠片を少しずつ食べ続け、殻が結晶になった。'],['少しずつ取り込んだ生き物は、怪物になっていない。','震えは、量と速さ次第で体になじむらしい。']),
+'frostmaw':('Frostmaw','眠る獣',['雪山の獣。体に、星の欠片が刺さっている。','','痛む震えを冷気で抑え、静かに眠っていた。','起こしたのは、あなただ。'],['冷やすと、震えは静まる。','獣は、それを自分で見つけていた。']),
+'remnant':('Ancient Remnant','砂の下の骨',['隕石よりずっと昔に滅びた獣の骨。','砂に混じった星の欠片が震え、骨だけが動き出した。','','砂漠の民は神の怒りと恐れ、ピラミッドに封じた。'],['震えは、死んだものまで動かす。','深層にいる者たちは、本当に生きているのだろうか。']),
+'umvuthi':('Umvuthi','力を分ける鳥',['サバンナに住む、太陽の鳥。','得た力を独り占めせず、仮面を通して仲間に分けていた。','','国は従うように命じたが、一度も頭を下げなかった。'],['力を分け合う国は、すでにあった。','遠い所の、小さな国だったけれど。']),
+'tongbi':('Tongbi','石から生まれた弟子',['山の僧院の僧たちが、震える石から彫り出した。','才能がなくても、鍛錬で震えを扱える。それを伝えるために作られた。','','国は僧たちを連れ去った。','Tongbiだけが残り、教えを継ぐ者を待っていた。'],['作られた者でも、鍛えれば魔法に届く。','&6「使う者が正しければ、力の出どころは問わない」&r']),
+'blossom':('Void Blossom','穴の底の花',['世界の底に、国が処刑した人を捨てた穴がある。','','死者に残った震えを吸って、花が咲いた。','誰にも弔われなかった人たちの、ただ一つの花だった。'],['根元に、使い終わった巻物の切れ端がある。','たどたどしい字で、名前が書いてある。','&6星呼びの王の、弟の名だ。&r']),
+}
+def story(key,x,y,ch,icon):
+    n,sub,life,found=STORY[key]
+    q(key+'_story',x,y,[key],n+'の生い立ち',sub,life+['']+found,[check('読み終えた')],icon=icon,ch=ch)
+story('king',15,0,2,'irons_spellbooks:blood_staff')
+
+ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
+def s(v): return json.dumps(v,ensure_ascii=False)
+CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal')}
+lang={'file.0000000000000001.title':'工業で魔法使いになる'}
+files={}
+for n,(cid,fn,title,icon) in CHAPTERS.items():
+    lang[f'chapter.{cid}.title']=title
+    files[n]=['{','\tdefault_hide_dependency_lines: false','\tdefault_quest_shape: ""',f'\tfilename: "{fn}"','\tgroup: ""',
+     f'\ticon: {{ id: "{icon}" }}',f'\tid: "{cid}"',f'\torder_index: {n-1}','\tquest_links: [ ]','\tquests: [']
+tn=rn=0
+for d in D:
+    out=files[d['ch']]
+    i=ids[d['key']]; out.append('\t\t{')
+    if d['deps']: out.append('\t\t\tdependencies: ['+' '.join(s(ids[k]) for k in d['deps'])+']')
+    if d['icon']: out.append(f'\t\t\ticon: {{ id: {s(d["icon"])} }}')
+    out.append(f'\t\t\tid: "{i}"')
+    if d['opt']: out.append('\t\t\toptional: true')
+    out.append('\t\t\trewards: [')
+    for (ri,n) in d['rew']:
+        rn+=1; out.append(f'\t\t\t\t{{ count: {n}, id: "{h(4,rn)}", item: {{ count: 1, id: {s(ri)} }}, type: "item" }}')
+    rn+=1; out.append(f'\t\t\t\t{{ id: "{h(4,rn)}", type: "xp", xp: 20 }}'); out.append('\t\t\t]')
+    if d['shape']: out.append(f'\t\t\tshape: "{d["shape"]}"')
+    if d['size']: out.append(f'\t\t\tsize: {d["size"]}d')
+    out.append('\t\t\ttasks: [')
+    for t in d['tasks']:
+        tn+=1; ti=h(3,tn)
+        if t['t']=='item': out.append(f'\t\t\t\t{{ count: {t["n"]}L, id: "{ti}", item: {{ count: 1, id: {s(t["id"])} }}, type: "item" }}')
+        elif t['t']=='kill': out.append(f'\t\t\t\t{{ entity: {s(t["e"])}, id: "{ti}", type: "kill", value: {t["n"]}L }}')
+        elif t['t']=='advancement': out.append(f'\t\t\t\t{{ advancement: {s(t["adv"])}, criterion: "", id: "{ti}", type: "advancement" }}')
+        else: out.append(f'\t\t\t\t{{ id: "{ti}", type: "checkmark" }}')
+        if t.get('title'): lang[f'task.{ti}.title']=t['title']
+    out+=['\t\t\t]',f'\t\t\tx: {float(d["x"])}d',f'\t\t\ty: {float(d["y"])}d','\t\t}']
+    lang[f'quest.{i}.title']=d['title']; lang[f'quest.{i}.quest_subtitle']=d['sub']; lang[f'quest.{i}.quest_desc']=d['desc']
+for f in files.values(): f+=['\t]','}']
+os.makedirs(Q+'/chapters',exist_ok=True); os.makedirs(Q+'/lang',exist_ok=True)
+for n,(cid,fn,title,icon) in CHAPTERS.items(): open(f'{Q}/chapters/{fn}.snbt','w').write('\n'.join(files[n])+'\n')
+open(Q+'/chapter_groups.snbt','w').write('{\n\tchapter_groups: [ ]\n}\n')
+open(Q+'/data.snbt','w').write('''{
+	default_autoclaim_rewards: "disabled"
+	default_consume_items: false
+	default_quest_shape: "circle"
+	default_reward_team: false
+	detection_delay: 20
+	disable_gui: false
+	drop_loot_crates: false
+	fallback_locale: "ja_jp"
+	grid_scale: 0.5d
+	pause_game: false
+	progression_mode: "flexible"
+	show_lock_icons: true
+	version: 13
+}
+''')
+L=['{']
+for k in sorted(lang):
+    v=lang[k]
+    if isinstance(v,list): L.append(f'\t{k}: ['); L+= ['\t\t'+s(x) for x in v]; L.append('\t]')
+    else: L.append(f'\t{k}: {s(v)}')
+L.append('}')
+open(Q+'/lang/ja_jp.snbt','w').write('\n'.join(L)+'\n')
+A=f'{R}/kubejs/data/kubejs/advancement'; os.makedirs(A,exist_ok=True)
+for a in ('lightning_dig','deep_lightning_dig'):
+    open(f'{A}/{a}.json','w').write('{\n  "criteria": {\n    "done": { "trigger": "minecraft:impossible" }\n  }\n}\n')
+print(len(D),'quests')

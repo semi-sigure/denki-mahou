@@ -12,6 +12,7 @@ import dev.ftb.mods.ftbquests.quest.reward.ItemReward;
 import dev.ftb.mods.ftbquests.quest.task.AdvancementTask;
 import dev.ftb.mods.ftbquests.quest.task.CheckmarkTask;
 import dev.ftb.mods.ftbquests.quest.task.ItemTask;
+import dev.ftb.mods.ftbquests.quest.task.KillTask;
 import dev.ftb.mods.ftbquests.quest.translation.TranslationKey;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
@@ -1153,6 +1154,17 @@ public class DenkiTest {
                     var one = i.getItemStack().copy();
                     for (long n = i.getMaxProgress(); n > 0; n -= one.getMaxStackSize()) { var s = one.copy(); s.setCount((int) Math.min(n, one.getMaxStackSize())); player.getInventory().add(s); }
                 } else if (t instanceof CheckmarkTask) t.submitTask(data, player);
+                else if (t instanceof KillTask) {
+                    var tag = new net.minecraft.nbt.CompoundTag();
+                    t.writeData(tag, level.registryAccess());
+                    var boss = (net.minecraft.world.entity.LivingEntity) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id(tag.getString("entity"))).create(level);
+                    boss.moveTo(player.getX() + 3, player.getY(), player.getZ());
+                    level.addFreshEntity(boss);
+                    ok("倒すまで討伐の課題は終わらない: " + title(next), !data.isCompleted(next));
+                    for (int n = 0; n < 40 && !data.isCompleted(next); n++) { boss.invulnerableTime = 0; boss.hurt(level.damageSources().playerAttack(player), 10000); tick(5); }
+                    ok("ボスを倒すと課題が終わる: " + title(next), data.isCompleted(next));
+                    boss.discard();
+                }
                 else if (t instanceof AdvancementTask) {
                     int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ
                     if (y < 0) ok("浅い所の轟雷穿では「深層へ」は終わらない", !data.isCompleted(next));
