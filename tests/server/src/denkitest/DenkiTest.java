@@ -1612,7 +1612,9 @@ public class DenkiTest {
         // 本物の冶金吹込機で神経合金を作る
         var p = new BlockPos(AX + 40, 120, AZ + 6);
         stand(level, AX + 40, 126, AZ); // 近くに誰もいないと機械が動かない
-        tick(20);
+        int wait = 0;
+        while (!level.shouldTickBlocksAt(p) && wait < 600) { tick(1); try { Thread.sleep(20); } catch (InterruptedException e) { } wait++; }
+        ok("機械のある場所が動く範囲に入っている(" + wait + "tick待った)", level.shouldTickBlocksAt(p));
         put(p, "mekanism:metallurgic_infuser");
         var t = (mekanism.common.tile.machine.TileEntityMetallurgicInfuser) level.getBlockEntity(p);
         t.getEnergyContainers(null).get(0).setEnergy(20000);
@@ -1625,7 +1627,8 @@ public class DenkiTest {
                 s.setStack(item("kubejs:resonant_nerve").copyWithCount(2));
             }
         }
-        for (int n = 0; n < 12; n++) { t.getEnergyContainers(null).get(0).setEnergy(20000); tick(50); } // 電気を切らさずに30秒
+        // 起動直後は早送りのせいで動き出しが遅れるので、できるまで待つ
+        for (int n = 0; n < 60 && slots.stream().noneMatch(x -> idOf(x.getStack()).equals("kubejs:nerve_alloy") && x.getStack().getCount() == 2); n++) { t.getEnergyContainers(null).get(0).setEnergy(20000); tick(50); }
         String got = "";
         for (var s : slots) if (idOf(s.getStack()).equals("kubejs:nerve_alloy")) got = s.getStack().toString();
         eq("冶金吹込機で神経合金ができる", got, "2 kubejs:nerve_alloy");
