@@ -91,6 +91,9 @@ ServerEvents.recipes(event => {
   for (let id of ['overclocker_card', 'overclocker_node']) event.replaceInput({ id: 'laserio:' + id }, 'laserio:logic_chip', 'kubejs:bio_circuit')
   event.replaceInput({ id: 'laserio:laser_connector_advanced' }, '#c:gems/diamond', 'kubejs:bio_circuit')
 
+  // 共鳴核を星鳴りの殻に入れて鎮める
+  infuse(event, 'tuned_core', { item: 'kubejs:resonance_core' }, ['kubejs:resonance_shell', 'kubejs:resonant_mana_crystal'], 'kubejs:tuned_core', 1, 3000)
+
   // --- 2章の魔法の品 ---
   infuse(event, 'storm_grimoire', { item: 'kubejs:battery_grimoire' }, ['kubejs:storm_rune', 'kubejs:resonant_mana_crystal'], 'kubejs:storm_grimoire', 1, 2000)
 

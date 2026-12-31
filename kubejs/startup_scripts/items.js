@@ -41,6 +41,10 @@ StartupEvents.registry('item', event => {
   event.create('storm_mana_crystal')
   event.create('blank_grimoire').unstackable()
 
+  // 共鳴核: 大きなボスが1個だけ残す。鎮めてから使うと、マナの上限が上がる(resonance_core.js)
+  event.create('resonance_core').unstackable().fireResistant().glow(true)
+  event.create('tuned_core').unstackable().fireResistant()
+
   // 放電共鳴器の部品
   event.create('incomplete_discharge_electrode', 'create:sequenced_assembly')
   event.create('discharge_electrode')

@@ -302,7 +302,7 @@ q('ink5',15,4.5,['ink4'],'レジェンダリーインク','全30工程の最高�
  '手作業ではまず無理だ。工場を建てよう。'],
  [item('irons_spellbooks:legendary_ink',1)],[('minecraft:experience_bottle',16)],opt=True,shape='hexagon',size=1.5,ch=2)
 
-q('end2',17.5,0,['king_story'],'つづく','第2章 おわり',[
+q('end2',17.5,0,['king_story','core'],'つづく','第2章 おわり',[
  '使い切りの電池では、いつか限界が来る。',
  'もっと大きな電気が必要だ。',
  '',
@@ -311,7 +311,14 @@ q('end2',17.5,0,['king_story'],'つづく','第2章 おわり',[
  '&7（いまの試作はここまで。面白かった所、面倒だった所をメモしておこう）&r'],
  [check('第2章を終える')],[],icon='minecraft:writable_book',shape='hexagon',size=1.5,ch=2)
 
-q('king',12.5,0,['sbook'],'死せる王','カタコンベの底で',[
+q('king',12.5,0,['sbook','letter'],'死せる王','鳴りやまない結晶',[
+ '共鳴器に返ってきた響きの主は、300年鳴り続ける王だという。',
+ '',
+ '&b倒しにいく理由&r',
+ 'この響きがあるかぎり、共鳴した敵は増え続ける。',
+ 'そして、王の結晶があれば&6マナの上限を上げられる&r。',
+ '',
+ '&b居場所&r',
  '地下のどこかに、カタコンベと呼ばれる古い墓所がある。高さはY-40〜20のあたり。森や平原など、広い範囲の地下に埋まっている。',
  '',
  '一番奥に、玉座に座った亡骸がある。&6近づくか触れると、王が目を覚ます。&r',
@@ -362,6 +369,9 @@ q('recharge',7.5,-2.5,['rplate'],'充電式電池','もう、使い捨てない'
 q('star',0,0,['king_story'],'落ちた星','野望の、最初の一歩',[
  '死せる王が倒れた直後、空から星が落ちてきた。',
  '落ちた場所は、地図に「落ちた星」として印が付いている。',
+ '',
+ 'あの男の声には、覚えのある言葉づかいがあった。',
+ '手紙を書いたのは、たぶん、あの男だ。',
  '',
  '星の欠片は、これ1つではないらしい。',
  '&6まだ誰も行っていない土地&rを歩けば、ほかのクレーターも見つかる。'],
@@ -510,6 +520,32 @@ q('laser',12.5,-5,['rcrystal'],'レーザーで自動化','離れた所へ、光
  'だから、運ぶ順番は気にしなくていい。'],
  [item('laserio:laser_node',6),item('laserio:laser_wrench',1),item('laserio:card_item',7),item('laserio:filter_basic',4)],[('kubejs:resonant_mana_crystal',1)],icon='laserio:laser_node',opt=True,ch=2)
 
+q('letter',12.5,-2.5,['resonator'],'差出人のない手紙','深層からの返事',[
+ '放電共鳴器に初めて電気が通ると、',
+ '深層から、同じ響きが返ってくる。',
+ '',
+ '&6その夜&r、工房に手紙が届く。',
+ '寝てしまっても、次の朝には置いてある。',
+ '',
+ '誰が書いたのかは、分からない。',
+ 'だが、こちらの工房のことを、よく知っている。'],
+ [adv('kubejs:unsigned_letter','届いた手紙を受け取る','minecraft:written_book')],[('kubejs:crude_battery',4)],icon='minecraft:written_book',shape='hexagon',size=1.25,ch=2)
+q('core',15,-2.5,['king'],'共鳴核','器を広げる',[
+ '王は、鳴りやまない結晶「&b共鳴核&r」を残した。',
+ 'このままでは響きが強すぎて、体に入れられない。',
+ '',
+ '&b鎮める（エンチャント装置）&r',
+ '真ん中：共鳴核',
+ '台座：星鳴りの殻、共鳴のマナ結晶',
+ 'ソース：3,000',
+ '',
+ '「鎮めた共鳴核」を持って右クリックすると、',
+ '&6マナの上限が15上がる&r。死んでも元には戻らない。',
+ '',
+ '共鳴核を持つ大きな敵は、全部で&618体&r。',
+ '1体につき1個だけで、同じ敵を何度倒しても増えない。'],
+ [item('kubejs:tuned_core',1)],[('minecraft:experience_bottle',8)],icon='kubejs:tuned_core',shape='gear',size=1.25,ch=2)
+
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):
     if line.startswith('{image'): return [line]
@@ -588,6 +624,6 @@ for k in sorted(lang):
 L.append('}')
 open(Q+'/lang/ja_jp.snbt','w').write('\n'.join(L)+'\n')
 A=f'{R}/kubejs/data/kubejs/advancement'; os.makedirs(A,exist_ok=True)
-for a in ('lightning_dig','deep_lightning_dig'):
+for a in ('lightning_dig','deep_lightning_dig','unsigned_letter'):
     open(f'{A}/{a}.json','w').write('{\n  "criteria": {\n    "done": { "trigger": "minecraft:impossible" }\n  }\n}\n')
 print(len(D),'quests')

@@ -234,6 +234,20 @@ save('sleeping_core',img([
 save('resonance_shell',img([
 '................','...GGGGGGGGG....','..GJKKJJKJJIG...','.GJKJIIHIIJIHG..','.GKJIGGGGGGIHHG.','.GKIG......GHHG.','.GJIGG....GGIHG.','.GJHG......GIHG.',
 '.GJIGG....GGIHG.','.GJIG......GHHG.','.GIJIGGGGGGIHHG.','.GIIJIIHIIIHHG..','..GHlkjkljkhG...','..GHjihjihihG...','...GGGGGGGGG....','................']))
+# ---- 共鳴核(荒れているもの・鎮めたもの) ----
+CORE=['................','.......z....s...','..s...KK.KK.....','....KKtTTTtKK.s.','...KtTzzTTTtK...','...KTzwzTsTtTK..','.z.KTzzTsTTttK..','..KtTTTssTTtTK..',
+'..KtTTTTsTttTK..','..KTtTTsTTttK.z.','...KtTsTTtttK...','...KTtTTtttKK...','.s..KKtttKKK..s.','......KKK.......','....z......s....','................']
+def crop_core(rows,m):
+    im=Image.new('RGBA',(16,16),(0,0,0,0))
+    for y,r in enumerate(rows):
+        for x,ch in enumerate(r[:16]):
+            if ch!='.': im.putpixel((x,y),hx(m[ch]))
+    return im
+CM={'K':'0c3350','t':'2391b0','T':'4bcbdc','z':'a2f1f2','w':'ffffff','s':'fff3a6'}
+save('resonance_core',crop_core(CORE,CM))
+CALM=['................','.....gggggg.....','...ggjllllkgg...','..gjgKKKKKKgkg..','..gjKtTTTTtKkg..','.gjKtTzzTTTtKig.','.glKTzwzTTTtKig.','.glKTzzTTTttKig.',
+'.gkKTTTTTTttKig.','.gkKTTTTTtttKig.','.gjKtTTTttttKig.','..gjKtttttttKg..','..gigKKKKKKgig..','...ggijjjjigg...','.....gggggg.....','................']
+save('tuned_core',crop_core(CALM,{**CM,'g':'1e2530','j':'8c9ca4','k':'bccac9','l':'eef6ee','i':'5f6e7a'}))
 # 確認用: 元のmodの絵と並べる
 cmp=['create:item/sturdy_sheet','irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
 k=9;c=16*k+10;n=7

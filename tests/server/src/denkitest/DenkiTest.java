@@ -104,6 +104,7 @@ public class DenkiTest {
                 section("装備の強さ", this::gear);
                 section("AE2の隕石", this::meteorite);
                 section("隕石のムービー", this::movie);
+                section("手紙と共鳴核", this::letterAndCores);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1464,6 +1465,7 @@ public class DenkiTest {
             { r3, new String[] { r3, ne, ne, "kubejs:charged_organ" }, 10000, r4 },
             { r4, new String[] { r4, "cataclysm:essence_of_the_storm" }, 10000, "kubejs:storm_mana_crystal" },
             { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
+            { "kubejs:resonance_core", new String[] { "kubejs:resonance_shell", r2 }, 3000, "kubejs:tuned_core" },
             { "minecraft:white_wool", new String[] { r2, ess, ess, ess, ess }, 1000, "irons_spellbooks:magic_cloth" },
             { "minecraft:leather_helmet", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_helmet" },
             { "minecraft:leather_boots", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_boots" },
@@ -1577,6 +1579,80 @@ public class DenkiTest {
     // ---------- クエスト ----------
 
     /** 前提の順に、必要な物を持つ・押す・実際に撃つ、で全部のクエストを進める */
+    String maxMana() { return String.valueOf(Math.round(player.getAttributeValue(BuiltInRegistries.ATTRIBUTE.getHolder(id("irons_spellbooks:max_mana")).orElseThrow()))); }
+    int count(String i) { int n = 0; for (int s = 0; s < player.getInventory().getContainerSize(); s++) if (idOf(slot(s)).equals(i)) n += slot(s).getCount(); return n; }
+
+    void letterAndCores() {
+        ready(100);
+        // 手紙
+        var data = ((dev.latvian.mods.kubejs.core.MinecraftServerKJS) server).kjs$getPersistentData();
+        data.remove("kubejs_letter_stage");
+        level.setDayTime(1000);
+        var p = new BlockPos(AX + 1, 100, AZ);
+        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(p.below(), Blocks.STONE.defaultBlockState(), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, item("enigmaticunity:dim_source_producer"));
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(p.below().getCenter().add(0, 0.5, 0), Direction.UP, p.below(), false));
+        eq("手で共鳴器を置ける", BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()), "enigmaticunity:dim_source_producer");
+        tick(90);
+        eq("電気がないうちは響きが返らない", data.getInt("kubejs_letter_stage"), 1);
+        for (Direction d : Direction.values()) { var e = level.getCapability(Capabilities.EnergyStorage.BLOCK, p, d); if (e != null) { e.receiveEnergy(400, false); break; } }
+        tick(50);
+        eq("電気が通ると深層から響きが返る", data.getInt("kubejs_letter_stage"), 2);
+        tick(300);
+        eq("昼のうちは手紙が来ない", count("minecraft:written_book"), 0);
+        level.setDayTime(14000);
+        tick(50);
+        eq("夜になると手紙が届く", count("minecraft:written_book"), 1);
+        for (int s = 0; s < 36; s++) if (idOf(slot(s)).equals("minecraft:written_book")) {
+            var book = slot(s).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            eq("手紙は3ページ", book.pages().size(), 3);
+            var text = book.getPages(false).stream().map(c -> c.getString()).toList();
+            ok("手紙の文が読める " + text.get(0).split("\n")[0], text.get(0).contains("工房の主") && text.get(0).contains("\n") && !text.get(0).contains("\\"));
+        }
+        tick(100);
+        eq("手紙は1回だけ", count("minecraft:written_book"), 1);
+        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        level.setDayTime(1000);
+
+        // 共鳴核
+        String[] bosses = { "irons_spellbooks:dead_king", "cataclysm:amethyst_crab", "cataclysm:the_harbinger", "cataclysm:netherite_monstrosity", "cataclysm:ignis", "cataclysm:ender_guardian",
+            "cataclysm:the_leviathan", "cataclysm:ancient_remnant", "cataclysm:maledictus", "cataclysm:scylla", "mowziesmobs:ferrous_wroughtnaut", "mowziesmobs:frostmaw", "mowziesmobs:umvuthi", "mowziesmobs:sculptor",
+            "bosses_of_mass_destruction:lich", "bosses_of_mass_destruction:obsidilith", "bosses_of_mass_destruction:gauntlet", "bosses_of_mass_destruction:void_blossom" };
+        kjsData().remove("kubejs_cores_taken");
+        for (int round = 1; round <= 2; round++) for (String b : bosses) {
+            player.getInventory().clearContent();
+            var boss = (net.minecraft.world.entity.LivingEntity) BuiltInRegistries.ENTITY_TYPE.get(id(b)).create(level);
+            boss.moveTo(player.getX() + 2, player.getY(), player.getZ());
+            boss.die(level.damageSources().playerAttack(player));
+            if (round == 1) eq("共鳴核を1個もらえる: " + b, count("kubejs:resonance_core"), 1);
+            else if (count("kubejs:resonance_core") != 0) add("同じボスからは2個目が出ない: " + b, false, "2個目が出た");
+            if (round == 1 && b.equals("irons_spellbooks:dead_king")) note("名前: " + slot(0).getHoverName().getString());
+            boss.discard();
+        }
+        ok("同じボスを2回倒しても増えない", count("kubejs:resonance_core") == 0);
+        player.getInventory().clearContent();
+        var unarmed = (net.minecraft.world.entity.LivingEntity) BuiltInRegistries.ENTITY_TYPE.get(id("irons_spellbooks:dead_king")).create(level);
+        kjsData().remove("kubejs_cores_taken");
+        unarmed.moveTo(player.position()); unarmed.die(level.damageSources().lava()); unarmed.discard();
+        eq("自分で倒していなければもらえない", count("kubejs:resonance_core"), 0);
+
+        eq("使う前の上限は100", maxMana(), "100");
+        for (int i = 1; i <= 19; i++) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, item("kubejs:tuned_core"));
+            player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            tick(1);
+            if (i == 1) { eq("1個で上限が15上がる", maxMana(), "115"); ok("使うとなくなる", player.getMainHandItem().isEmpty()); }
+        }
+        eq("18個で370。19個目は使えない", maxMana() + " " + count("kubejs:tuned_core"), "370 1");
+        player.getInventory().clearContent();
+        for (int i = 0; i < 3; i++) player.getInventory().setItem(3 + i, battery(200));
+        tick(60);
+        eq("電池3個で、上限まで持てる", mana(), 370.0f);
+        player.getInventory().clearContent();
+        tick(10);
+    }
+
     void quests() throws Exception {
         var file = ServerQuestFile.INSTANCE;
         var data = file.getOrCreateTeamData(player);
@@ -1629,7 +1705,7 @@ public class DenkiTest {
         eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
 
         // 前の試験で付いた分を消してから、最初から遊ぶ
-        for (String a : new String[] { "lightning_dig", "deep_lightning_dig" }) {
+        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter" }) {
             var h = server.getAdvancements().get(id("kubejs:" + a));
             if (h == null) throw new IllegalStateException("進捗がない: " + a);
             player.getAdvancements().revoke(h, "done");
@@ -1676,6 +1752,8 @@ public class DenkiTest {
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:small_meteor");
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:small_meteor");
                 }
+                else if (t instanceof AdvancementTask && title(next).equals("差出人のない手紙"))
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:unsigned_letter");
                 else if (t instanceof AdvancementTask) {
                     int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ
                     if (y < 0) ok("浅い所の轟雷穿では「深層へ」は終わらない", !data.isCompleted(next));
@@ -1723,6 +1801,7 @@ public class DenkiTest {
         eq("電池を落として復活するとマナ0", mana(), 0.0f);
         player.getInventory().setItem(3, battery(200));
         tick(20);
-        eq("復活後も電池でマナが戻る", mana(), 100.0f);
+        eq("復活後も電池でマナが戻る(共鳴核で上がった上限のまま)", mana(), 200.0f);
+        eq("死んでも共鳴核の効果は残る", maxMana(), "370");
     }
 }

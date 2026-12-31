@@ -38,5 +38,12 @@
   "item.kubejs.incomplete_discharge_electrode": "Incomplete Discharge Electrode",
   "item.kubejs.discharge_electrode": "Discharge Electrode",
   "item.kubejs.sleeping_core": "Sleeping Resonance Core",
-  "item.kubejs.resonance_shell": "Resonance Shell"
+  "item.kubejs.resonance_shell": "Resonance Shell",
+  "item.kubejs.resonance_core": "Resonance Core",
+  "item.kubejs.resonance_core.of": "Resonance Core of %s",
+  "item.kubejs.tuned_core": "Calmed Resonance Core",
+  "message.kubejs.core": "A crystal that never stops ringing remains in your hand.",
+  "message.kubejs.core_used": "Your vessel has grown. Max mana is now %s",
+  "message.kubejs.answer": "...The same resonance answered from the deep.",
+  "message.kubejs.letter": "An unsigned letter lies at the workshop door."
 }

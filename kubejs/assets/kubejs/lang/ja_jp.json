@@ -38,5 +38,12 @@
   "item.kubejs.incomplete_discharge_electrode": "作りかけの放電極",
   "item.kubejs.discharge_electrode": "放電極",
   "item.kubejs.sleeping_core": "眠れる共鳴芯",
-  "item.kubejs.resonance_shell": "星鳴りの殻"
+  "item.kubejs.resonance_shell": "星鳴りの殻",
+  "item.kubejs.resonance_core": "共鳴核",
+  "item.kubejs.resonance_core.of": "%sの共鳴核",
+  "item.kubejs.tuned_core": "鎮めた共鳴核",
+  "message.kubejs.core": "鳴りやまない結晶が、手の中に残った。",
+  "message.kubejs.core_used": "器が広がった。マナの上限は %s",
+  "message.kubejs.answer": "……深層から、同じ響きが返ってきた。",
+  "message.kubejs.letter": "工房の戸口に、差出人のない手紙が置かれている。"
 }
