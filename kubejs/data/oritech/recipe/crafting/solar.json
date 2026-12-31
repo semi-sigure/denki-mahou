@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "oritech:basic_generator_block"
+    },
+    "c": {
+      "item": "oritech:advanced_battery"
+    },
+    "f": {
+      "item": "oritech:fluxite"
+    },
+    "s": {
+      "item": "oritech:flux_gate"
+    },
+    "@": {
+      "item": "kubejs:bio_circuit"
+    }
+  },
+  "pattern": [
+    "ff@",
+    "fcf",
+    "sbs"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:big_solar_panel_block"
+  }
+}

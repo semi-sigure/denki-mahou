@@ -177,6 +177,14 @@ save('charged_organ',img([
 ISHEET='create:item/sturdy_sheet'
 save('incomplete_star_iron_plate',over({(7,7):'3',(6,8):'3',(7,8):'5',(8,8):'3',(7,9):'2'}),[ISHEET])
 save('star_iron_plate',over({(7,5):'3',(7,6):'4',(7,7):'5',(4,8):'3',(5,8):'4',(6,8):'5',(7,8):'6',(8,8):'5',(9,8):'4',(10,8):'3',(7,9):'5',(7,10):'4',(6,7):'3',(8,7):'3',(6,9):'3',(8,9):'3',(10,6):'t',(4,10):'5',(11,9):'4'}),[ISHEET])
+# ---- 4章・5章の鍵の素材 ----
+ramp('PQRST','10241c 1f4a35 2f7550 57a872 a4dba6')
+save('bio_circuit',img([
+'................','....r.r.r.r.....','...PPPPPPPPPP...','...PRSRRRRRQPr..','.rPRSqqRRCqqQP..','..PSqRRCCDCRqP..','.rPRqRCDEDCRqPr.','..PRRCDE5EDCQP..',
+'.rPRRCDEDDCRQPr.','..PRqRCDCCRqQP..','.rPRqRRCCRRqQPr.','..PRSqqRRqqQP...','...PQRRRRRQQP...','...PPPPPPPPP....','....r.r.r.r.....','................']))
+save('storm_core',img([
+'................','.....122221.....','...12333333 1....'.replace(' ','2')[:16],'..1234444333 1..'.replace(' ','2'),'..23455443t321..','.123454433tt321.','.12344433tt3321.','.1234333ttttt21.',
+'.12333ttttt3321.','.1233333tt33321.','..12333tt333211.','..1233tt3333211.','...1233333321...','....112222111...','......1111......','................']))
 # 確認用: 元のmodの絵と並べる
 cmp=['create:item/sturdy_sheet','irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
 k=9;c=16*k+10;n=7

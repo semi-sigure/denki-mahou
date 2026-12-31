@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "oritech:basic_generator_block"
+    },
+    "c": {
+      "item": "oritech:magnetic_coil"
+    },
+    "f": {
+      "tag": "c:ingots/electrum"
+    },
+    "s": {
+      "tag": "oritech:plating"
+    },
+    "@": {
+      "item": "kubejs:bio_circuit"
+    }
+  },
+  "pattern": [
+    "ff@",
+    "fcf",
+    "sbs"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:lava_generator_block"
+  }
+}

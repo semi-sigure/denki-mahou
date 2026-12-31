@@ -26,5 +26,7 @@
   "item.kubejs.resonant_bone": "共鳴骨",
   "item.kubejs.charged_organ": "帯電器官",
   "item.kubejs.incomplete_star_iron_plate": "作りかけの星鉄板",
-  "item.kubejs.star_iron_plate": "星鉄板"
+  "item.kubejs.star_iron_plate": "星鉄板",
+  "item.kubejs.bio_circuit": "生体回路",
+  "item.kubejs.storm_core": "嵐の核"
 }

@@ -29,6 +29,10 @@ StartupEvents.registry('item', event => {
   event.create('incomplete_star_iron_plate', 'create:sequenced_assembly')
   event.create('star_iron_plate')
 
+  // 4章と5章の鍵の素材(作り方はその章を作るときに足す)
+  event.create('bio_circuit')
+  event.create('storm_core')
+
   // 攻撃魔法も入った魔導書
   event.create('storm_grimoire', 'irons_spells_js:spellbook')
     .setMaxSpellSlots(5)

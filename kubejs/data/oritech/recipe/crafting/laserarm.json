@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "tag": "oritech:plating"
+    },
+    "c": {
+      "tag": "c:ingots/electrum"
+    },
+    "f": {
+      "tag": "c:carbon_fibre"
+    },
+    "m": {
+      "item": "oritech:motor"
+    },
+    "s": {
+      "item": "oritech:enderic_lens"
+    },
+    "@": {
+      "item": "kubejs:bio_circuit"
+    }
+  },
+  "pattern": [
+    "fsf",
+    "mcm",
+    "b@b"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:laser_arm_block"
+  }
+}

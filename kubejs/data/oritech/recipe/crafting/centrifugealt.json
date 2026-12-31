@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "oritech:motor"
+    },
+    "c": {
+      "item": "oritech:motor"
+    },
+    "f": {
+      "item": "minecraft:glass_bottle"
+    },
+    "m": {
+      "tag": "c:ingots/copper"
+    },
+    "s": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "@": {
+      "item": "kubejs:star_iron_plate"
+    }
+  },
+  "pattern": [
+    "f@f",
+    "mcm",
+    "sbs"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:centrifuge_block"
+  }
+}

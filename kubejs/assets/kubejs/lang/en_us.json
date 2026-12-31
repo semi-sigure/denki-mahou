@@ -26,5 +26,7 @@
   "item.kubejs.resonant_bone": "Resonant Bone",
   "item.kubejs.charged_organ": "Charged Organ",
   "item.kubejs.incomplete_star_iron_plate": "Incomplete Star Iron Plate",
-  "item.kubejs.star_iron_plate": "Star Iron Plate"
+  "item.kubejs.star_iron_plate": "Star Iron Plate",
+  "item.kubejs.bio_circuit": "Bio Circuit",
+  "item.kubejs.storm_core": "Storm Core"
 }

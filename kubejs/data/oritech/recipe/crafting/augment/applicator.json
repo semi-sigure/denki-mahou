@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "tag": "oritech:plating"
+    },
+    "c": {
+      "item": "minecraft:chest"
+    },
+    "f": {
+      "item": "oritech:dubios_container"
+    },
+    "m": {
+      "item": "oritech:motor"
+    },
+    "s": {
+      "tag": "c:carbon_fibre"
+    },
+    "@": {
+      "item": "kubejs:bio_circuit"
+    }
+  },
+  "pattern": [
+    "fsf",
+    "mcm",
+    "b@b"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:augment_application_block"
+  }
+}

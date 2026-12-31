@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "tag": "oritech:plating"
+    },
+    "c": {
+      "item": "oritech:enderic_compound"
+    },
+    "f": {
+      "item": "oritech:flux_gate"
+    },
+    "m": {
+      "tag": "c:plates/plastic"
+    },
+    "s": {
+      "item": "oritech:duratium_ingot"
+    },
+    "@": {
+      "item": "kubejs:bio_circuit"
+    }
+  },
+  "pattern": [
+    "fsf",
+    "mcm",
+    "b@b"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:atomic_forge_block"
+  }
+}

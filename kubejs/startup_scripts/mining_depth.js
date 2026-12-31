@@ -57,3 +57,12 @@ NativeEvents.onEvent($Detonate, event => {
 NativeEvents.onEvent($MobBreak, event => {
   if (timesAt(event.getEntity().level, event.getState(), event.getPos().getY()) > 1) event.setCanceled(true)
 })
+
+// 物質砲や携帯レーザーのように、撃って壊す道具では硬い石は壊れない
+const $BlockBreak = Java.loadClass('net.neoforged.neoforge.event.level.BlockEvent$BreakEvent')
+const BLOCK_GUNS = ['ae2:matter_cannon', 'oritech:portable_laser']
+NativeEvents.onEvent($BlockBreak, event => {
+  let player = event.getPlayer()
+  if (player == null || !BLOCK_GUNS.includes(String(player.getMainHandItem().id))) return
+  if (timesAt(player.level, event.getState(), event.getPos().getY()) > 1) event.setCanceled(true)
+})

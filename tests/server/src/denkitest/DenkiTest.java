@@ -358,7 +358,8 @@ public class DenkiTest {
             } catch (Exception ignored) { }
         }
         eq("雷のルーンの作り方は組立ラインだけ", byResult.get("irons_spellbooks:lightning_rune"), "[kubejs:lightning_rune]");
-        eq("ドリルは作れない", byResult.get("create:mechanical_drill"), "null");
+        ok("ドリルは嵐の核がないと作れない", craft(3, 3, "", "create:andesite_alloy", "", "create:andesite_alloy", "minecraft:iron_ingot", "create:andesite_alloy", "", "create:andesite_casing", "").isEmpty());
+        eq("嵐の核があればドリルを作れる", idOf(craft(3, 3, "", "create:andesite_alloy", "", "create:andesite_alloy", "kubejs:storm_core", "create:andesite_alloy", "", "create:andesite_casing", "")), "create:mechanical_drill");
         eq("ローラーは作れない", byResult.get("create:mechanical_roller"), "null");
         eq("TNTの作り方は雷のルーン入りだけ", byResult.get("minecraft:tnt"), "[kubejs:tnt]");
         String g = "minecraft:gunpowder", d = "minecraft:sand";
@@ -1209,6 +1210,45 @@ public class DenkiTest {
         }
         var star = (com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe) server.getRecipeManager().byKey(id("kubejs:star_iron_plate")).orElseThrow().value();
         eq("星鉄板は3工程を3周", star.getSequence().size() + "工程" + star.getLoops() + "周 " + idOf(star.getResultItem(level.registryAccess())), "3工程3周 kubejs:star_iron_plate");
+        // 機械の章ごとの区切り: どの作り方にも鍵の素材が要る
+        var gates = Map.of(
+            "kubejs:star_iron_plate", "assembler_block centrifuge_block refinery_block powered_furnace_block bio_generator_block",
+            "kubejs:bio_circuit", "augment_application_block simple_augment_station lava_generator_block fuel_generator_block exo_helmet exo_chestplate exo_leggings exo_boots jetpack fragment_forge_block atomic_forge_block laser_arm_block",
+            "kubejs:storm_core", "deep_drill_block destroyer_block hand_drill promethium_axe promethium_pickaxe drone_port_block portable_laser");
+        var open = new TreeSet<String>(); var ways = new HashMap<String, Integer>();
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes()) {
+            String out; try { out = idOf(r.value().getResultItem(level.registryAccess())); } catch (Exception e) { continue; }
+            ways.merge(out, 1, Integer::sum);
+            for (var g : gates.entrySet()) for (String m : g.getValue().split(" ")) if (out.equals("oritech:" + m)
+                && r.value().getIngredients().stream().noneMatch(i -> !i.isEmpty() && i.test(item(g.getKey())))) open.add(out + " " + r.id());
+            if ((out.equals("create:mechanical_drill") || out.equals("advanced_ae:reaction_chamber")) && r.value().getIngredients().stream().noneMatch(i -> !i.isEmpty() && i.test(item("kubejs:storm_core")))) open.add(out + " " + r.id());
+        }
+        eq("鍵の素材なしで作れる機械はない", open, "[]");
+        for (var g : gates.entrySet()) for (String m : g.getValue().split(" ")) if (!ways.containsKey("oritech:" + m)) ok("作り方が残っている " + m, false);
+        for (String m : new String[] { "oritech:reactor_controller", "oritech:accelerator_controller", "oritech:nuke", "oritech:low_yield_nuke", "ae2:tiny_tnt" }) eq("今は作れない " + m, ways.getOrDefault(m, 0), 0);
+        for (String m : new String[] { "oritech:basic_generator_block", "oritech:charger_block", "oritech:pulverizer_block", "oritech:foundry_block", "create:mechanical_drill" }) ok("作り方がある " + m, ways.containsKey(m));
+        ok("AE2の消滅プレーンは石を掘れない", appeng.parts.automation.ItemPickupStrategy.isBlockBlacklisted(Blocks.DEEPSLATE) && appeng.parts.automation.ItemPickupStrategy.isBlockBlacklisted(Blocks.DEEPSLATE_DIAMOND_ORE));
+        ok("エンダリックレーザーは石を掘れない", Blocks.DEEPSLATE.defaultBlockState().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, id("oritech:laser_passthrough"))));
+        // 撃って壊す道具
+        ready(-40);
+        var deep = player.blockPosition().offset(0, 0, 3);
+        level.setBlockAndUpdate(deep, Blocks.DEEPSLATE.defaultBlockState());
+        for (String gun : new String[] { "ae2:matter_cannon", "oritech:portable_laser", "minecraft:diamond_pickaxe" }) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item(gun));
+            var e = new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(level, deep, level.getBlockState(deep), player);
+            NeoForge.EVENT_BUS.post(e);
+            eq(gun + "で深い石を壊すのを止める", e.isCanceled(), !gun.startsWith("minecraft"));
+        }
+        // 許可した採掘機械(Createのドリル)は、深い石を本当に掘れる
+        ready(-40);
+        var rock = player.blockPosition().offset(0, 0, 4);
+        for (var q : BlockPos.betweenClosed(rock.offset(-3, -1, -1), rock.offset(1, 1, 1))) level.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(rock, Blocks.DEEPSLATE.defaultBlockState());
+        level.setBlock(rock.west(), block("create:mechanical_drill").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        level.setBlock(rock.west(2), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        int wait = 0; while (wait < 2400 && level.getBlockState(rock).is(Blocks.DEEPSLATE)) { tick(1); wait++; }
+        ok("ドリルで深い石を掘れる(最低速で" + wait / 20 + "秒)", !level.getBlockState(rock).is(Blocks.DEEPSLATE));
+        level.setBlockAndUpdate(rock.west(), Blocks.AIR.defaultBlockState()); level.setBlockAndUpdate(rock.west(2), Blocks.AIR.defaultBlockState());
         eq("1つでマナが20より多く増える装備はない", big, "[]");
         var scrap = new ArrayList<String>();
         for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())

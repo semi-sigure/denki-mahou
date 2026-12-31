@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "oritech:basic_generator_block"
+    },
+    "c": {
+      "item": "oritech:magnetic_coil"
+    },
+    "f": {
+      "tag": "c:ingots/electrum"
+    },
+    "s": {
+      "tag": "c:ingots/copper"
+    },
+    "@": {
+      "item": "kubejs:bio_circuit"
+    }
+  },
+  "pattern": [
+    "ff@",
+    "fcf",
+    "sbs"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:steam_engine_block"
+  }
+}

@@ -21,11 +21,18 @@ function assembly(event, line) {
 }
 
 ServerEvents.recipes(event => {
-  // 元のレシピを外す: 雷のルーンはCreateで作る。ドリルとローラーは深層の抜け道になるので試作1では作れない
+  // 元のレシピを外す: 雷のルーンはCreateで作る。ローラーは深層の抜け道になるので作れない
   event.remove({ id: 'irons_spellbooks:lightning_rune' })
   event.remove({ id: 'create:crafting/kinetics/mechanical_drill' })
   event.remove({ id: 'create:crafting/kinetics/mechanical_roller' })
   event.remove({ id: 'minecraft:tnt' })
+  // 小さなTNTは硬い石を守る仕組みが効かないので作れない
+  event.remove({ output: 'ae2:tiny_tnt' })
+  // 原子炉・粒子加速器・核爆弾はクリア後に回す
+  event.remove({ output: 'oritech:reactor_controller' })
+  event.remove({ output: 'oritech:accelerator_controller' })
+  event.remove({ output: 'oritech:nuke' })
+  event.remove({ output: 'oritech:low_yield_nuke' })
   // ネザライトはかまどで焼けない。Oritechの機械で砕いて作る(4章)
   event.remove({ type: 'minecraft:smelting', output: 'minecraft:netherite_scrap' })
   event.remove({ type: 'minecraft:blasting', output: 'minecraft:netherite_scrap' })
@@ -72,6 +79,13 @@ ServerEvents.recipes(event => {
     loops: 3,
     steps: [deploy('ae2:sky_stone_block'), deploy('ae2:certus_quartz_crystal'), press()]
   })
+
+  // メカニカルドリル: 硬い石を掘れる機械なので、5章の嵐の核が要る
+  event.shaped('create:mechanical_drill', [' A ', 'ASA', ' C '], {
+    A: 'create:andesite_alloy',
+    S: 'kubejs:storm_core',
+    C: 'create:andesite_casing'
+  }).id('kubejs:mechanical_drill')
 
   // 帯電剣
   event.shaped('kubejs:charged_sword', ['CR', 'C ', 'S '], {

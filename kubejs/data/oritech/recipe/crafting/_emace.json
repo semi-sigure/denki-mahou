@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "oritech:adamant_ingot"
+    },
+    "e": {
+      "item": "minecraft:heavy_core"
+    },
+    "m": {
+      "item": "oritech:carbon_fibre_strands"
+    },
+    "s": {
+      "item": "oritech:advanced_battery"
+    },
+    "@": {
+      "item": "kubejs:storm_core"
+    }
+  },
+  "pattern": [
+    " a ",
+    "@ea",
+    "mss"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:electric_mace"
+  }
+}

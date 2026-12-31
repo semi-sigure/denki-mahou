@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "oritech:basic_generator_block"
+    },
+    "c": {
+      "item": "oritech:flux_gate"
+    },
+    "f": {
+      "item": "oritech:biosteel_ingot"
+    },
+    "s": {
+      "item": "oritech:magnetic_coil"
+    },
+    "@": {
+      "item": "kubejs:star_iron_plate"
+    }
+  },
+  "pattern": [
+    "ff@",
+    "fcf",
+    "sbs"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritech:bio_generator_block"
+  }
+}
