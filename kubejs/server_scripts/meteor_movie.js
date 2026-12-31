@@ -308,7 +308,7 @@ function playMeteorMovie(player, king) {
     movieCommand(level, 'kill @e[tag=denki_line]')
     movieCommand(level, 'summon minecraft:text_display ' + subtitle.x.toFixed(2) + ' ' + subtitle.y.toFixed(2) + ' ' + subtitle.z.toFixed(2) +
       ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-872415232,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
-      'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.8f,0.8f,0.8f],right_rotation:[0f,0f,0f,1f]}}')
+      'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.0f,1.0f,1.0f],right_rotation:[0f,0f,0f,1f]}}')
   }))
 
   shower('speech', MOVIE.showerSpeech, speech + 10, MOVIE.sceneSpeech - 90, 30, 55, 45)
