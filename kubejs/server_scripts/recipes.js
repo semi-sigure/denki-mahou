@@ -115,13 +115,4 @@ ServerEvents.recipes(event => {
     S: ['minecraft:sand', 'minecraft:red_sand'],
     R: 'irons_spellbooks:lightning_rune'
   }).id('kubejs:tnt')
-
-  // 電池式の魔導書
-  event.shapeless('kubejs:battery_grimoire', [
-    'irons_spellbooks:copper_spell_book',
-    'irons_spellbooks:lightning_rune'
-  ])
-
-  // 攻撃魔法も入った魔導書
-  event.shapeless('kubejs:storm_grimoire', ['kubejs:battery_grimoire', 'kubejs:storm_rune'])
 })

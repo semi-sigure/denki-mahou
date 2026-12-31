@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:remove_spawns",
+  "biomes": [
+    "ars_nouveau:archwood_forest",
+    "ars_nouveau:jar"
+  ],
+  "entity_types": [
+    "ars_nouveau:blazing_weald_walker",
+    "ars_nouveau:cascading_weald_walker",
+    "ars_nouveau:drygmy",
+    "ars_nouveau:flourishing_weald_walker",
+    "ars_nouveau:starbuncle",
+    "ars_nouveau:vexing_weald_walker",
+    "ars_nouveau:whirlisprig"
+  ]
+}

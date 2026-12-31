@@ -28,5 +28,15 @@
   "item.kubejs.incomplete_star_iron_plate": "Incomplete Star Iron Plate",
   "item.kubejs.star_iron_plate": "Star Iron Plate",
   "item.kubejs.bio_circuit": "Bio Circuit",
-  "item.kubejs.storm_core": "Storm Core"
+  "item.kubejs.storm_core": "Storm Core",
+  "item.kubejs.charged_crystal": "Charged Crystal",
+  "item.kubejs.resonant_mana_crystal": "Resonant Mana Crystal",
+  "item.kubejs.star_mana_crystal": "Star Mana Crystal",
+  "item.kubejs.life_mana_crystal": "Life Mana Crystal",
+  "item.kubejs.storm_mana_crystal": "Storm Mana Crystal",
+  "item.kubejs.blank_grimoire": "Sleeping Grimoire",
+  "item.kubejs.incomplete_discharge_electrode": "Incomplete Discharge Electrode",
+  "item.kubejs.discharge_electrode": "Discharge Electrode",
+  "item.kubejs.sleeping_core": "Sleeping Resonance Core",
+  "item.kubejs.resonance_shell": "Resonance Shell"
 }

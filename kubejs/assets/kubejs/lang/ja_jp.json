@@ -28,5 +28,15 @@
   "item.kubejs.incomplete_star_iron_plate": "作りかけの星鉄板",
   "item.kubejs.star_iron_plate": "星鉄板",
   "item.kubejs.bio_circuit": "生体回路",
-  "item.kubejs.storm_core": "嵐の核"
+  "item.kubejs.storm_core": "嵐の核",
+  "item.kubejs.charged_crystal": "帯電結晶",
+  "item.kubejs.resonant_mana_crystal": "共鳴のマナ結晶",
+  "item.kubejs.star_mana_crystal": "星のマナ結晶",
+  "item.kubejs.life_mana_crystal": "命のマナ結晶",
+  "item.kubejs.storm_mana_crystal": "嵐のマナ結晶",
+  "item.kubejs.blank_grimoire": "眠れる魔導書",
+  "item.kubejs.incomplete_discharge_electrode": "作りかけの放電極",
+  "item.kubejs.discharge_electrode": "放電極",
+  "item.kubejs.sleeping_core": "眠れる共鳴芯",
+  "item.kubejs.resonance_shell": "星鳴りの殻"
 }

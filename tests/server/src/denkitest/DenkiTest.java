@@ -93,6 +93,7 @@ public class DenkiTest {
                 section("組立ライン", this::assembly);
                 section("電池とマナ", this::battery);
                 section("充電式電池", this::recharge);
+                section("マナの結晶と放電共鳴器", this::manaCrystal);
                 section("轟雷穿", this::lightning);
                 section("硬い石の説明", this::hardMessage);
                 section("帯電剣", this::sword);
@@ -341,12 +342,12 @@ public class DenkiTest {
         return server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level).map(r -> r.value().assemble(in, level.registryAccess())).orElse(ItemStack.EMPTY);
     }
 
-    ItemStack grimoire() { return craft(2, 1, "irons_spellbooks:copper_spell_book", "irons_spellbooks:lightning_rune"); }
+    ItemStack grimoire() { return item("kubejs:battery_grimoire"); }
 
     void recipes() {
         eq("銅・紙・亜鉛で粗末な電池", idOf(craft(1, 3, "minecraft:copper_ingot", "minecraft:paper", "create:zinc_ingot")), "kubejs:crude_battery");
         eq("銅の板とレッドストーンでルーン基板", idOf(craft(3, 3, "", "create:copper_sheet", "", "create:copper_sheet", "minecraft:redstone", "create:copper_sheet", "", "create:copper_sheet", "")), "kubejs:rune_plate");
-        eq("銅の魔導書と雷のルーンで電池式の魔導書", idOf(grimoire()), "kubejs:battery_grimoire");
+        eq("銅の魔導書・雷のルーン・マナの結晶で眠れる魔導書", idOf(craft(3, 1, "irons_spellbooks:copper_spell_book", "irons_spellbooks:lightning_rune", "ars_nouveau:source_gem")), "kubejs:blank_grimoire");
         eq("電池は重ならない", item("kubejs:crude_battery").getMaxStackSize(), 1);
         eq("電池の容量は200", item("kubejs:crude_battery").getMaxDamage(), 200);
         eq("電池2個を合わせて直せない", idOf(craft(2, 1, "kubejs:crude_battery", "kubejs:crude_battery")), "minecraft:air");
@@ -870,8 +871,8 @@ public class DenkiTest {
     void storm() {
         String k = "kubejs:resonant_crystal", r = "irons_spellbooks:lightning_rune";
         eq("共鳴結晶4個と雷のルーンで共鳴基板", idOf(craft(3, 3, "", k, "", k, r, k, "", k, "")), "kubejs:resonant_plate");
-        var book = craft(2, 1, "kubejs:battery_grimoire", "kubejs:storm_rune");
-        eq("電池式の魔導書を改にできる", idOf(book), "kubejs:storm_grimoire");
+        eq("魔導書の改は作業台では作れない", idOf(craft(2, 1, "kubejs:battery_grimoire", "kubejs:storm_rune")), "minecraft:air");
+        var book = item("kubejs:storm_grimoire");
         var spells = io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(book).getActiveSpells().stream().map(x -> x.getSpell().getSpellId() + x.getLevel()).sorted().toList();
         eq("改には2つの魔法が入っている", spells, "[irons_spellbooks:lightning_lance1, kubejs:lightning_dig1]");
 
@@ -1276,6 +1277,172 @@ public class DenkiTest {
         note("落とした隕石の中身 " + found);
         ok("コマンドで落とした隕石に、AE2の謎の立方体がある", found.containsKey("ae2:mysterious_cube"));
         for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced((x >> 4) + cx, (z >> 4) + cz, false);
+    }
+
+    // ---------- マナの結晶と放電共鳴器 ----------
+
+    void put(BlockPos p, String b) { level.setBlock(p, block(b).defaultBlockState(), 3); }
+    net.neoforged.neoforge.items.IItemHandler inv(BlockPos p) { return level.getCapability(Capabilities.ItemHandler.BLOCK, p, Direction.UP); }
+
+    /** 鉢とプレスで圧縮する */
+    List<String> compact(BlockPos basin, ItemStack... in) {
+        level.setBlock(basin, Blocks.AIR.defaultBlockState(), 3);
+        for (var e : level.getEntitiesOfClass(ItemEntity.class, new AABB(basin).inflate(4))) e.discard(); // 前の中身がこぼれて混ざるのを防ぐ
+        put(basin, "create:basin");
+        tick(5);
+        for (var i : in) for (int n = i.getCount(); n > 0; n--) {
+            var rest = i.copyWithCount(1);
+            for (int s = 0; s < inv(basin).getSlots() && !rest.isEmpty(); s++) rest = inv(basin).insertItem(s, rest, false);
+        }
+        tick(400);
+        var out = new TreeSet<String>();
+        for (int s = 0; s < inv(basin).getSlots(); s++) if (!inv(basin).getStackInSlot(s).isEmpty()) out.add(idOf(inv(basin).getStackInSlot(s)));
+        return List.copyOf(out);
+    }
+
+    /** 注入チェンバーに1個入れて、できた物とかかった時間を返す */
+    String imbue(BlockPos at, String in, int limit) {
+        put(at, "ars_nouveau:imbuement_chamber");
+        var t = (net.minecraft.world.Container) level.getBlockEntity(at);
+        t.setItem(0, item(in));
+        int n = 0;
+        while (n < limit && idOf(t.getItem(0)).equals(in)) { tick(1); n++; }
+        note("注入チェンバー " + in + " → " + idOf(t.getItem(0)) + " " + n / 20 + "秒");
+        String got = idOf(t.getItem(0));
+        t.setItem(0, ItemStack.EMPTY);
+        return got;
+    }
+
+    int source(BlockPos jar) { return ((com.hollingsworth.arsnouveau.api.source.ISourceTile) level.getBlockEntity(jar)).getSource(); }
+    void source(BlockPos jar, int n) { ((com.hollingsworth.arsnouveau.api.source.ISourceTile) level.getBlockEntity(jar)).setSource(n); }
+
+    /** エンチャント装置で作る。台座の材料と瓶のソースが本当に減ったかも見る */
+    ItemStack infuse(BlockPos core, BlockPos[] jars, int have, String center, String... around) {
+        put(core, "ars_nouveau:arcane_core");
+        put(core.above(), "ars_nouveau:enchanting_apparatus");
+        for (var j : jars) source(j, have / jars.length);
+        var spots = new BlockPos[] { core.offset(2, 0, 0), core.offset(-2, 0, 0), core.offset(0, 0, 2), core.offset(0, 0, -2), core.offset(2, 0, 2), core.offset(-2, 0, -2) };
+        for (int i = 0; i < spots.length; i++) {
+            put(spots[i], "ars_nouveau:arcane_pedestal");
+            ((net.minecraft.world.Container) level.getBlockEntity(spots[i])).setItem(0, i < around.length ? item(around[i]) : ItemStack.EMPTY);
+        }
+        tick(5);
+        var t = (com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile) level.getBlockEntity(core.above());
+        t.setItem(0, ItemStack.EMPTY);
+        if (!t.attemptCraft(item(center), player)) return ItemStack.EMPTY;
+        t.setStack(item(center));
+        for (int i = 0; i < 400 && t.isCrafting; i++) tick(1); // 動いている間は中身を空と答える
+        for (int i = 0; i < around.length; i++) if (!((net.minecraft.world.Container) level.getBlockEntity(spots[i])).getItem(0).isEmpty()) return item("minecraft:barrier");
+        var got = t.getItem(0).copy();
+        t.setItem(0, ItemStack.EMPTY);
+        return got;
+    }
+
+    void manaCrystal() {
+        var c = new BlockPos(AX + 40, 120, AZ);
+        for (var p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 7, 10))) level.setBlock(p, p.getY() == 119 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        stand(level, AX + 40, 126, AZ);
+
+        // 1章: 圧縮
+        var basin = c.offset(-8, 0, -8);
+        level.setBlock(basin.above(2), block("create:mechanical_press").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3);
+        level.setBlock(basin.above(2).south(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH), 3);
+        for (String gem : new String[] { "minecraft:amethyst_shard", "minecraft:lapis_lazuli" })
+            eq("鉢とプレスで帯電結晶ができる: " + gem, compact(basin, item(gem), item("kubejs:crude_battery")), "[kubejs:charged_crystal]");
+        var used = item("kubejs:crude_battery"); used.setDamageValue(1);
+        ok("使いかけの電池では帯電結晶にならない", !compact(basin, item("minecraft:amethyst_shard"), used).contains("kubejs:charged_crystal"));
+        var stone = item("minecraft:cobbled_deepslate"); stone.setCount(4);
+        var zinc = item("create:zinc_ingot"); zinc.setCount(2);
+        eq("鉢とプレスで星鳴りの殻ができる", compact(basin, stone, zinc), "[kubejs:resonance_shell]");
+
+        // 1章: 作業台でチェンバーと瓶
+        String P = "minecraft:oak_planks", C = "create:copper_sheet", S = "minecraft:oak_slab", G = "minecraft:glass";
+        eq("普通の木と銅の板で注入チェンバー", idOf(craft(3, 3, P, C, P, P, "", P, P, C, P)), "ars_nouveau:imbuement_chamber");
+        eq("普通のハーフブロックとガラスでソース瓶", idOf(craft(3, 3, S, S, S, G, "", G, S, S, S)), "ars_nouveau:source_jar");
+
+        // 1章: ソースなしで待つ
+        var ch = c.offset(8, 0, 8);
+        eq("ソースなしで待つとマナの結晶になる", imbue(ch, "kubejs:charged_crystal", 4000), "ars_nouveau:source_gem");
+        eq("眠れる魔導書を込めると電池式の魔導書", imbue(ch, "kubejs:blank_grimoire", 4000), "kubejs:battery_grimoire");
+        eq("共鳴基板を眠らせると共鳴芯", imbue(ch, "kubejs:resonant_plate", 6000), "kubejs:sleeping_core");
+        eq("ただのアメジストでは作れない", imbue(ch, "minecraft:amethyst_shard", 1500), "minecraft:amethyst_shard");
+
+        // 2章: 放電共鳴器
+        String E = "kubejs:discharge_electrode", H = "kubejs:resonance_shell", T = "create:electron_tube";
+        eq("部品を組んで放電共鳴器", idOf(craft(3, 3, E, "irons_spellbooks:lightning_rune", E, H, "kubejs:sleeping_core", H, T, "oritech:magnetic_coil", T)), "enigmaticunity:dim_source_producer");
+        var res = c.offset(8, 0, -8);
+        var jar = res.offset(2, 0, 0);
+        for (var kind : new Object[][] { { "dim", 100, 60 }, { "bright", 1000, 5 }, { "iridescent", 5000, 1 } }) {
+            put(res, "enigmaticunity:" + kind[0] + "_source_producer");
+            put(jar, "ars_nouveau:source_jar");
+            source(jar, 0);
+            net.neoforged.neoforge.energy.IEnergyStorage e = null;
+            for (Direction d : Direction.values()) if (e == null) e = level.getCapability(Capabilities.EnergyStorage.BLOCK, res, d);
+            if (e == null) { add("電気をつなげる: " + kind[0], false, "電気の口がない"); continue; }
+            long fe = 0;
+            int span = 160; // 瓶(10,000)があふれない長さ
+            for (int i = 0; i < span; i++) { fe += e.receiveEnergy(Integer.MAX_VALUE, false); tick(1); }
+            int got = source(jar);
+            fe -= e.getEnergyStored();
+            eq("100FEで1ソースになる: " + kind[0], got == 0 ? "0" : String.valueOf(fe / got), "100");
+            ok("変換の速さがおよそ毎tick" + kind[1] + "FE: " + kind[0], Math.abs(fe / (double) span - (int) kind[1]) <= (int) kind[1] * 0.15);
+            note("放電共鳴器 " + kind[0] + ": 8秒で" + fe + "FE → " + got + "ソース");
+            level.setBlock(jar, Blocks.AIR.defaultBlockState(), 3);
+        }
+        level.setBlock(res, Blocks.AIR.defaultBlockState(), 3);
+
+        // ソースがそばにあれば速い
+        put(ch.offset(-1, 0, 0), "ars_nouveau:source_jar");
+        source(ch.offset(-1, 0, 0), 5000);
+        eq("ソースがあっても同じ物ができる", imbue(ch, "kubejs:charged_crystal", 300), "ars_nouveau:source_gem");
+        eq("そのとき瓶から1000減る", source(ch.offset(-1, 0, 0)), 4000);
+        level.setBlock(ch.offset(-1, 0, 0), Blocks.AIR.defaultBlockState(), 3);
+
+        // 2章から: エンチャント装置
+        var core = c;
+        var jars = new BlockPos[] { core.offset(4, 0, 4), core.offset(-4, 0, 4) };
+        for (var j : jars) put(j, "ars_nouveau:source_jar");
+        String g = "ars_nouveau:source_gem", r2 = "kubejs:resonant_mana_crystal", r3 = "kubejs:star_mana_crystal", r4 = "kubejs:life_mana_crystal", rc = "kubejs:resonant_crystal", ne = "kubejs:resonant_nerve", ess = "irons_spellbooks:arcane_essence";
+        eq("ソースがないとランク2は作れない", idOf(infuse(core, jars, 0, g, g, rc, rc)), "minecraft:air");
+        Object[][] make = {
+            { g, new String[] { g, rc, rc }, 2000, r2 },
+            { r2, new String[] { r2, "kubejs:star_iron_plate" }, 5000, r3 },
+            { r3, new String[] { r3, ne, ne, "kubejs:charged_organ" }, 10000, r4 },
+            { r4, new String[] { r4, "cataclysm:essence_of_the_storm" }, 10000, "kubejs:storm_mana_crystal" },
+            { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
+            { "minecraft:white_wool", new String[] { r2, ess, ess, ess, ess }, 1000, "irons_spellbooks:magic_cloth" },
+            { "minecraft:leather_helmet", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_helmet" },
+            { "minecraft:leather_boots", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_boots" },
+            { "enigmaticunity:dim_source_producer", new String[] { "kubejs:bio_circuit", r4 }, 0, "enigmaticunity:bright_source_producer" },
+            { "enigmaticunity:bright_source_producer", new String[] { "kubejs:storm_core", "kubejs:storm_mana_crystal" }, 0, "enigmaticunity:iridescent_source_producer" },
+        };
+        for (var m : make) {
+            var got = infuse(core, jars, 16000, (String) m[0], (String[]) m[1]);
+            int left = 0;
+            for (var j : jars) left += source(j);
+            eq("エンチャント装置で " + m[3], idOf(got) + " ソース" + (16000 - left), m[3] + " ソース" + m[2]);
+        }
+        var grim = infuse(core, jars, 16000, "kubejs:battery_grimoire", "kubejs:storm_rune", r2);
+        eq("込めた魔導書に魔法が入っている", io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(grim).getActiveSpells().size(), 2);
+
+        // 抜け道: 作れない物
+        var made = new HashSet<String>();
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes()) try { made.add(idOf(r.value().getResultItem(level.registryAccess()))); } catch (Exception ignored) { }
+        for (String s : new String[] { "ars_nouveau:novice_spell_book", "ars_nouveau:volcanic_sourcelink", "ars_nouveau:agronomic_sourcelink", "ars_nouveau:mycelial_sourcelink", "ars_nouveau:vitalic_sourcelink", "ars_nouveau:alchemical_sourcelink",
+                "ars_nouveau:starbuncle_charm", "ars_nouveau:drygmy_charm", "ars_nouveau:whirlisprig_charm", "ars_nouveau:wixie_charm", "ars_nouveau:glyph_break", "ars_nouveau:warp_scroll", "ars_nouveau:amulet_of_mana_boost", "ars_nouveau:arcanist_robes",
+                "enigmaticunity:dim_source_generator", "enigmaticunity:bright_source_generator", "enigmaticunity:iridescent_source_generator" }) {
+            item(s);
+            ok("作れない: " + s, !made.contains(s));
+        }
+        for (String s : new String[] { "ars_nouveau:enchanting_apparatus", "ars_nouveau:arcane_core", "ars_nouveau:arcane_pedestal", "ars_nouveau:sourcestone", "ars_nouveau:relay" }) ok("作れる: " + s, made.contains(s));
+        // 野生の魔法生物
+        var wild = new TreeSet<String>();
+        for (var b : level.registryAccess().registryOrThrow(Registries.BIOME)) for (var cat : net.minecraft.world.entity.MobCategory.values())
+            for (var sp : b.getMobSettings().getMobs(cat).unwrap()) { String e = BuiltInRegistries.ENTITY_TYPE.getKey(sp.type).toString(); if (e.startsWith("ars_nouveau")) wild.add(e); }
+        eq("野生の魔法生物は出ない", wild, "[]");
+        var ars = com.hollingsworth.arsnouveau.setup.config.Config.SPAWN_BOOK;
+        eq("最初にArsの本を持たされない", ars.get(), "false");
+        player.getInventory().clearContent();
     }
 
     // ---------- 隕石のムービー ----------

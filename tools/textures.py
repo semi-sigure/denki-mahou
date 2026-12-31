@@ -185,6 +185,55 @@ save('bio_circuit',img([
 save('storm_core',img([
 '................','.....122221.....','...12333333 1....'.replace(' ','2')[:16],'..1234444333 1..'.replace(' ','2'),'..23455443t321..','.123454433tt321.','.12344433tt3321.','.1234333ttttt21.',
 '.12333ttttt3321.','.1233333tt33321.','..12333tt333211.','..1233tt3333211.','...1233333321...','....112222111...','......1111......','................']))
+# ---- マナの結晶(ランク2〜5)。同じ形で、色と中の紋がランクごとに変わる ----
+GEM=['................','......1111......','....11555311....','...1556544321...','..155665443321..','..155654443321..','.15565444433221.','.15554444433221.',
+'.15544444433221.','.14544444433221.','.14444444332221.','..144444333221..','..134443332221..','...1333322221...','....11222211....','......1111......']
+MARK={2:['..6666..','.6....6.','6..66..6','6.6666.6','6.6666.6','6..66..6','.6....6.','..6666..'],
+3:['...6....','...6....','..565...','6656566.','..565...','...6....','...6....','........'],
+4:['..6..6..','.6.66.6.','...66...','.665566.','...66...','.6.66.6.','..6..6..','........'],
+5:['....66..','...66...','..66....','.66666..','...66...','..66....','.66.....','........']}
+GCOL={2:'0c3350 145a7c 2391b0 4bcbdc a2f1f2 ffffff',3:'1b1f3a 39406b 6a76a8 9fb0d4 d6e2f4 fff3a6',
+4:'0f2a1c 1c5a3a 2f8a55 64bd78 b4ecab ff8f86',5:'160b33 2f1a6b 4b35a8 7a64dc b9adff fff3a6'}
+def gem(rank):
+    col=[hx(c) for c in GCOL[rank].split()]
+    im=Image.new('RGBA',(16,16),(0,0,0,0))
+    for y,r in enumerate(GEM):
+        for x,ch in enumerate(r):
+            if ch!='.': im.putpixel((x,y),col[int(ch)-1] if ch!='6' else (255,255,255,255))
+    for y,r in enumerate(MARK[rank]):
+        for x,ch in enumerate(r):
+            if ch!='.':
+                X,Y=x+4,y+5
+                for dx,dy in((1,1),):
+                    if im.getpixel((X+dx,Y+dy))[3] and MARK[rank][min(7,y+1)][min(7,x+1)]=='.': im.putpixel((X+dx,Y+dy),col[1])
+    for y,r in enumerate(MARK[rank]):
+        for x,ch in enumerate(r):
+            if ch!='.': im.putpixel((x+4,y+5),col[int(ch)-1])
+    return im
+for r,nm in((2,'resonant_mana_crystal'),(3,'star_mana_crystal'),(4,'life_mana_crystal'),(5,'storm_mana_crystal')): save(nm,gem(r))
+# ---- 帯電結晶: 紫の欠片に火花 ----
+ramp('ABCDEF','2a1440 54297a 8a4fc0 b98ae8 e4cdfb ffffff')
+save('charged_crystal',img([
+'............s...','.......A...sr...','......AEA.sr....','......AFDsssr...','.....AEFDCsr....','.....AEFDsrBA...','.s...AEFsDCBA...','.rs..AEFDDCBA...',
+'..rsAAEFDDCBA...','.sssAEEFDDCBA...','..srAFEFDCCBA.s.','.srADFDEDCCBAsr.','.rAEFDCEDCBCDsss','..ADDCBEDCBBC.sr','..ACCBADCBAAAsr.','...AAAAAAAA..r..']))
+# ---- 眠れる魔導書 ----
+save('blank_grimoire',img(['................']*5+['.......ss.......','......srrs......','......r..r......','.......rr.......']+['................']*7),['irons_spellbooks:item/copper_spell_book'])
+# ---- 放電共鳴器の部品 ----
+EL=img(['.............rs.','..........s.rst.','...........rsts.','..........bcts..','.........bdesr..','........bdeca...','.......bdeca.s..','......bdeca.....',
+'.....bdeca......','....hkeca.......','...hjlka........','..hjljh.........','.hjljh..........','.gijh...........','.ggh............','................'])
+save('discharge_electrode',EL)
+E2=EL.copy()
+for x in range(16):
+    for y in range(16):
+        if E2.getpixel((x,y)) in (P['r'],P['s'],P['t']): E2.putpixel((x,y),(0,0,0,0))
+save('incomplete_discharge_electrode',E2)
+ramp('GHIJK','141a24 263140 3d4b5e 5b6d80 8395a4')
+save('sleeping_core',img([
+'................','.....gggggg.....','...ggjkkkjigg...','..gjkhhhhhhjig..','..gkhGGGGGGhig..','.gjhGG1221GGhig.','.gkhG123321GhIg.','.gkhG134431GhIg.',
+'.gkhG134431GhIg.','.gkhG123321GhIg.','.gjhGG1221GGhIg.','..gjhGGGGGGhIg..','..gijhhhhhhIIg..','...ggiiiIIIgg...','.....gggggg.....','................']))
+save('resonance_shell',img([
+'................','...GGGGGGGGG....','..GJKKJJKJJIG...','.GJKJIIHIIJIHG..','.GKJIGGGGGGIHHG.','.GKIG......GHHG.','.GJIGG....GGIHG.','.GJHG......GIHG.',
+'.GJIGG....GGIHG.','.GJIG......GHHG.','.GIJIGGGGGGIHHG.','.GIIJIIHIIIHHG..','..GHlkjkljkhG...','..GHjihjihihG...','...GGGGGGGGG....','................']))
 # 確認用: 元のmodの絵と並べる
 cmp=['create:item/sturdy_sheet','irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
 k=9;c=16*k+10;n=7

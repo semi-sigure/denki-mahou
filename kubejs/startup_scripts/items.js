@@ -33,6 +33,20 @@ StartupEvents.registry('item', event => {
   event.create('bio_circuit')
   event.create('storm_core')
 
+  // マナの結晶。ランク1はArs Nouveauのソースジェムをそのまま使う
+  event.create('charged_crystal')
+  event.create('resonant_mana_crystal')
+  event.create('star_mana_crystal')
+  event.create('life_mana_crystal')
+  event.create('storm_mana_crystal')
+  event.create('blank_grimoire').unstackable()
+
+  // 放電共鳴器の部品
+  event.create('incomplete_discharge_electrode', 'create:sequenced_assembly')
+  event.create('discharge_electrode')
+  event.create('sleeping_core')
+  event.create('resonance_shell')
+
   // 攻撃魔法も入った魔導書
   event.create('storm_grimoire', 'irons_spells_js:spellbook')
     .setMaxSpellSlots(5)
