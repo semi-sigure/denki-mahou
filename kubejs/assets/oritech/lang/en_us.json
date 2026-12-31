@@ -1,0 +1,11 @@
+{
+  "oritech.text.augment.mana_1": "Resonant Nerve Graft",
+  "oritech.text.augment.mana_1.desc": "Splices the nerves of the resonant into your own.",
+  "oritech.text.augment.mana_1.desc.1": "Max mana +50.",
+  "oritech.text.augment.mana_2": "Resonant Skeleton",
+  "oritech.text.augment.mana_2.desc": "Replaces bone with bone that stores resonance.",
+  "oritech.text.augment.mana_2.desc.1": "Max mana +50.",
+  "oritech.text.augment.mana_3": "Charged Heart",
+  "oritech.text.augment.mana_3.desc": "A second heart, driven by electricity.",
+  "oritech.text.augment.mana_3.desc.1": "Max mana +50."
+}

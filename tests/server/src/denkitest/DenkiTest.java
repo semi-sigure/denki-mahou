@@ -106,6 +106,7 @@ public class DenkiTest {
                 section("Mekanismと竜の区切り", this::mekanism);
                 section("隕石のムービー", this::movie);
                 section("手紙と共鳴核", this::letterAndCores);
+                section("体の改造とThe Harbinger", this::augments);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1470,6 +1471,7 @@ public class DenkiTest {
             { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
             { "kubejs:resonance_core", new String[] { "kubejs:resonance_shell", r2 }, 3000, "kubejs:tuned_core" },
             { "kubejs:bio_board", new String[] { r4 }, 5000, "kubejs:bio_circuit" },
+            { "minecraft:nether_star", new String[] { "kubejs:bio_circuit", "mekanism:advanced_control_circuit", "mekanism:advanced_control_circuit", r3 }, 5000, "kubejs:awakening_core" },
             { "minecraft:white_wool", new String[] { r2, ess, ess, ess, ess }, 1000, "irons_spellbooks:magic_cloth" },
             { "minecraft:leather_helmet", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_helmet" },
             { "minecraft:leather_boots", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_boots" },
@@ -1709,6 +1711,102 @@ public class DenkiTest {
         tick(10);
     }
 
+    /** 本物の改造装置で、研究して取り付ける */
+    void augments() {
+        ready(100);
+        var all = rearth.oritech.block.entity.augmenter.PlayerAugments.allAugments;
+        for (int i = 1; i <= 3; i++) ok("改造の一覧に入っている: mana_" + i, all.containsKey(id("kubejs:augment/mana_" + i)));
+        for (int i = 1; i <= 3; i++) for (String f : new String[] { "kubejs/assets/oritech/textures/gui/augment/mana_" + i + ".png" }) ok("絵がある: " + f, Files.exists(Path.of(f)));
+        // 位置が重なると、改造画面で押せなくなる
+        var spots = new HashMap<String, String>();
+        var clash = new ArrayList<String>();
+        for (var r : server.getRecipeManager().getRecipes()) if (r.value() instanceof rearth.oritech.init.recipes.AugmentDataRecipe a) {
+            for (var e : spots.entrySet()) {
+                var q = e.getKey().split(",");
+                if (Math.abs(Integer.parseInt(q[0]) - a.getUiX()) < 9 && Math.abs(Integer.parseInt(q[1]) - a.getUiY()) < 15) clash.add(r.id() + "と" + e.getValue());
+            }
+            spots.put(a.getUiX() + "," + a.getUiY(), r.id().toString());
+        }
+        eq("改造画面で重なる改造がない", clash, "[]");
+        ok("手掘りをさらに速くする改造は嵐の核が要る", ((rearth.oritech.init.recipes.AugmentDataRecipe) server.getRecipeManager().byKey(id("oritech:augment/superminingspeed")).orElseThrow().value()).getResearchCost().stream().anyMatch(c -> c.ingredient().test(item("kubejs:storm_core"))));
+
+        var c = new BlockPos(AX + 1, 101, AZ + 3);
+        for (var p : BlockPos.betweenClosed(c.offset(-4, -1, -4), c.offset(4, 3, 4))) if (p.getY() >= c.getY()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2); else level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        put(c, "oritech:augment_application_block");
+        var face = level.getBlockState(c).getValue(BlockStateProperties.HORIZONTAL_FACING);
+        var center = (rearth.oritech.block.entity.augmenter.AugmentApplicationEntity) level.getBlockEntity(c);
+        var places = new net.minecraft.core.Vec3i[] { new net.minecraft.core.Vec3i(0, 0, -2), new net.minecraft.core.Vec3i(1, 0, 2), new net.minecraft.core.Vec3i(2, 0, -1) };
+        String[] kinds = { "simple", "advanced", "arcane" };
+        for (int i = 0; i < 3; i++) {
+            var at = new BlockPos(rearth.oritech.util.Geometry.offsetToWorldPosition(face, places[i], c));
+            level.setBlock(at, block("oritech:" + kinds[i] + "_augment_station").defaultBlockState().setValue(rearth.oritech.block.base.block.MultiblockMachine.ASSEMBLED, true), 3);
+        }
+        center.loadAvailableStations(player);
+        eq("3つの研究ステーションがつながる", center.availableStations.size(), 3);
+        int base = Integer.parseInt(maxMana()); // 通しでは共鳴核18個で370
+        for (int i = 1; i <= 3; i++) {
+            var a = id("kubejs:augment/mana_" + i);
+            var recipe = (rearth.oritech.init.recipes.AugmentDataRecipe) server.getRecipeManager().byKey(a).orElseThrow().value();
+            player.getInventory().clearContent();
+            for (var need : recipe.getResearchCost()) player.getInventory().add(need.ingredient().getItems()[0].copyWithCount(need.count()));
+            var e = center.getEnergyStorageForMultiblock(null);
+            e.setAmount(recipe.getRfCost());
+            center.researchAugment(a, false, player);
+            eq("研究で電気と素材を使い切る " + i, e.getAmount() + "," + player.getInventory().countItem(recipe.getResearchCost().get(0).ingredient().getItems()[0].getItem()), "0,0");
+            int t = 0;
+            while (!center.researchedAugments.contains(a) && t < 4000) { tick(1); center.serverTick(level, c, level.getBlockState(c), center); t++; }
+            ok("研究が終わる " + i + "(" + t / 20 + "秒)", center.researchedAugments.contains(a) && Math.abs(t - recipe.getTime()) < 40);
+            for (var need : recipe.getApplyCost()) player.getInventory().add(need.ingredient().getItems()[0].copyWithCount(need.count()));
+            center.installAugmentToPlayer(a, player);
+            tick(45);
+            eq("取り付けるとマナの上限が50上がる " + i, maxMana(), String.valueOf(base + 50 * i));
+            var adv = server.getAdvancements().get(id("kubejs:mana_" + i));
+            ok("クエストが進む " + i, player.getAdvancements().getOrStartProgress(adv).isDone());
+        }
+        player.getInventory().clearContent();
+        // 死ぬと体の数値は消える。改造の記録から付け直されるか
+        var attr = player.getAttribute(BuiltInRegistries.ATTRIBUTE.getHolder(id("irons_spellbooks:max_mana")).orElseThrow());
+        attr.removeModifier(id("kubejs:augment/mana_2"));
+        rearth.oritech.block.entity.augmenter.PlayerAugments.refreshActiveAugments(player);
+        eq("消えても改造の記録から戻る", maxMana(), String.valueOf(base + 150));
+        for (int i = 3; i >= 1; i--) center.removeAugmentFromPlayer(id("kubejs:augment/mana_" + i), player);
+        eq("取り外すと元に戻る", maxMana(), String.valueOf(base));
+        for (var p : BlockPos.betweenClosed(c.offset(-4, 0, -4), c.offset(4, 3, 4))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+
+        // The Harbinger
+        ready(100);
+        var boss = (com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Harbinger_Entity) BuiltInRegistries.ENTITY_TYPE.get(id("cataclysm:the_harbinger")).create(level);
+        boss.moveTo(player.getX() + 2, player.getY(), player.getZ());
+        boss.setNoAi(true);
+        boss.setIsAct(false); // 工場に置かれた個体と同じ状態
+        level.addFreshEntity(boss);
+        ok("最初は眠っている", !boss.getIsAct());
+        player.setItemInHand(InteractionHand.MAIN_HAND, item("minecraft:nether_star"));
+        player.interactOn(boss, InteractionHand.MAIN_HAND);
+        ok("ネザースターでは目覚めず、減りもしない", !boss.getIsAct() && player.getMainHandItem().getCount() == 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, item("kubejs:awakening_core"));
+        player.interactOn(boss, InteractionHand.MAIN_HAND);
+        ok("起動核で目覚め、核はなくなる", boss.getIsAct() && player.getMainHandItem().isEmpty());
+        player.getInventory().clearContent();
+        kjsData().remove("kubejs_engineer_note");
+        boss.die(level.damageSources().playerAttack(player));
+        boss.discard();
+        eq("倒した直後は、まだ手記がない", count("minecraft:written_book"), 0);
+        tick(80);
+        eq("少したつと技師の手記が手に入る", count("minecraft:written_book"), 1);
+        for (int s = 0; s < 36; s++) if (idOf(slot(s)).equals("minecraft:written_book")) {
+            var book = slot(s).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            var text = book.getPages(false).stream().map(x -> x.getString()).toList();
+            eq("手記は5ページ", text.size(), 5);
+            ok("手記の文が読める", text.get(3).contains("深い石の殻") && text.get(3).contains("\n") && !text.get(3).contains("\\"));
+        }
+        ok("手記のクエストが進む", player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:engineer_note"))).isDone());
+        tick(420);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:engineer_note");
+        for (int i = 1; i <= 3; i++) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:mana_" + i);
+        player.getInventory().clearContent();
+    }
+
     void quests() throws Exception {
         var file = ServerQuestFile.INSTANCE;
         var data = file.getOrCreateTeamData(player);
@@ -1762,7 +1860,7 @@ public class DenkiTest {
         eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
 
         // 前の試験で付いた分を消してから、最初から遊ぶ
-        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter" }) {
+        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note" }) {
             var h = server.getAdvancements().get(id("kubejs:" + a));
             if (h == null) throw new IllegalStateException("進捗がない: " + a);
             player.getAdvancements().revoke(h, "done");
@@ -1801,7 +1899,8 @@ public class DenkiTest {
                     boss.moveTo(player.getX() + 3, player.getY(), player.getZ());
                     level.addFreshEntity(boss);
                     ok("倒すまで討伐の課題は終わらない: " + title(next), !data.isCompleted(next));
-                    for (int n = 0; n < 40 && !data.isCompleted(next); n++) { boss.invulnerableTime = 0; boss.hurt(level.damageSources().playerAttack(player), 10000); tick(5); }
+                    // 一度に受けるダメージの上限と、離れると効きにくくなる決まりがあるボスもいる
+                    for (int n = 0; n < 500 && !data.isCompleted(next); n++) { boss.invulnerableTime = 0; if (boss.isAlive()) boss.moveTo(player.getX() + 2, player.getY(), player.getZ()); boss.hurt(level.damageSources().playerAttack(player), 10000); tick(5); }
                     ok("ボスを倒すと課題が終わる: " + title(next), data.isCompleted(next));
                     boss.discard();
                 }
@@ -1811,6 +1910,8 @@ public class DenkiTest {
                 }
                 else if (t instanceof AdvancementTask && title(next).equals("差出人のない手紙"))
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:unsigned_letter");
+                else if (t instanceof AdvancementTask && Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note").containsKey(title(next)))
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:" + Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note").get(title(next)));
                 else if (t instanceof AdvancementTask) {
                     int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ
                     if (y < 0) ok("浅い所の轟雷穿では「深層へ」は終わらない", !data.isCompleted(next));

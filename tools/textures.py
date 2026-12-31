@@ -257,6 +257,31 @@ BO=['................','..KKKKKKKKKKKK..','.KGGGGGGGGGGGgK.','.KGcGGGGGGGcGgK.',
 BM={'K':'10251c','G':'3f7f63','g':'2a5a45','c':'edc23c','P':'e08a80','r':'1f2f3a','R':'5f6e7a'}
 save('incomplete_bio_board',crop_core([r.replace('P','G') for r in BO],BM))
 save('bio_board',crop_core(BO,BM))
+# ---- 4章: 体の改造の絵(24x24)と起動核 ----
+from PIL import ImageDraw
+AO=os.path.join(R,'../oritech/textures/gui/augment'); os.makedirs(AO,exist_ok=True)
+def aug(name,rows,m):
+    assert len(rows)==24 and all(len(r)==24 for r in rows),[(i,len(r)) for i,r in enumerate(rows) if len(r)!=24]
+    im=Image.new('RGBA',(24,24),(0,0,0,0))
+    for y,r in enumerate(rows):
+        for x,ch in enumerate(r):
+            if ch!='.': im.putpixel((x,y),hx(m[ch]))
+    im.save(os.path.join(AO,name+'.png'))
+def mirror(rows): return [r+r[::-1] for r in rows]
+aug('mana_1',mirror([
+'............','.........KKK','.......KKabb','......Kabbcc','.....Kabcbdc','.....Kbcbddb','.....Kbbdcbc','.....KdbbcKb','......KKdKKs','........KKsS',
+'....t....KsS','...tTt..KKsS','....tKKKbKsS','....KbbKKbbS','...KbKK..KKs','..KbK..KKKbS','.tKK..Kbb.Kb','tTt..KbKK.Kb','.t..KbK...Ks','....KbK..Kbs','...tKK..KbKK','..tTt..tKK.t','...t..tTt.tT','.......t...t']),
+ {'K':'3a0d18','a':'f7c9b8','b':'e08a80','c':'c95f58','d':'8c3a42','s':'edc23c','S':'fff3a6','t':'2391b0','T':'a2f1f2'})
+aug('mana_2',mirror([
+'..........KK','.........Kww','..KKKKKKKKwl','.KwwwwwwllwT','.KlKKKKKKKwT','..K.......Kl','...KKKKKKKKw','..KwwwwwllwT','.KwlKKKKKKwT','.KlK......Kl',
+'.KgK.KKKKKKw','..K.KwwwllwT','...KwlKKKKwT','...KlK....Kl','...KgK.KKKKw','....K.KwwlwT','.....KwlKKwT','.....KlK..Kl','.....KgK.KKw','......K.KwlT','.......KwlKT','.......KgK.K','........K...','............']),
+ {'K':'1d2a35','w':'eef6ee','l':'a9b9bd','g':'5f6e7a','T':'4bcbdc'})
+aug('mana_3',[
+'.........KKK............','........KabbK.KKK.......','........KbccKKabbK......','.....KKKKbcdKKbccK......','....KabbKbcdKabcdKKK....','...KabbbbKKKKbbKKabbK...','...KabbbbbbccbbbbbccdK..','..KabbbbbbbYYcbbbbccdK..','..KabbbbbbYYcbbbbbccdK..','..KabbbbbYYcbbbbbcccdK..',
+'..KabbbbYYYYYYcbbbccdK..','..KbbbbbbccYYcbbbcccdK..','..KbbbbbbbYYcbbbbccddK..','...KbbbbbYYcbbbbcccdK...','...KbbbbYYcbbbbccccdK...','....KbbbYcbbbbccccdK....','....KKbbbbbbbccccdKK....','.....KKcbbbbccccdKK.....','......KKccccccddKK......','.......KKcccdddKK.......','........KKcddKK.........','.........KKKK...........','..........K.............','........................'],
+ {'K':'3a0d18','a':'f7b0a4','b':'d84f52','c':'a92f3c','d':'6d1b2b','Y':'fff08a'})
+AW=['.....KKKKKK.....','...KKjjkkjjKK...','..KjkKKKKKKkjK..','.KjKKooooooKKiK.','.KkKooRRRRooKiK.','KjKooRrYYrRooKiK','KjKoRrYwwYrRoKiK','KkKoRYwwwwYRoKiK','KkKoRYwwwwYRoKiK','KjKoRrYwwYrRoKhK','KiKooRrYYrRooKhK','.KiKooRRRRooKhK.','.KiKKooooooKKhK.','..KiiKKKKKKihK..','...KKhhiihhKK...','.....KKKKKK.....']
+save('awakening_core',crop_core(AW,{'K':'141a24','j':'8c9ca4','k':'bccac9','i':'5f6e7a','h':'3d4b5e','o':'5a1016','R':'a3202a','r':'d8433a','Y':'ff9a5c','w':'fff0c8'}))
 # 確認用: 元のmodの絵と並べる
 cmp=['create:item/sturdy_sheet','irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
 k=9;c=16*k+10;n=7

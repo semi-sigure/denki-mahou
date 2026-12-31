@@ -34,6 +34,9 @@ StartupEvents.registry('item', event => {
   event.create('incomplete_bio_board', 'create:sequenced_assembly')
   event.create('bio_board')
 
+  // The Harbingerを起こす核(harbinger.js)
+  event.create('awakening_core').unstackable().fireResistant()
+
   // 4章と5章の鍵の素材(嵐の核の作り方は、5章を作るときに足す)
   event.create('bio_circuit')
   event.create('storm_core')

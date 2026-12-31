@@ -9,6 +9,12 @@ const LETTER_PAGES = [
   '私は、あれに近づけない。\\\\n才能のある者は、誰もだ。\\\\n\\\\nだが、お前なら止められる。\\\\n\\\\n鳴りやまない結晶を、持ち帰れ。\\\\nお前の器は、広がる。'
 ]
 
+// 本を渡す(engineer_note.jsでも使う)
+function giveBook(player, title, author, pages) {
+  let text = pages.map(page => "'{\"text\":\"" + page + "\"}'").join(',')
+  player.server.runCommandSilent('give ' + player.username + ' minecraft:written_book[written_book_content={title:"' + title + '",author:"' + author + '",pages:[' + text + ']}]')
+}
+
 BlockEvents.placed('enigmaticunity:dim_source_producer', event => {
   let data = event.server.persistentData
   if (data.getInt(LETTER_STAGE) > 1 || !event.level.isOverworld()) return
@@ -47,9 +53,8 @@ ServerEvents.tick(event => {
   let players = server.players
   if (players.length == 0) return
   data.putInt(LETTER_STAGE, 3)
-  let pages = LETTER_PAGES.map(page => "'{\"text\":\"" + page + "\"}'").join(',')
   players.forEach(player => {
-    server.runCommandSilent('give ' + player.username + ' minecraft:written_book[written_book_content={title:"差出人のない手紙",author:"？",pages:[' + pages + ']}]')
+    giveBook(player, '差出人のない手紙', '？', LETTER_PAGES)
     server.runCommandSilent('advancement grant ' + player.username + ' only kubejs:unsigned_letter')
     player.tell(Text.translate('message.kubejs.letter').aqua().italic())
   })

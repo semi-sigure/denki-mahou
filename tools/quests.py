@@ -411,11 +411,16 @@ q('crab',7.5,0,['stariron'],'Amethyst Crab','洞窟の主',[
  '電池を多めに持っていこう。'],
  [kill('cataclysm:amethyst_crab',1,'Amethyst Crabを倒す')],[('ae2:certus_quartz_crystal',16)],icon='minecraft:amethyst_cluster',shape='hexagon',size=1.5,ch=3)
 story('crab',10,0,3,'minecraft:amethyst_cluster')
-q('end3',17.5,0,['crab_story','bio'],'今はここまで','次は、体を作り替える',[
- '第3章の続きと第4章は、まだ作っている途中。',
+q('end3',17.5,0,['crab_story','bio'],'つづく','第3章 おわり',[
+ '生体回路ができた。',
  '',
- '第4章では、共鳴した敵の素材で、自分の体を作り替える。'],
- [check('続きを待つ')],ch=3)
+ '電池も、装備も、工場も強くなった。',
+ 'それでも、器の大きさだけは、生まれたときのままだ。',
+ '',
+ '&6ならば、体のほうを作り替えればいい。&r',
+ '',
+ '続きは「第4章 作り替える」へ。'],
+ [check('第4章へ進む')],ch=3)
 
 q('charged',12.5,-2,['battery','sheet'],'帯電結晶','電池を、結晶に押し込む',[
  '鉢の2マス上に、メカニカルプレスを置く。',
@@ -614,6 +619,151 @@ q('bio',15,3,['nerve','lmana'],'生体回路','工業と魔法が、1枚にな�
  '&6第4章の機械は、すべてこの回路から作る。&r'],
  [item('kubejs:bio_circuit',1)],[('mekanism:basic_control_circuit',4)],shape='hexagon',size=1.5,ch=3)
 
+# ==== 第4章 ====
+q('c4',0,0,['end3'],'作り替える','工業で、器を広げる',[
+ '共鳴した敵は、響きに体を作り替えられた人たちだ。',
+ 'その神経も、骨も、器官も、響きをよく通す。',
+ '',
+ '自分の体に移せば、器は広がる。',
+ '&6ただし、量を間違えれば、彼らと同じになる。&r',
+ '',
+ '足りないなら、足せばいい。',
+ '電池を作ったときと、同じことだ。'],
+ [check('覚悟を決める')],[('kubejs:resonant_nerve',4)],icon='kubejs:resonant_nerve',shape='hexagon',size=1.5,ch=4)
+q('center',2.5,0,['c4'],'改造装置を建てる','最初の手術台',[
+ '体の改造は、Oritechの「サイバネティックオーグメントセンター」でする。',
+ 'となりに「サイバネティック研究ステーション」を置く。',
+ '',
+ '&61.&r センターを置いて右クリックすると、足りない場所が光る。',
+ '&62.&r 光った場所に、マシンコアを入れる。センターに10個、ステーションに3個。',
+ '&63.&r センターを右クリックすると、改造の一覧が開く。',
+ '',
+ 'ステーションを置く場所は、センターのまわりに3か所ある。'],
+ [item('oritech:augment_application_block',1),item('oritech:simple_augment_station',1),item('oritech:machine_core_2',13)],[('kubejs:resonant_nerve',4)],ch=4)
+q('mana1',5,0,['center'],'共鳴神経の移植','改造 1段階目',[
+ '共鳴した者の神経を、自分の神経に継ぎ足す。',
+ '&6マナの上限が50上がる。&r',
+ '',
+ '&b研究（1回だけ）&r',
+ '共鳴神経8、生体回路1、星のマナ結晶1',
+ '電気500万FE、30秒',
+ '',
+ '&b取り付け&r',
+ '共鳴神経4',
+ '',
+ '電気は、始める前にセンターへためておく。',
+ '素材は、持ち物に入れておけばいい。'],
+ [adv('kubejs:mana_1','共鳴神経を移植する','kubejs:resonant_nerve')],[('kubejs:resonant_bone',8)],icon='kubejs:resonant_nerve',shape='gear',size=1.25,ch=4)
+q('station2',7.5,0,['mana1'],'量子研究ステーション','もっと深いところまで',[
+ '2段階目の改造に要る研究ステーション。',
+ '',
+ '材料のデュラティウムには、プラチナとネザライトを使う。',
+ 'ネザライトは、Oritechで古代の残骸を砕いて作る。',
+ '',
+ '置いたら、マシンコアを3個入れる。'],
+ [item('oritech:advanced_augment_station',1)],[('kubejs:resonant_bone',8)],ch=4)
+q('mana2',10,0,['station2'],'共鳴骨格','改造 2段階目',[
+ '骨を、響きをためる共鳴骨に置き換える。',
+ '&6マナの上限が、さらに50上がる。&r',
+ '',
+ '&b研究（1回だけ）&r',
+ '共鳴骨16、生体回路2、命のマナ結晶1',
+ '電気1,500万FE、60秒',
+ '',
+ '&b取り付け&r',
+ '共鳴骨8',
+ '',
+ '共鳴骨は、共鳴したスケルトンが落とす。'],
+ [adv('kubejs:mana_2','骨を共鳴骨に置き換える','kubejs:resonant_bone')],[('kubejs:charged_organ',2)],icon='kubejs:resonant_bone',shape='gear',size=1.25,ch=4)
+q('station3',12.5,0,['mana2'],'秘術研究ステーション','魔法使いも知らない技術',[
+ '3段階目の改造に要る研究ステーション。',
+ '',
+ '材料の過充電クリスタルとエンダリックレンズは、',
+ 'Oritechの部品を何段も組み合わせて作る。',
+ 'JEIで材料をたどりながら、ラインを広げていこう。',
+ '',
+ '置いたら、マシンコアを3個入れる。'],
+ [item('oritech:arcane_augment_station',1)],[('kubejs:charged_organ',2)],ch=4)
+q('mana3',15,0,['station3'],'帯電心臓','改造 3段階目',[
+ '胸に、電気で打つ二つ目の心臓を入れる。',
+ '&6マナの上限が、さらに50上がる。&r',
+ '',
+ '&b研究（1回だけ）&r',
+ '帯電器官8、生体回路3、命のマナ結晶2',
+ '電気4,000万FE、120秒',
+ '',
+ '&b取り付け&r',
+ '帯電器官2',
+ '',
+ '心臓が二つになっても、人は人のままだ。',
+ 'たぶん。'],
+ [adv('kubejs:mana_3','帯電心臓を入れる','kubejs:charged_organ')],[('minecraft:experience_bottle',16)],icon='kubejs:charged_organ',shape='hexagon',size=1.5,ch=4)
+
+q('power4',5,-2.5,['center'],'発電を大きくする','電気が、足りない',[
+ '改造には、何百万ものFEが要る。',
+ '生体回路で、新しい発電機が作れるようになった。',
+ '',
+ '&b溶岩発電機&r：毎tick 64FE',
+ '&b燃料発電機&r：毎tick 256FE',
+ '',
+ '基本の発電機は毎tick 32FE。燃料発電機なら、1台で8台ぶんだ。'],
+ [item('oritech:fuel_generator_block',1)],[('kubejs:bio_circuit',1)],opt=True,ch=4)
+q('resonator2',7.5,-2.5,['power4'],'放電共鳴器・改','10倍の声で、歌わせる',[
+ 'エンチャント装置で作る。',
+ '',
+ '真ん中：放電共鳴器',
+ '台座：生体回路、命のマナ結晶',
+ 'ソースは使わない。',
+ '',
+ '毎tick 1,000FEまで変換できる。前の10倍だ。',
+ '瓶には5ブロック先まで届く。'],
+ [item('enigmaticunity:bright_source_producer',1)],[('ars_nouveau:source_jar',2)],opt=True,shape='gear',ch=4)
+
+q('awaken',7.5,2.5,['mana1'],'起動核','眠っている兵器',[
+ '深層の「古代工場」に、300年眠ったままの兵器がある。',
+ '名は&bThe Harbinger&r。',
+ '',
+ '&b起こす理由&r',
+ '胸には、共鳴核が入っている。',
+ 'そして、作ったのは&6国に消された技師&rだという。',
+ '国が何を隠したのか、手がかりが残っているはずだ。',
+ '',
+ '&b起動核（エンチャント装置）&r',
+ '真ん中：ネザースター',
+ '台座：生体回路1、発展制御回路2、星のマナ結晶1',
+ 'ソース：5,000'],
+ [item('kubejs:awakening_core',1)],[('kubejs:rechargeable_battery',1)],shape='gear',ch=4)
+q('harbinger',10,2.5,['awaken'],'The Harbinger','守る相手のいない兵器',[
+ '&b居場所&r',
+ '洞窟の広がる地下、&6Y-30あたり&rの「古代工場」。',
+ '「メカアイ」を持って右クリックすると、工場のほうへ飛んでいく。',
+ 'メカアイ：エンダーアイ1、鉄インゴット4、レッドストーンブロック4',
+ '',
+ '&b起こす&r',
+ '起動核を持って、右クリックすると目覚める。',
+ '',
+ '&6魔法を吸って動く&r、と伝えられている。',
+ '才能のある魔法使いは、誰も勝てなかった。',
+ '',
+ '電池を満タンにして、予備も持っていこう。'],
+ [kill('cataclysm:the_harbinger',1,'The Harbingerを倒す')],[('minecraft:experience_bottle',16)],icon='cataclysm:witherite_ingot',shape='hexagon',size=1.5,ch=4)
+q('note',12.5,2.5,['harbinger'],'技師の手記','国が隠したもの',[
+ '兵器の胸の奥から、手記が見つかった。',
+ '',
+ '二本の針。眠らせた結晶。深い石の殻。',
+ '&6描かれていたのは、工房の放電共鳴器だった。&r',
+ '',
+ '300年前に、同じ答えにたどり着いた人がいた。',
+ '国は、その人を消した。'],
+ [adv('kubejs:engineer_note','技師の手記を手に入れる','minecraft:written_book')],[('kubejs:life_mana_crystal',1)],icon='minecraft:written_book',ch=4)
+story('harbinger',15,2.5,4,'cataclysm:witherite_block')
+D[-1]['deps']=['note']
+q('end4',17.5,0,['mana3','harbinger_story'],'今はここまで','次は、嵐の海へ',[
+ '第5章は、まだ作っている途中。',
+ '',
+ '第5章では、嵐の核を作り、海の都と、エンドへ向かう。'],
+ [check('続きを待つ')],ch=4)
+
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):
     if line.startswith('{image'): return [line]
@@ -633,7 +783,7 @@ for d in D: d['desc']=[y for l in d['desc'] for y in wrap(l)]
 
 ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
 def s(v): return json.dumps(v,ensure_ascii=False)
-CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate')}
+CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate'),4:('1000000000000004','tsukurikaeru','第4章 作り替える','kubejs:bio_circuit')}
 lang={'file.0000000000000001.title':'工業で魔法使いになる'}
 files={}
 for n,(cid,fn,title,icon) in CHAPTERS.items():
@@ -692,6 +842,6 @@ for k in sorted(lang):
 L.append('}')
 open(Q+'/lang/ja_jp.snbt','w').write('\n'.join(L)+'\n')
 A=f'{R}/kubejs/data/kubejs/advancement'; os.makedirs(A,exist_ok=True)
-for a in ('lightning_dig','deep_lightning_dig','unsigned_letter'):
+for a in ('lightning_dig','deep_lightning_dig','unsigned_letter','mana_1','mana_2','mana_3','engineer_note'):
     open(f'{A}/{a}.json','w').write('{\n  "criteria": {\n    "done": { "trigger": "minecraft:impossible" }\n  }\n}\n')
 print(len(D),'quests')

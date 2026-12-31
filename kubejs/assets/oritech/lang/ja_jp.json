@@ -1,0 +1,13 @@
+{
+  "oritech.text.augment.mana_1": "共鳴神経の移植",
+  "oritech.text.augment.mana_1.desc": "共鳴した者の神経を、自分の神経に継ぎ足す。",
+  "oritech.text.augment.mana_1.desc.1": "マナの上限が50上がる。",
+  "oritech.text.augment.mana_2": "共鳴骨格",
+  "oritech.text.augment.mana_2.desc": "骨を、響きをためる共鳴骨に置き換える。",
+  "oritech.text.augment.mana_2.desc.1": "マナの上限が50上がる。",
+  "oritech.text.augment.mana_3": "帯電心臓",
+  "oritech.text.augment.mana_3.desc": "胸に、電気で打つ二つ目の心臓を入れる。",
+  "oritech.text.augment.mana_3.desc.1": "マナの上限が50上がる。",
+  "block.oritech.advanced_augment_station": "量子研究ステーション",
+  "block.oritech.arcane_augment_station": "秘術研究ステーション"
+}

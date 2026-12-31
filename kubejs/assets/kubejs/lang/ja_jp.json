@@ -48,5 +48,14 @@
   "message.kubejs.letter": "工房の戸口に、差出人のない手紙が置かれている。",
   "item.kubejs.nerve_alloy": "神経合金",
   "item.kubejs.incomplete_bio_board": "作りかけの生体基板",
-  "item.kubejs.bio_board": "生体基板"
+  "item.kubejs.bio_board": "生体基板",
+  "item.kubejs.awakening_core": "起動核",
+  "message.kubejs.harbinger_asleep": "反応しない。目覚めさせるには、起動核が要る",
+  "message.kubejs.mana_1": "神経が、響きを伝えはじめた。マナの上限は %s",
+  "message.kubejs.mana_2": "骨が、低くうなっている。マナの上限は %s",
+  "message.kubejs.mana_3": "二つ目の鼓動が、始まった。マナの上限は %s",
+  "message.kubejs.note": "兵器の胸の奥に、古い手記が残されていた。",
+  "message.kubejs.harbinger_voice_1": "『あれは、魔法を吸って動く。才能のある者の魔法は、すべて餌になった』",
+  "message.kubejs.harbinger_voice_2": "『だが、お前の雷は違う。人が作った雷は、吸いきれない』",
+  "message.kubejs.harbinger_voice_3": "『私には、できなかった。だから、お前が必要だった』"
 }
