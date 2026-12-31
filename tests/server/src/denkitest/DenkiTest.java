@@ -1625,7 +1625,7 @@ public class DenkiTest {
                 s.setStack(item("kubejs:resonant_nerve").copyWithCount(2));
             }
         }
-        tick(600);
+        for (int n = 0; n < 12; n++) { t.getEnergyContainers(null).get(0).setEnergy(20000); tick(50); } // 電気を切らさずに30秒
         String got = "";
         for (var s : slots) if (idOf(s.getStack()).equals("kubejs:nerve_alloy")) got = s.getStack().toString();
         eq("冶金吹込機で神経合金ができる", got, "2 kubejs:nerve_alloy");
