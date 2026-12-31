@@ -45,5 +45,8 @@
   "message.kubejs.core": "A crystal that never stops ringing remains in your hand.",
   "message.kubejs.core_used": "Your vessel has grown. Max mana is now %s",
   "message.kubejs.answer": "...The same resonance answered from the deep.",
-  "message.kubejs.letter": "An unsigned letter lies at the workshop door."
+  "message.kubejs.letter": "An unsigned letter lies at the workshop door.",
+  "item.kubejs.nerve_alloy": "Nerve Alloy",
+  "item.kubejs.incomplete_bio_board": "Incomplete Bio Board",
+  "item.kubejs.bio_board": "Bio Board"
 }

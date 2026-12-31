@@ -112,7 +112,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["200000000000002E"]
+			dependencies: ["200000000000002E" "200000000000003E"]
 			id: "200000000000002F"
 			rewards: [
 				{ id: "400000000000005B", type: "xp", xp: 20 }
@@ -120,8 +120,93 @@
 			tasks: [
 				{ id: "3000000000000036", type: "checkmark" }
 			]
-			x: 12.5d
+			x: 17.5d
 			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000002C"]
+			id: "2000000000000039"
+			rewards: [
+				{ count: 8, id: "400000000000006E", item: { count: 1, id: "mekanism:ingot_osmium" }, type: "item" }
+				{ id: "400000000000006F", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "3000000000000049", item: { count: 1, id: "mekanism:metallurgic_infuser" }, type: "item" }
+				{ count: 2L, id: "300000000000004A", item: { count: 1, id: "mekanism:basic_control_circuit" }, type: "item" }
+			]
+			x: 7.5d
+			y: 3.0d
+		}
+		{
+			dependencies: ["2000000000000039"]
+			id: "200000000000003A"
+			optional: true
+			rewards: [
+				{ count: 8, id: "4000000000000070", item: { count: 1, id: "mekanism:alloy_infused" }, type: "item" }
+				{ id: "4000000000000071", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000004B", item: { count: 1, id: "mekanism:enrichment_chamber" }, type: "item" }
+				{ count: 1L, id: "300000000000004C", item: { count: 1, id: "mekanism:energized_smelter" }, type: "item" }
+			]
+			x: 10.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["200000000000002C"]
+			id: "200000000000003B"
+			rewards: [
+				{ count: 4, id: "4000000000000072", item: { count: 1, id: "kubejs:resonant_crystal" }, type: "item" }
+				{ id: "4000000000000073", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000004D", item: { count: 1, id: "kubejs:star_mana_crystal" }, type: "item" }
+			]
+			x: 5.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["200000000000003B"]
+			id: "200000000000003C"
+			rewards: [
+				{ count: 2, id: "4000000000000074", item: { count: 1, id: "kubejs:resonant_nerve" }, type: "item" }
+				{ id: "4000000000000075", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "300000000000004E", item: { count: 1, id: "kubejs:life_mana_crystal" }, type: "item" }
+			]
+			x: 7.5d
+			y: 5.5d
+		}
+		{
+			dependencies: ["2000000000000039"]
+			id: "200000000000003D"
+			rewards: [
+				{ count: 2, id: "4000000000000076", item: { count: 1, id: "kubejs:resonant_nerve" }, type: "item" }
+				{ id: "4000000000000077", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000004F", item: { count: 1, id: "kubejs:bio_board" }, type: "item" }
+			]
+			x: 12.5d
+			y: 3.0d
+		}
+		{
+			dependencies: ["200000000000003D" "200000000000003C"]
+			id: "200000000000003E"
+			rewards: [
+				{ count: 4, id: "4000000000000078", item: { count: 1, id: "mekanism:basic_control_circuit" }, type: "item" }
+				{ id: "4000000000000079", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "3000000000000050", item: { count: 1, id: "kubejs:bio_circuit" }, type: "item" }
+			]
+			x: 15.0d
+			y: 3.0d
 		}
 	]
 }

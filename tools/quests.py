@@ -411,7 +411,7 @@ q('crab',7.5,0,['stariron'],'Amethyst Crab','洞窟の主',[
  '電池を多めに持っていこう。'],
  [kill('cataclysm:amethyst_crab',1,'Amethyst Crabを倒す')],[('ae2:certus_quartz_crystal',16)],icon='minecraft:amethyst_cluster',shape='hexagon',size=1.5,ch=3)
 story('crab',10,0,3,'minecraft:amethyst_cluster')
-q('end3',12.5,0,['crab_story'],'今はここまで','次は、体を作り替える',[
+q('end3',17.5,0,['crab_story','bio'],'今はここまで','次は、体を作り替える',[
  '第3章の続きと第4章は、まだ作っている途中。',
  '',
  '第4章では、共鳴した敵の素材で、自分の体を作り替える。'],
@@ -545,6 +545,74 @@ q('core',15,-2.5,['king'],'共鳴核','器を広げる',[
  '共鳴核を持つ大きな敵は、全部で&618体&r。',
  '1体につき1個だけで、同じ敵を何度倒しても増えない。'],
  [item('kubejs:tuned_core',1)],[('minecraft:experience_bottle',8)],icon='kubejs:tuned_core',shape='gear',size=1.25,ch=2)
+
+q('infuser',7.5,3,['stariron'],'冶金吹込機','工場が、もう一段上がる',[
+ 'Mekanismの機械は、すべてここから始まる。',
+ '鉄インゴット4、かまど2、レッドストーン2と、真ん中に星鉄板。',
+ '',
+ '金属に、別の素材を吹き込んで合金にする機械だ。',
+ '&61.&r 電気をつなぐ。',
+ '&62.&r 左の欄に吹き込む素材、真ん中の欄に金属を入れる。',
+ '',
+ '&b最初に作る物&r',
+ '吹込合金：銅＋レッドストーン',
+ '鋼鉄：鉄＋石炭 → もう一度石炭 → 焼く',
+ '基本制御回路：オスミウム＋レッドストーン'],
+ [item('mekanism:metallurgic_infuser',1),item('mekanism:basic_control_circuit',2)],[('mekanism:ingot_osmium',8)],shape='gear',ch=3)
+q('mekbasic',10,3,['infuser'],'自動の加工場','鉱石を、増やして焼く',[
+ '&b濃縮室&r：原石3個が、粉4個になる。',
+ 'シルクタッチで掘った鉱石なら、1個が粉2個になる。',
+ '&b電動精錬機&r：電気で焼くかまど。',
+ '&b粉砕機&r：インゴットを粉にする。',
+ '',
+ '機械を横に並べ、出口と入口の面を合わせれば流れ作業になる。',
+ 'レーザーや物流トランスポーターで運んでもいい。',
+ '',
+ '同じ機械を何台も置くより、基本ファクトリーに',
+ '改造すれば、1台で3個ずつ加工できる。'],
+ [item('mekanism:enrichment_chamber',1),item('mekanism:energized_smelter',1)],[('mekanism:alloy_infused',8)],opt=True,ch=3)
+q('smana',5,4.5,['stariron'],'星のマナ結晶','ランク3の結晶',[
+ '真ん中：共鳴のマナ結晶',
+ '台座：共鳴のマナ結晶1個、星鉄板1枚',
+ 'ソース：5,000',
+ '',
+ '1個作るのに、全部で約130万FEかかる。',
+ '発電機と共鳴器を増やす頃合いだ。'],
+ [item('kubejs:star_mana_crystal',1)],[('kubejs:resonant_crystal',4)],ch=3)
+q('lmana',7.5,5.5,['smana'],'命のマナ結晶','ランク4の結晶',[
+ '真ん中：星のマナ結晶',
+ '台座：星のマナ結晶1個、共鳴神経2個、帯電器官1個',
+ 'ソース：10,000',
+ '',
+ '共鳴神経は&6共鳴したゾンビ&r、帯電器官は&6共鳴したクリーパー&rが落とす。',
+ '自分で倒したときしか落とさない。'],
+ [item('kubejs:life_mana_crystal',1)],[('kubejs:resonant_nerve',2)],shape='gear',ch=3)
+q('nerve',12.5,3,['infuser'],'神経合金と生体基板','生き物の響きを、回路に',[
+ '&b神経合金&r',
+ '冶金吹込機で、共鳴神経にレッドストーンを4個ぶん吹き込む。',
+ '',
+ '&b生体基板&r',
+ '星鉄板に、次の加工を&63周&r。',
+ '&61. デプロイヤーで神経合金&r',
+ '&62. デプロイヤーで基本制御回路&r',
+ '&63. メカニカルプレス&r',
+ '',
+ '1枚に、神経合金と基本制御回路を3個ずつ使う。'],
+ [item('kubejs:bio_board',1)],[('kubejs:resonant_nerve',2)],ch=3)
+q('bio',15,3,['nerve','lmana'],'生体回路','工業と魔法が、1枚になる',[
+ 'エンチャント装置で仕上げる。',
+ '',
+ '真ん中：生体基板',
+ '台座：命のマナ結晶1個',
+ 'ソース：5,000',
+ '',
+ '1回で&62枚&rできる。',
+ '',
+ 'Mekanismで合金を作り、Createで重ね、魔法を込めた。',
+ '国の魔法使いには、作り方の見当もつかないだろう。',
+ '',
+ '&6第4章の機械は、すべてこの回路から作る。&r'],
+ [item('kubejs:bio_circuit',1)],[('mekanism:basic_control_circuit',4)],shape='hexagon',size=1.5,ch=3)
 
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):

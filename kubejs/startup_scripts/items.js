@@ -29,7 +29,12 @@ StartupEvents.registry('item', event => {
   event.create('incomplete_star_iron_plate', 'create:sequenced_assembly')
   event.create('star_iron_plate')
 
-  // 4章と5章の鍵の素材(作り方はその章を作るときに足す)
+  // 生体回路の途中の部品(mekanism.js)
+  event.create('nerve_alloy')
+  event.create('incomplete_bio_board', 'create:sequenced_assembly')
+  event.create('bio_board')
+
+  // 4章と5章の鍵の素材(嵐の核の作り方は、5章を作るときに足す)
   event.create('bio_circuit')
   event.create('storm_core')
 

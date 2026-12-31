@@ -103,6 +103,7 @@ public class DenkiTest {
                 section("機械と爆発の抜け道", this::loopholes);
                 section("装備の強さ", this::gear);
                 section("AE2の隕石", this::meteorite);
+                section("Mekanismと竜の区切り", this::mekanism);
                 section("隕石のムービー", this::movie);
                 section("手紙と共鳴核", this::letterAndCores);
                 section("クエスト", this::quests);
@@ -121,6 +122,8 @@ public class DenkiTest {
     interface Body { void run() throws Throwable; }
 
     void section(String name, Body body) {
+        String only = System.getenv("DENKI_ONLY"); // 1つの試験だけを動かしたいとき
+        if (only != null && !only.equals(name)) return;
         group = name;
         try { body.run(); } catch (Throwable t) { fail("途中でエラー", t); }
     }
@@ -1466,6 +1469,7 @@ public class DenkiTest {
             { r4, new String[] { r4, "cataclysm:essence_of_the_storm" }, 10000, "kubejs:storm_mana_crystal" },
             { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
             { "kubejs:resonance_core", new String[] { "kubejs:resonance_shell", r2 }, 3000, "kubejs:tuned_core" },
+            { "kubejs:bio_board", new String[] { r4 }, 5000, "kubejs:bio_circuit" },
             { "minecraft:white_wool", new String[] { r2, ess, ess, ess, ess }, 1000, "irons_spellbooks:magic_cloth" },
             { "minecraft:leather_helmet", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_helmet" },
             { "minecraft:leather_boots", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_boots" },
@@ -1579,6 +1583,55 @@ public class DenkiTest {
     // ---------- クエスト ----------
 
     /** 前提の順に、必要な物を持つ・押す・実際に撃つ、で全部のクエストを進める */
+    void mekanism() {
+        String st = "kubejs:star_iron_plate", bc = "kubejs:bio_circuit", sc = "kubejs:storm_core", I = "minecraft:iron_ingot", F = "minecraft:furnace", R = "minecraft:redstone", O = "mekanism:ingot_osmium";
+        String c1 = "mekanism:basic_control_circuit", c2 = "mekanism:advanced_control_circuit", c3 = "mekanism:elite_control_circuit", a1 = "mekanism:alloy_infused", a2 = "mekanism:alloy_reinforced", a3 = "mekanism:alloy_atomic", D = "minecraft:diamond", E = "minecraft:ender_pearl", G = "minecraft:gold_ingot";
+        ok("星鉄板がないと冶金吹込機を作れない", craft(3, 3, I, F, I, R, O, R, I, F, I).isEmpty());
+        eq("星鉄板で冶金吹込機", idOf(craft(3, 3, I, F, I, R, st, R, I, F, I)), "mekanism:metallurgic_infuser");
+        ok("発展制御回路は元の材料では作れない", craft(3, 1, a1, c1, a1).isEmpty());
+        eq("生体回路で発展制御回路4個", craft(3, 3, a1, c1, a1, c1, bc, c1, a1, c1, a1), item(c2).copyWithCount(4));
+        ok("精鋭制御回路は元の材料では作れない", craft(3, 1, a2, c2, a2).isEmpty());
+        eq("嵐の核で精鋭制御回路4個", craft(3, 3, a2, c2, a2, c2, sc, c2, a2, c2, a2), item(c3).copyWithCount(4));
+        ok("テレポーテーションコアは嵐の核が要る", craft(3, 3, E, a3, E, G, D, G, E, a3, E).isEmpty() && idOf(craft(3, 3, E, a3, E, G, sc, G, E, a3, E)).equals("mekanism:teleportation_core"));
+        String dr = "draconicevolution:draconium_ingot";
+        ok("ドラコニウムコアは嵐の核が要る", craft(3, 3, dr, G, dr, G, D, G, dr, G, dr).isEmpty());
+        eq("嵐の核でドラコニウムコア4個", craft(3, 3, dr, G, dr, G, sc, G, dr, G, dr), item("draconicevolution:draconium_core").copyWithCount(4));
+
+        // どのレシピで何が作れるかを、鍵の素材なしで広げていく。レシピが1つでも抜けていれば、ここで見つかる
+        var made = new HashMap<String, List<String>>();
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes()) try { made.computeIfAbsent(idOf(r.value().getResultItem(level.registryAccess())), k -> new ArrayList<>()).add(r.id().toString()); } catch (Exception ignored) { }
+        eq("発展制御回路のレシピは1つだけ", made.get(c2), "[kubejs:advanced_control_circuit]");
+        eq("精鋭制御回路のレシピは1つだけ", made.get(c3), "[kubejs:elite_control_circuit]");
+        eq("ドラコニウムコアのレシピは1つだけ", made.get("draconicevolution:draconium_core"), "[kubejs:draconium_core]");
+        for (String s : new String[] { "draconicevolution:wyvern_pickaxe", "draconicevolution:wyvern_chestpiece", "draconicevolution:wyvern_capacitor", "draconicevolution:draconic_sword", "draconicevolution:chaotic_staff", "draconicevolution:reactor_core", "draconicevolution:reactor_injector" }) { item(s); ok("今は作れない: " + s, !made.containsKey(s)); }
+        for (String s : new String[] { "draconicevolution:energy_core", "draconicevolution:energy_core_stabilizer", "draconicevolution:energy_pylon", "mekanism:digital_miner" }) ok("5章で作れる: " + s, made.containsKey(s));
+        for (String s : new String[] { "mekanism:processing/netherite/ancient_debris_to_scrap", "mekanism:processing/netherite/ancient_debris_to_dirty_scrap" }) ok("ネザライトの近道がない: " + s, server.getRecipeManager().byKey(id(s)).isEmpty());
+        ok("発展制御回路の組立レシピ以外に、直接作る機械のレシピがない", server.getRecipeManager().byKey(id("mekanism:control_circuit/infused_advanced")).isEmpty() && server.getRecipeManager().byKey(id("mekanism:control_circuit/infused_elite")).isEmpty());
+        ok("生体基板の組立ラインがある", server.getRecipeManager().byKey(id("kubejs:bio_board")).isPresent());
+
+        // 本物の冶金吹込機で神経合金を作る
+        var p = new BlockPos(AX + 40, 120, AZ + 6);
+        stand(level, AX + 40, 126, AZ); // 近くに誰もいないと機械が動かない
+        tick(20);
+        put(p, "mekanism:metallurgic_infuser");
+        var t = (mekanism.common.tile.machine.TileEntityMetallurgicInfuser) level.getBlockEntity(p);
+        t.getEnergyContainers(null).get(0).setEnergy(20000);
+        var slots = t.getInventorySlots(null);
+        for (var s : slots) {
+            String kind = s.getClass().getSimpleName();
+            if (kind.equals("ChemicalInventorySlot")) s.setStack(item("minecraft:redstone").copyWithCount(8)); // 吹き込む素材の欄
+            if (kind.equals("InputInventorySlot")) {
+                ok("冶金吹込機に共鳴神経を入れられる", s.isItemValid(item("kubejs:resonant_nerve")));
+                s.setStack(item("kubejs:resonant_nerve").copyWithCount(2));
+            }
+        }
+        tick(600);
+        String got = "";
+        for (var s : slots) if (idOf(s.getStack()).equals("kubejs:nerve_alloy")) got = s.getStack().toString();
+        eq("冶金吹込機で神経合金ができる", got, "2 kubejs:nerve_alloy");
+        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+    }
+
     String maxMana() { return String.valueOf(Math.round(player.getAttributeValue(BuiltInRegistries.ATTRIBUTE.getHolder(id("irons_spellbooks:max_mana")).orElseThrow()))); }
     int count(String i) { int n = 0; for (int s = 0; s < player.getInventory().getContainerSize(); s++) if (idOf(slot(s)).equals(i)) n += slot(s).getCount(); return n; }
 
@@ -1697,6 +1750,7 @@ public class DenkiTest {
             if (r.id().getPath().contains("andesite_casing")) made.add("create:andesite_casing"); // 右クリックで作る物は完成品を返さない
         made.add("irons_spellbooks:scroll"); // 宝箱から出る
         made.add("kubejs:resonant_crystal"); // 共鳴した敵が落とす
+        for (String x : new String[] { "mekanism:basic_control_circuit", "kubejs:nerve_alloy" }) made.add(x); // 冶金吹込機で作る
         // 落ちた隕石から採れる
         for (String x : new String[] { "ae2:sky_stone_block", "ae2:certus_quartz_crystal", "ae2:silicon_press", "ae2:logic_processor_press", "ae2:calculation_processor_press", "ae2:engineering_processor_press" }) made.add(x);
         made.add("irons_spellbooks:arcane_essence"); // 巻物をミキサーで溶かすと出る

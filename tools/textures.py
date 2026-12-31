@@ -248,6 +248,15 @@ save('resonance_core',crop_core(CORE,CM))
 CALM=['................','.....gggggg.....','...ggjllllkgg...','..gjgKKKKKKgkg..','..gjKtTTTTtKkg..','.gjKtTzzTTTtKig.','.glKTzwzTTTtKig.','.glKTzzTTTttKig.',
 '.gkKTTTTTTttKig.','.gkKTTTTTtttKig.','.gjKtTTTttttKig.','..gjKtttttttKg..','..gigKKKKKKgig..','...ggijjjjigg...','.....gggggg.....','................']
 save('tuned_core',crop_core(CALM,{**CM,'g':'1e2530','j':'8c9ca4','k':'bccac9','l':'eef6ee','i':'5f6e7a'}))
+# ---- 生体回路の途中の部品 ----
+AL=['................','................','................','........KKKK....','.....KKKllllK...','...KKllllPPmK...','..KlllPPmmPmmK..','.KllPPmPmmmPmK..',
+'.KmPmmmPPmPPnK..','.KmmPPmmPPmnnK..','.KnmmmPPmmnnK...','..KnnmmmnnnK....','...KKnnnnKK.....','.....KKKK.......','................','................']
+save('nerve_alloy',crop_core(AL,{'K':'3a0d18','l':'f0b0a4','m':'c95f58','n':'7d2f35','P':'ffe2a0'}))
+BO=['................','..KKKKKKKKKKKK..','.KGGGGGGGGGGGgK.','.KGcGGGGGGGcGgK.','.KGGPPPGGPPPGgK.','.KGPGGGPPGGGPgK.','.KGPGrrrrrrGPgK.','.KGGPrRRRRrPGgK.',
+'.KGGPrRRRRrPGgK.','.KGPGrrrrrrGPgK.','.KGPGGGPPGGGPgK.','.KGGPPPGGPPPGgK.','.KGcGGGGGGGcGgK.','.KggggggggggggK.','..KKKKKKKKKKKK..','................']
+BM={'K':'10251c','G':'3f7f63','g':'2a5a45','c':'edc23c','P':'e08a80','r':'1f2f3a','R':'5f6e7a'}
+save('incomplete_bio_board',crop_core([r.replace('P','G') for r in BO],BM))
+save('bio_board',crop_core(BO,BM))
 # 確認用: 元のmodの絵と並べる
 cmp=['create:item/sturdy_sheet','irons_spellbooks:item/lightning_rune','irons_spellbooks:item/rare_ink','oritech:item/basic_battery','create:item/electron_tube','oritech:item/fluxite','create:item/copper_sheet','irons_spellbooks:item/copper_spell_book']
 k=9;c=16*k+10;n=7

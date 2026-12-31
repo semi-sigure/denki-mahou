@@ -45,5 +45,8 @@
   "message.kubejs.core": "鳴りやまない結晶が、手の中に残った。",
   "message.kubejs.core_used": "器が広がった。マナの上限は %s",
   "message.kubejs.answer": "……深層から、同じ響きが返ってきた。",
-  "message.kubejs.letter": "工房の戸口に、差出人のない手紙が置かれている。"
+  "message.kubejs.letter": "工房の戸口に、差出人のない手紙が置かれている。",
+  "item.kubejs.nerve_alloy": "神経合金",
+  "item.kubejs.incomplete_bio_board": "作りかけの生体基板",
+  "item.kubejs.bio_board": "生体基板"
 }
