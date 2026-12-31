@@ -19,7 +19,7 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [
-				{ advancement: "kubejs:small_meteor", criterion: "", id: "300000000000002C", type: "advancement" }
+				{ advancement: "kubejs:small_meteor", criterion: "", icon: { id: "ae2:mysterious_cube" }, id: "300000000000002C", type: "advancement" }
 			]
 			x: 0.0d
 			y: 0.0d

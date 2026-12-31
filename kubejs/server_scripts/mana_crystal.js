@@ -86,6 +86,11 @@ ServerEvents.recipes(event => {
   infuse(event, 'life_mana_crystal', { item: 'kubejs:star_mana_crystal' }, ['kubejs:star_mana_crystal', 'kubejs:resonant_nerve', 'kubejs:resonant_nerve', 'kubejs:charged_organ'], 'kubejs:life_mana_crystal', 1, 10000)
   infuse(event, 'storm_mana_crystal', { item: 'kubejs:life_mana_crystal' }, ['kubejs:life_mana_crystal', 'cataclysm:essence_of_the_storm'], 'kubejs:storm_mana_crystal', 1, 10000)
 
+  // --- LaserIO: 部品の芯に共鳴のマナ結晶が要る(2章)。速くする部品と、別世界へ届く接続器は4章 ---
+  event.replaceInput({ id: 'laserio:logic_chip_raw' }, 'minecraft:quartz_block', 'kubejs:resonant_mana_crystal')
+  for (let id of ['overclocker_card', 'overclocker_node']) event.replaceInput({ id: 'laserio:' + id }, 'laserio:logic_chip', 'kubejs:bio_circuit')
+  event.replaceInput({ id: 'laserio:laser_connector_advanced' }, '#c:gems/diamond', 'kubejs:bio_circuit')
+
   // --- 2章の魔法の品 ---
   infuse(event, 'storm_grimoire', { item: 'kubejs:battery_grimoire' }, ['kubejs:storm_rune', 'kubejs:resonant_mana_crystal'], 'kubejs:storm_grimoire', 1, 2000)
 

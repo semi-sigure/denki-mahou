@@ -5,7 +5,8 @@ def h(kind,n): return f'{kind}{n:015X}'   # 1=章 2=クエスト 3=課題 4=報�
 CH='1000000000000001'
 def item(i,n=1,title=None): return dict(t='item',id=i,n=n,title=title)
 def check(title): return dict(t='checkmark',title=title)
-def adv(a,title): return dict(t='advancement',adv=a,title=title)
+def adv(a,title,icon): return dict(t='advancement',adv=a,title=title,icon=icon)
+def image(n,w,h): return f'{{image:kubejs:textures/quest/{n}.png width:{w} height:{h} align:center}}'
 # key: (x,y,形,大きさ,任意,前提,アイコン,題,副題,本文,課題,報酬)
 def kill(e,n,title): return dict(t='kill',e=e,n=n,title=title)
 D=[]
@@ -43,9 +44,14 @@ q('metal',5,-2,['iron'],'銅と亜鉛','電気のもと',[
 q('battery',7.5,-2,['metal'],'粗末な電池','電気を持ち歩く',[
  '銅・紙・亜鉛を縦に並べるだけの、使い切りの電池。',
  '',
- '&6持っている電池の残量が、そのままマナになる。&r',
- '電池1個で200。一度に使えるマナは100まで。',
- '空になった電池は消える。電池がなければ、魔法は使えない。',
+ '持っているだけで、&6中の電気がマナに変わる&r。',
+ 'マナは、自分が魔法を撃つための力だ。',
+ '',
+ image('mana',200,73),
+ '',
+ '電池1個で、マナ200ぶん。',
+ '電池がなければ、マナは0。魔法は使えない。',
+ '使い切った電池は消える。',
  '',
  '紙は、報酬のほかにサトウキビからも作れる。'],
  [item('kubejs:crude_battery',1)],[('minecraft:paper',3)],shape='gear')
@@ -135,7 +141,7 @@ q('dig',22.5,0,['grimoire'],'最初の雷','才能なんて、いらなかった
  '',
  '放電の音が消えたとき、目の前の石も消えている。',
  'あなたはもう、魔法使いだ。'],
- [adv('kubejs:lightning_dig','轟雷穿で石を砕く')],[('kubejs:crude_battery',2)],icon='minecraft:lightning_rod',shape='hexagon',size=2)
+ [adv('kubejs:lightning_dig','轟雷穿で石を砕く','kubejs:battery_grimoire')],[('kubejs:crude_battery',2)],icon='minecraft:lightning_rod',shape='hexagon',size=2)
 
 q('spare',22.5,-2,['dig'],'予備の電池','電池が切れたら、ただの人',[
  '深い場所で電池が切れると、つるはしで帰り道を掘ることになる。',
@@ -148,7 +154,7 @@ q('deep',25,0,['dig'],'深層へ','つるはしでは届かない場所',[
  'Y0より下で、轟雷穿を使う。',
  '',
  '手なら20倍、さらに深ければ50倍の時間がかかる石も、雷なら一瞬だ。'],
- [adv('kubejs:deep_lightning_dig','Y0より下で轟雷穿をする')],[('kubejs:crude_battery',2)],icon='minecraft:deepslate')
+ [adv('kubejs:deep_lightning_dig','Y0より下で轟雷穿を撃つ','minecraft:deepslate')],[('kubejs:crude_battery',2)],icon='minecraft:deepslate')
 
 q('diamond',27.5,0,['deep'],'雷が照らしたもの','深層の宝',[
  'ダイヤモンドは、深いほど見つかりやすい。',
@@ -359,7 +365,7 @@ q('star',0,0,['king_story'],'落ちた星','野望の、最初の一歩',[
  '',
  '星の欠片は、これ1つではないらしい。',
  '&6まだ誰も行っていない土地&rを歩けば、ほかのクレーターも見つかる。'],
- [adv('kubejs:small_meteor','星が落ちるのを見届ける')],[('kubejs:crude_battery',2)],icon='ae2:mysterious_cube',shape='hexagon',size=1.5,ch=3)
+ [adv('kubejs:small_meteor','星が落ちるのを見届ける','ae2:mysterious_cube')],[('kubejs:crude_battery',2)],icon='ae2:mysterious_cube',shape='hexagon',size=1.5,ch=3)
 q('sky',2.5,-1.5,['star'],'空の石','星の殻',[
  'クレーターの底に、黒い石のかたまりが埋まっている。',
  '',
@@ -405,15 +411,18 @@ q('charged',12.5,-2,['battery','sheet'],'帯電結晶','電池を、結晶に押
  '鉢の2マス上に、メカニカルプレスを置く。',
  '鉢に&6アメジストの欠片かラピスラズリ&rを1個と、&6新品の粗末な電池&rを1個入れる。',
  '',
- 'プレスが動くと、電気が結晶の中に閉じ込められる。',
+ 'プレスが動くと、電池の電気が結晶に移る。',
  '使いかけの電池では作れない。'],
  [item('kubejs:charged_crystal',1)],[('minecraft:lapis_lazuli',4)],ch=1)
 q('gem',15,-2,['charged'],'マナの結晶','電気が、魔法になる',[
- '注入チェンバーに帯電結晶を入れて、待つ。',
- 'チェンバーは、木の板6枚と銅の板2枚で作れる。',
+ '&61.&r 木の板6枚と銅の板2枚で「注入チェンバー」を作る。',
+ '&62.&r 帯電結晶を入れて、&6約100秒&r待つ。',
  '',
- '今は&6約100秒&rかかる。何台か並べれば、待ち時間は短くなる。',
- '電気で魔法の素を作れるようになれば、ずっと速くなる。',
+ '結晶に入れた電気が、時間をかけて魔法の力に変わる。',
+ 'これが、魔法の品を作る材料になる。',
+ '',
+ '急ぐなら、チェンバーを何台か並べよう。',
+ '第2章では、待たずに作る機械が手に入る。',
  '',
  '&7この国では、魔法の品は魔法使いだけのものだ。&r',
  '&7工場で結晶を作った人間は、まだいない。&r'],
@@ -439,16 +448,30 @@ q('resonator',7.5,-5,['resparts'],'放電共鳴器','結晶は、歌う者を選
  '中段：星鳴りの殻、眠れる共鳴芯、星鳴りの殻',
  '下段：真空管、磁気コイル、真空管',
  '',
- '電気をつなぐと、&63ブロック以内のソース瓶&rに、魔法の素「ソース」をためる。',
- '100FEで1ソース。1台で毎tick 100FEまで使える。基本の発電機なら3台ぶんだ。',
+ image('source',200,72),
  '',
- '瓶を注入チェンバーの近くに置けば、もう待たなくていい。'],
+ '&e電気&rは、そのままでは魔法の品に使えない。',
+ 'この機械で、&d魔法の素「ソース」&rに変える。',
+ '',
+ '&61.&r 発電機を、エネルギーパイプで共鳴器につなぐ。',
+ '&62.&r 共鳴器の&63ブロック以内&rに、ソース瓶を置く。',
+ '&63.&r 瓶の&62ブロック以内&rに、注入チェンバーを置く。',
+ '',
+ 'これで、マナの結晶が&6約5秒&rでできる。',
+ '',
+ '基本の発電機3台で、共鳴器1台が全力で動く。',
+ '&7マナは自分が使う力、ソースは機械が使う力だ。&r'],
  [item('enigmaticunity:dim_source_producer',1),item('ars_nouveau:source_jar',1)],[('minecraft:coal',16)],shape='hexagon',size=1.5,ch=2)
 q('apparatus',10,-5,['resonator'],'エンチャント装置','工業で作り、魔法を込める',[
- '儀式コアの上に、エンチャント装置を置く。',
- 'まわりに&6儀式の台座&rを並べて、材料を1個ずつ載せる。ソース瓶も近くに置く。',
+ '台座の材料を、真ん中の1個に込める機械。',
  '',
- '最後に、真ん中の材料を持って装置を右クリックすると始まる。',
+ image('apparatus',200,104),
+ '',
+ '&61.&r 儀式コアを置き、その上にエンチャント装置を置く。',
+ '&62.&r まわりの台座に、材料を1個ずつ載せる。',
+ '&63.&r ソースの入った瓶を近くに置く。',
+ '&64.&r 真ん中の材料を持って、装置を右クリックする。',
+ '',
  'チェンバーと違い、&6台座の材料は使うと消える&r。'],
  [item('ars_nouveau:enchanting_apparatus',1),item('ars_nouveau:arcane_core',1),item('ars_nouveau:arcane_pedestal',3)],[('ars_nouveau:source_gem',2)],ch=2)
 q('rcrystal',10,-2.5,['apparatus'],'共鳴のマナ結晶','ランク2の結晶',[
@@ -461,6 +484,48 @@ q('rcrystal',10,-2.5,['apparatus'],'共鳴のマナ結晶','ランク2の結晶'
  '',
  '&b魔法の布&rや&b放浪魔術師の服&rも、この結晶で作れる。'],
  [item('kubejs:resonant_mana_crystal',1)],[('kubejs:resonant_crystal',4)],shape='gear',ch=2)
+
+q('laser',12.5,-5,['rcrystal'],'レーザーで自動化','離れた所へ、光で運ぶ',[
+ '台座に毎回材料を載せるのは、面倒だ。',
+ 'レーザーに運ばせれば、箱に材料を入れるだけになる。',
+ '',
+ image('laser',200,104),
+ '',
+ '&b置く&r',
+ '箱、台座、装置のとなりに「レーザーノード」を置く。',
+ 'レーザーレンチでノードを順に右クリックして、つなぐ。',
+ '届くのは8ブロックまで。',
+ '',
+ '&bカードを入れる&r',
+ 'ノードを右クリックし、相手の方向の面にアイテムカードを入れる。',
+ '材料の箱：&6取り出す（Extract）&r',
+ '台座と装置：&6入れる（Insert）&r',
+ 'カードに「基本フィルター」を入れ、運ぶ物を1つに決める。',
+ '',
+ '&b完成品を取り出す&r',
+ '装置の面にもう1枚、取り出すカードを入れる。',
+ '完成品の箱とこのカードだけ、&6チャンネルを1&rにする。',
+ '',
+ '装置は、台座がそろうまで真ん中の材料を受け取らない。',
+ 'だから、運ぶ順番は気にしなくていい。'],
+ [item('laserio:laser_node',6),item('laserio:laser_wrench',1),item('laserio:card_item',7),item('laserio:filter_basic',4)],[('kubejs:resonant_mana_crystal',1)],icon='laserio:laser_node',opt=True,ch=2)
+
+# 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
+def wrap(line,limit=22):
+    if line.startswith('{image'): return [line]
+    x=0; k=0; cut=0; code=''; at=''; bad=False
+    while k<len(line):
+        ch=line[k]
+        if ch=='&': code='' if line[k+1]=='r' else line[k:k+2]; k+=2; continue
+        x+=.5 if ord(ch)<256 else 1
+        if x>limit:
+            bad=ch in '。、」）'; break
+        if ch in '。、' : cut=k+1; at=code
+        k+=1
+    if not bad: return [line]
+    if not cut or cut<len(line)*.25: cut=k-4; at=code
+    return [line[:cut]+('&r' if at else ''),at+line[cut:].lstrip()]
+for d in D: d['desc']=[y for l in d['desc'] for y in wrap(l)]
 
 ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
 def s(v): return json.dumps(v,ensure_ascii=False)
@@ -490,7 +555,7 @@ for d in D:
         tn+=1; ti=h(3,tn)
         if t['t']=='item': out.append(f'\t\t\t\t{{ count: {t["n"]}L, id: "{ti}", item: {{ count: 1, id: {s(t["id"])} }}, type: "item" }}')
         elif t['t']=='kill': out.append(f'\t\t\t\t{{ entity: {s(t["e"])}, id: "{ti}", type: "kill", value: {t["n"]}L }}')
-        elif t['t']=='advancement': out.append(f'\t\t\t\t{{ advancement: {s(t["adv"])}, criterion: "", id: "{ti}", type: "advancement" }}')
+        elif t['t']=='advancement': out.append(f'\t\t\t\t{{ advancement: {s(t["adv"])}, criterion: "", icon: {{ id: {s(t["icon"])} }}, id: "{ti}", type: "advancement" }}')
         else: out.append(f'\t\t\t\t{{ id: "{ti}", type: "checkmark" }}')
         if t.get('title'): lang[f'task.{ti}.title']=t['title']
     out+=['\t\t\t]',f'\t\t\tx: {float(d["x"])}d',f'\t\t\ty: {float(d["y"])}d','\t\t}']

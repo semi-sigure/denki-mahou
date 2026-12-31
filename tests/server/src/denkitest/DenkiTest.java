@@ -1338,6 +1338,60 @@ public class DenkiTest {
         return got;
     }
 
+    /** ノードを置き、面ごとにカードを入れる。cards = { 方向, 取り出すか, チャンネル, 絞り込むアイテム } */
+    com.direwolf20.laserio.common.blockentities.LaserNodeBE node(BlockPos p, Object[]... cards) {
+        put(p, "laserio:laser_node");
+        var be = (com.direwolf20.laserio.common.blockentities.LaserNodeBE) level.getBlockEntity(p);
+        int n = 0;
+        for (var c : cards) {
+            var card = item("laserio:card_item");
+            com.direwolf20.laserio.common.items.cards.BaseCard.setTransferMode(card, (byte) ((boolean) c[1] ? 1 : 0));
+            com.direwolf20.laserio.common.items.cards.BaseCard.setChannel(card, ((Integer) c[2]).byteValue());
+            if (c[3] != null) {
+                var f = item("laserio:filter_basic");
+                com.direwolf20.laserio.common.items.filters.FilterBasic.getInventory(f).setStackInSlot(0, item((String) c[3]));
+                com.direwolf20.laserio.common.items.filters.BaseFilter.setAllowList(f, true);
+                com.direwolf20.laserio.common.items.cards.BaseCard.getInventory(card).setStackInSlot(0, f);
+            }
+            be.nodeSideCaches[((Direction) c[0]).ordinal()].itemHandler.setStackInSlot(n++, card);
+        }
+        be.updateThisNode();
+        return be;
+    }
+
+    /** クエストの図のとおりに組み、箱に材料を入れるだけでランク2の結晶ができるか */
+    void laser(BlockPos core, BlockPos[] jars) {
+        String g = "ars_nouveau:source_gem", rc = "kubejs:resonant_crystal", q2 = "kubejs:resonant_mana_crystal";
+        String R = "minecraft:redstone", N = "minecraft:gold_nugget", Y = "minecraft:clay_ball";
+        eq("共鳴のマナ結晶でレーザーの部品", idOf(craft(3, 3, R, N, R, Y, q2, Y, R, N, R)), "laserio:logic_chip_raw");
+        ok("元の材料では作れない", craft(3, 3, R, N, R, Y, "minecraft:quartz_block", Y, R, N, R).isEmpty());
+        String o = "minecraft:gold_ingot";
+        ok("カード加速器は生体回路が要る", craft(3, 3, "", o, "", R, "laserio:logic_chip", R, o, o, o).isEmpty() && idOf(craft(3, 3, "", o, "", R, "kubejs:bio_circuit", R, o, o, o)).equals("laserio:overclocker_card"));
+
+        for (var p : new BlockPos[] { core.offset(2, 0, 2), core.offset(-2, 0, -2), core.offset(0, 0, -2) }) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        for (var j : jars) source(j, 8000);
+        var in = core.offset(5, 0, -4);
+        var out = core.offset(0, 4, 0);
+        put(in, "minecraft:chest"); put(out, "minecraft:chest");
+        inv(in).insertItem(0, item(g).copyWithCount(8), false);
+        inv(in).insertItem(1, item(rc).copyWithCount(8), false);
+        var nodes = new ArrayList<com.direwolf20.laserio.common.blockentities.LaserNodeBE>();
+        nodes.add(node(in.above(), new Object[] { Direction.DOWN, true, 0, null }));
+        nodes.add(node(core.offset(3, 0, 0), new Object[] { Direction.WEST, false, 0, g }));
+        nodes.add(node(core.offset(-3, 0, 0), new Object[] { Direction.EAST, false, 0, rc }));
+        nodes.add(node(core.offset(0, 0, 3), new Object[] { Direction.NORTH, false, 0, rc }));
+        nodes.add(node(core.above(2), new Object[] { Direction.DOWN, false, 0, g }, new Object[] { Direction.DOWN, true, 1, q2 }));
+        nodes.add(node(out.below(), new Object[] { Direction.UP, false, 1, null }));
+        for (int i = 1; i < nodes.size(); i++) nodes.get(0).handleConnection(nodes.get(i));
+        int t = 0;
+        while (t < 3000 && inv(out).getStackInSlot(0).getCount() < 4) { tick(1); t++; }
+        eq("レーザーで、箱に入れた材料から4個できる", inv(out).getStackInSlot(0), new ItemStack(item(q2).getItem(), 4));
+        eq("材料が無駄に減っていない", inv(in).getStackInSlot(0).getCount() + "," + inv(in).getStackInSlot(1).getCount(), "0,0");
+        note("レーザーの自動化: ランク2を4個で" + t / 20 + "秒");
+        for (var n : nodes) level.setBlock(n.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(in, Blocks.AIR.defaultBlockState(), 3); level.setBlock(out, Blocks.AIR.defaultBlockState(), 3);
+    }
+
     void manaCrystal() {
         var c = new BlockPos(AX + 40, 120, AZ);
         for (var p : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 7, 10))) level.setBlock(p, p.getY() == 119 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
@@ -1424,6 +1478,8 @@ public class DenkiTest {
         }
         var grim = infuse(core, jars, 16000, "kubejs:battery_grimoire", "kubejs:storm_rune", r2);
         eq("込めた魔導書に魔法が入っている", io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(grim).getActiveSpells().size(), 2);
+
+        laser(core, jars);
 
         // 抜け道: 作れない物
         var made = new HashSet<String>();
@@ -1521,7 +1577,7 @@ public class DenkiTest {
     // ---------- クエスト ----------
 
     /** 前提の順に、必要な物を持つ・押す・実際に撃つ、で全部のクエストを進める */
-    void quests() throws InterruptedException {
+    void quests() throws Exception {
         var file = ServerQuestFile.INSTANCE;
         var data = file.getOrCreateTeamData(player);
         var all = file.collect(Quest.class);
@@ -1540,6 +1596,21 @@ public class DenkiTest {
         }
         eq("全クエストに題・副題・本文がある(英語設定でも日本語が出る)", noText, "[]");
         eq("課題と報酬のアイテムがすべて実在する", noItem, "[]");
+        var noIcon = new ArrayList<String>();
+        var noPicture = new ArrayList<String>();
+        for (var q : all) {
+            for (var t : q.getTasks()) if (t instanceof AdvancementTask) {
+                var f = dev.ftb.mods.ftbquests.quest.QuestObjectBase.class.getDeclaredField("rawIcon"); f.setAccessible(true);
+                var icon = (ItemStack) f.get(t);
+                if (icon.isEmpty() || idOf(icon).startsWith("ftb")) noIcon.add(t.getCodeString());
+            }
+            for (String l : tr.getStringListTranslation(q, "en_us", TranslationKey.QUEST_DESC).orElse(List.of())) if (l.startsWith("{image:")) {
+                var f = Path.of("kubejs/assets/" + l.substring(7, l.indexOf(' ')).replace(":", "/"));
+                if (!Files.exists(f)) noPicture.add(f.toString());
+            }
+        }
+        eq("達成型の課題にもアイコンがある", noIcon, "[]");
+        eq("説明の画像がすべてある", noPicture, "[]");
 
         // 作れない・手に入らない物を要求していないか
         var made = new HashSet<String>();

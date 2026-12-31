@@ -1,0 +1,20 @@
+{
+  "block.laserio.laser_node": "レーザーノード",
+  "block.laserio.laser_connector": "レーザー接続器",
+  "block.laserio.laser_connector_advanced": "高度なレーザー接続器",
+  "item.laserio.laser_wrench": "レーザーレンチ",
+  "item.laserio.card_item": "アイテムカード",
+  "item.laserio.card_fluid": "液体カード",
+  "item.laserio.card_energy": "エネルギーカード",
+  "item.laserio.card_redstone": "レッドストーンカード",
+  "item.laserio.filter_basic": "基本フィルター",
+  "item.laserio.filter_count": "個数フィルター",
+  "item.laserio.filter_tag": "タグフィルター",
+  "item.laserio.filter_mod": "modフィルター",
+  "item.laserio.logic_chip": "共鳴チップ",
+  "item.laserio.logic_chip_raw": "焼く前の共鳴チップ",
+  "item.laserio.overclocker_card": "カード加速器",
+  "item.laserio.overclocker_node": "ノード加速器",
+  "item.laserio.card_holder": "カード入れ",
+  "item.laserio.card_cloner": "カード複製器"
+}

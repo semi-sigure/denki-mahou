@@ -6,7 +6,7 @@
   "manifestType": "minecraftModpack",
   "manifestVersion": 1,
   "name": "denki-mahou",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "author": "semi-sigure",
   "files": [
     { "projectID": 328085, "fileID": 7963363, "required": true },

@@ -225,7 +225,7 @@
 			shape: "hexagon"
 			size: 2d
 			tasks: [
-				{ advancement: "kubejs:lightning_dig", criterion: "", id: "3000000000000013", type: "advancement" }
+				{ advancement: "kubejs:lightning_dig", criterion: "", icon: { id: "kubejs:battery_grimoire" }, id: "3000000000000013", type: "advancement" }
 			]
 			x: 22.5d
 			y: 0.0d
@@ -253,7 +253,7 @@
 				{ id: "4000000000000025", type: "xp", xp: 20 }
 			]
 			tasks: [
-				{ advancement: "kubejs:deep_lightning_dig", criterion: "", id: "3000000000000015", type: "advancement" }
+				{ advancement: "kubejs:deep_lightning_dig", criterion: "", icon: { id: "minecraft:deepslate" }, id: "3000000000000015", type: "advancement" }
 			]
 			x: 25.0d
 			y: 0.0d
