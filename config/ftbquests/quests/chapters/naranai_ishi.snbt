@@ -1,0 +1,224 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "naranai_ishi"
+	group: ""
+	icon: { id: "mekanism:pellet_antimatter" }
+	id: "1000000000000006"
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["2000000000000068"]
+			icon: { id: "kubejs:dragon_scale" }
+			id: "2000000000000069"
+			rewards: [
+				{ count: 4, id: "40000000000000C8", item: { count: 1, id: "kubejs:dragon_scale" }, type: "item" }
+				{ id: "40000000000000C9", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "3000000000000086", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000069"]
+			id: "200000000000006A"
+			rewards: [
+				{ count: 16, id: "40000000000000CA", item: { count: 1, id: "mekanism:fluorite_gem" }, type: "item" }
+				{ id: "40000000000000CB", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 64L, id: "3000000000000087", item: { count: 1, id: "mekanism:yellow_cake_uranium" }, type: "item" }
+				{ count: 32L, id: "3000000000000088", item: { count: 1, id: "mekanism:dust_sulfur" }, type: "item" }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000006A"]
+			id: "200000000000006B"
+			rewards: [
+				{ count: 2, id: "40000000000000CC", item: { count: 1, id: "mekanism:ultimate_control_circuit" }, type: "item" }
+				{ id: "40000000000000CD", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "3000000000000089", item: { count: 1, id: "mekanism:chemical_dissolution_chamber" }, type: "item" }
+				{ count: 2L, id: "300000000000008A", item: { count: 1, id: "mekanism:chemical_oxidizer" }, type: "item" }
+				{ count: 3L, id: "300000000000008B", item: { count: 1, id: "mekanism:chemical_infuser" }, type: "item" }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000006B"]
+			id: "200000000000006C"
+			rewards: [
+				{ count: 16, id: "40000000000000CE", item: { count: 1, id: "mekanism:hdpe_sheet" }, type: "item" }
+				{ id: "40000000000000CF", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000008C", item: { count: 1, id: "mekanism:isotopic_centrifuge" }, type: "item" }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000006C"]
+			id: "200000000000006D"
+			rewards: [
+				{ count: 1, id: "40000000000000D0", item: { count: 1, id: "mekanism:configurator" }, type: "item" }
+				{ id: "40000000000000D1", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 4L, id: "300000000000008D", item: { count: 1, id: "mekanismgenerators:fission_reactor_port" }, type: "item" }
+				{ count: 10L, id: "300000000000008E", item: { count: 1, id: "mekanismgenerators:fission_fuel_assembly" }, type: "item" }
+				{ count: 5L, id: "300000000000008F", item: { count: 1, id: "mekanismgenerators:control_rod_assembly" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000006D"]
+			icon: { id: "mekanism:radioactive_waste_barrel" }
+			id: "200000000000006E"
+			rewards: [
+				{ id: "40000000000000D2", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "3000000000000090", type: "checkmark" }
+			]
+			x: 10.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["200000000000006D"]
+			id: "200000000000006F"
+			optional: true
+			rewards: [
+				{ count: 4, id: "40000000000000D3", item: { count: 1, id: "mekanism:elite_control_circuit" }, type: "item" }
+				{ id: "40000000000000D4", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 16L, id: "3000000000000091", item: { count: 1, id: "mekanismgenerators:turbine_casing" }, type: "item" }
+				{ count: 1L, id: "3000000000000092", item: { count: 1, id: "mekanismgenerators:turbine_rotor" }, type: "item" }
+				{ count: 1L, id: "3000000000000093", item: { count: 1, id: "mekanismgenerators:rotational_complex" }, type: "item" }
+			]
+			x: 12.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["200000000000006D"]
+			id: "2000000000000070"
+			rewards: [
+				{ count: 16, id: "40000000000000D5", item: { count: 1, id: "mekanism:hdpe_sheet" }, type: "item" }
+				{ id: "40000000000000D6", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "3000000000000094", item: { count: 1, id: "mekanism:solar_neutron_activator" }, type: "item" }
+				{ count: 11L, id: "3000000000000095", item: { count: 1, id: "mekanism:pellet_polonium" }, type: "item" }
+				{ count: 2L, id: "3000000000000096", item: { count: 1, id: "mekanism:pellet_plutonium" }, type: "item" }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000070"]
+			id: "2000000000000071"
+			rewards: [
+				{ count: 2, id: "40000000000000D7", item: { count: 1, id: "mekanism:ultimate_control_circuit" }, type: "item" }
+				{ id: "40000000000000D8", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 60L, id: "3000000000000097", item: { count: 1, id: "mekanism:sps_casing" }, type: "item" }
+				{ count: 3L, id: "3000000000000098", item: { count: 1, id: "mekanism:sps_port" }, type: "item" }
+				{ count: 1L, id: "3000000000000099", item: { count: 1, id: "mekanism:supercharged_coil" }, type: "item" }
+			]
+			x: 15.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000071"]
+			id: "2000000000000072"
+			rewards: [
+				{ count: 2, id: "40000000000000D9", item: { count: 1, id: "kubejs:storm_core" }, type: "item" }
+				{ id: "40000000000000DA", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 2d
+			tasks: [
+				{ count: 1L, id: "300000000000009A", item: { count: 1, id: "mekanism:pellet_antimatter" }, type: "item" }
+			]
+			x: 17.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000072"]
+			id: "2000000000000073"
+			rewards: [
+				{ count: 8, id: "40000000000000DB", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ id: "40000000000000DC", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "300000000000009B", item: { count: 1, id: "kubejs:silent_sword" }, type: "item" }
+			]
+			x: 17.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["2000000000000072"]
+			id: "2000000000000074"
+			rewards: [
+				{ count: 2, id: "40000000000000DD", item: { count: 1, id: "kubejs:storm_core" }, type: "item" }
+				{ id: "40000000000000DE", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "300000000000009C", item: { count: 1, id: "kubejs:star_tower_core" }, type: "item" }
+				{ count: 8L, id: "300000000000009D", item: { count: 1, id: "kubejs:star_coil" }, type: "item" }
+				{ count: 1L, id: "300000000000009E", item: { count: 1, id: "kubejs:star_tower_tip" }, type: "item" }
+			]
+			x: 20.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000074"]
+			id: "2000000000000075"
+			rewards: [
+				{ count: 2, id: "40000000000000DF", item: { count: 1, id: "minecraft:netherite_ingot" }, type: "item" }
+				{ id: "40000000000000E0", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 2d
+			tasks: [
+				{ advancement: "kubejs:tower_ready", criterion: "", icon: { id: "kubejs:star_tower_tip" }, id: "300000000000009F", type: "advancement" }
+			]
+			x: 22.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000075" "2000000000000073"]
+			id: "2000000000000076"
+			rewards: [
+				{ id: "40000000000000E1", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "30000000000000A0", type: "checkmark" }
+			]
+			x: 25.0d
+			y: 0.0d
+		}
+	]
+}

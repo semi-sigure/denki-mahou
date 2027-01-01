@@ -339,3 +339,16 @@ gate('star_gate_side',half(['dccccccc','d1111111','d1222222','d1233332','d12300s
 q=half(['dccccccc','c1111111','c12222s2','c1230000','c1203000','c1200s0s','c12000ss','c1s0ss5t'])
 gate('star_gate_top',q+q[::-1])
 b=half(['dddddddd','d1111111','d1222222','d1200000','d1201111','d1201222','d1201233','d1201234']); gate('star_gate_bottom',b+b[::-1])
+
+# ---- 6章: 竜の鱗・無響の剣・星の塔 ----
+save('dragon_scale',crop_core(['................','.......11.......','......1341......','.....135421.....','.....1354321....','....135543221...','....135443221...','...13554c43221..','...1355cc43221..','...135544c3221..','....1354432221..','....135443221...','.....13432211...','......133221....','.......1211.....','........1.......'],
+ {'1':'120a1f','2':'2c1b47','3':'4a2f73','4':'7a55ad','5':'b79be0','c':'ff6fd0'}))
+SB=['.............566','............5476','...........54765','..........54765.','.........54765..','........54765...','.......54765....','......54765.....','..gh.r5765......','..gdhrr65.......','...hdqrrh.......','...qgddqh.......','..ngghdgh.......','.nop..hgh.......','mpo.............','sm..............']
+save('silent_sword',crop_core([r.replace('.','.') for r in SB],{'4':'e8ecf2','5':'0a0c12','6':'1b1f2b','7':'3a4152','g':'5b6478','d':'aab3c6','h':'171a24','r':'c6ccd9','q':'ffffff','n':'2a2d38','o':'4b5061','p':'717890','m':'e8ecf2','s':'0a0c12'}),parent='minecraft:item/handheld')
+GP.update({'k':'5a2a14','e':'b5623a','f':'e59068','F':'ffc9a4'})
+gate('star_tower_core_side',half(['dccccccc','d1111111','d1222222','d12kkkkk','d12eeeee','d12fffss','d123FFst','d12fffst','d12fffst','d123FFst','d12fffss','d12eeeee','d12kkkkk','d1222222','d1111111','dddddddd']))
+q=half(['dccccccc','c1111111','c12kkkkk','c1keeeee','c1kefFFF','c1keF0ss','c1keF0st','c1keFsts']); gate('star_tower_core_top',q+q[::-1])
+gate('star_coil_side',half(['01111111','keefFfee','keefFfee','kkeeeeek','01222ss2','keefFfee','keefFfee','kkeeeeek','01222ss2','keefFfee','keefFfee','kkeeeeek','01222ss2','keefFfee','kkeeeeek','00111111']))
+q=half(['01111111','1kkkkkkk','1keeeeee','1kefffff','1kef0000','1kef0222','1kef02ss','1kef02st']); gate('star_coil_top',q+q[::-1])
+gate('star_tower_tip_side',half(['0000000s','000000s5','00000s55','0000s455','0000s455','000s3455','000s3455','00s33455','00s33445','0s233445','0s233344','0s223334','dd222333','dcddddcc','dccccccc','dddddddd']))
+q=half(['dddddddd','dccccccc','dc000000','dc0222ss','dc02334s','dc02345s','dc0s4556','dc0ss566']); gate('star_tower_tip_top',q+q[::-1])

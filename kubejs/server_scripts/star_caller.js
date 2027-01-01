@@ -236,6 +236,7 @@ PlayerEvents.tick(event => {
   if (core == null) return
   data.putBoolean(STAR_RELEASED, true)
   grantGate(player, 'dragon_down')
+  giveScales(player)
   player.server.scheduleInTicks(60, () => { if (player.isAlive()) playStarRelease(player, core) })
 })
 

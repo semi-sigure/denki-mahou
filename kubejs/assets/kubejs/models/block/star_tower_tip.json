@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "kubejs:block/star_tower_tip_top", "bottom": "kubejs:block/star_coil_top", "side": "kubejs:block/star_tower_tip_side"}}

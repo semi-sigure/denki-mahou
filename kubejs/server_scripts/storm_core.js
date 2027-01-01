@@ -39,8 +39,8 @@ ServerEvents.recipes(event => {
     O: '#c:ingots/osmium', A: 'mekanism:electrolytic_core', X: 'mekanism:steel_casing',
     S: 'kubejs:storm_core', F: 'oritech:fuel_generator_block'
   }).id('kubejs:gas_burning_generator')
-  // 核分裂炉と核融合炉は6章
-  event.remove({ id: /^mekanismgenerators:(fission_reactor\/.*|reactor\/(frame|controller|port|logic_adapter))$/ })
+  // 核分裂炉は6章(silent_stone.js)。核融合炉はクリア後
+  event.remove({ id: /^mekanismgenerators:reactor\/(frame|controller|port|logic_adapter)$/ })
 
   // 星の門: Createのメカニカルクラフターで組む
   event.recipes.create.mechanical_crafting('kubejs:star_gate', ['EDDE', 'SM S', 'S MS', 'EDDE'], {

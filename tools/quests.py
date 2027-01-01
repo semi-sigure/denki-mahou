@@ -1022,8 +1022,184 @@ q('end5',32.5,0,['dragon_story'],'つづく','第5章 おわり',[
  '星呼びの王は、選べと言った。',
  '&6隣に立つか、止めるか。&r',
  '',
- '第6章は、まだ作っている途中。'],
- [adv('kubejs:star_released','王の問いを聞く','minecraft:nether_star'),check('続きを待つ')],shape='hexagon',size=1.5,ch=5)
+ '続きは「第6章 鳴らない石」へ。'],
+ [adv('kubejs:star_released','王の問いを聞く','minecraft:nether_star'),check('第6章へ進む')],shape='hexagon',size=1.5,ch=5)
+
+# ==== 第6章(前半) ====
+q('c6',0,0,['end5'],'鳴らない石','技師が、届かなかった場所',[
+ '昇っていった星は、少しずつ近づいている。',
+ '夜ごとに、明るくなっている。',
+ '',
+ '技師の手記に、作れなかった物が1つだけある。',
+ '&6「星鳴りを打ち消す、鳴らない石」&r',
+ '',
+ '300年前の炉では、熱が足りなかった。',
+ '今のあなたの工場なら、届くかもしれない。',
+ '',
+ '竜の鱗は、星鳴りも放射線も通さない。',
+ '炉の守りに、ちょうどいい。'],
+ [check('手記の続きを作る')],[('kubejs:dragon_scale',4)],icon='kubejs:dragon_scale',shape='hexagon',size=1.5,ch=6)
+q('ucake',2.5,0,['c6'],'ウランを集める','ここから、長い道のり',[
+ '反物質まで、ぜんぶでこれくらい使う。',
+ '&6ウラン230個、蛍石130個、硫黄120個&r',
+ '鉱石は3倍か4倍に増やしてから使おう。',
+ '',
+ 'ウランを濃縮室に入れると、',
+ 'イエローケーキ状のウランが2個できる。',
+ '',
+ '硫黄は、加圧反応室で作れる。',
+ '石炭と水100mB、酸素100mBから1個。',
+ '水素も出てくるので、ためすぎに注意。'],
+ [item('mekanism:yellow_cake_uranium',64),item('mekanism:dust_sulfur',32)],[('mekanism:fluorite_gem',16)],ch=6)
+q('acid',5,0,['ucake'],'六フッ化ウラン','化学工場を建てる',[
+ '&61. 硫酸&r',
+ '硫黄を化学酸化機に入れて、二酸化硫黄にする。',
+ '化学混成機で酸素と混ぜて、三酸化硫黄。',
+ 'もう1台で水蒸気と混ぜて、硫酸。',
+ '水蒸気は、水を回転式流体凝縮器に通す。',
+ '',
+ '&62. フッ化水素酸&r',
+ '化学溶解室で、蛍石を硫酸に溶かす。',
+ '',
+ '&63. 二酸化ウラン&r',
+ 'イエローケーキを化学酸化機に入れる。',
+ '',
+ '&64. 六フッ化ウラン&r',
+ '化学混成機で、2と3を混ぜる。'],
+ [item('mekanism:chemical_dissolution_chamber',1),item('mekanism:chemical_oxidizer',2),item('mekanism:chemical_infuser',3)],[('mekanism:ultimate_control_circuit',2)],shape='gear',ch=6)
+q('centrifuge',7.5,0,['acid'],'核分裂燃料','重さで、分ける',[
+ '六フッ化ウランを、同位体遠心分離機に通す。',
+ '',
+ '出てくるのが&b核分裂燃料&r。',
+ '1mBが1mBになるので、量は減らない。',
+ '',
+ '化学タンクにためて、炉へ送る。'],
+ [item('mekanism:isotopic_centrifuge',1)],[('mekanism:hdpe_sheet',16)],ch=6)
+q('fission',10,0,['centrifuge'],'核分裂炉','技師の炉より、熱く',[
+ '&6縦横高さ5の箱&rを、核分裂炉筐体で作る。',
+ '辺でない所は、反応炉窓でもいい。',
+ '',
+ '中は3×3×3。四隅と真ん中の5か所に、',
+ '&b燃料の部品を2段、その上に制御棒を1段&r積む。',
+ '',
+ '箱の面に、ポートを4つ付ける。',
+ 'コンフィギュレーターでスニーク+右クリックして切り替える。',
+ '・入力のみ：水',
+ '・入力のみ：核分裂燃料',
+ '・冷媒出力：蒸気',
+ '・廃棄物出力：核廃棄物',
+ '',
+ '右クリックして、&b有効化&rを押すと動く。',
+ '効率上限は、&60.1から少しずつ&r上げていく。',
+ '1上げるごとに、蒸気が毎tick2万mB増える。',
+ '出口の管が足りないと、止まってしまう。'],
+ [item('mekanismgenerators:fission_reactor_port',4),item('mekanismgenerators:fission_fuel_assembly',10),item('mekanismgenerators:control_rod_assembly',5)],[('mekanism:configurator',1)],shape='hexagon',size=1.5,ch=6)
+q('safety',10,2.5,['fission'],'炉を安全に動かす','先に、読んでほしい',[
+ '&6この炉は爆発しない。&r',
+ '壊れそうになると、自動で止まる。冷えればまた動く。',
+ '',
+ 'ただし、止まる原因は自分で直すこと。',
+ '・水が足りない',
+ '・蒸気の出口がつまっている',
+ '・廃棄物の出口がつまっている',
+ '',
+ '&c廃棄物の入ったタンクや管は、絶対に壊さない。&r',
+ '放射線がもれて、長いあいだ近づけなくなる。',
+ '廃棄物は、放射性廃棄物バレルにもためられる。'],
+ [check('読み終えた')],icon='mekanism:radioactive_waste_barrel',ch=6)
+q('turbine',12.5,2.5,['fission'],'蒸気を電気に変える','炉は、発電所でもある',[
+ '炉から出る蒸気を&b産業用タービン&rへ送ると、',
+ 'ガス燃焼発電機とは桁の違う電気になる。',
+ '',
+ '星の塔には、100億FEが要る。',
+ '建てておくと、あとがずっと楽になる。',
+ '',
+ '回転機構には、精鋭制御回路を使う。'],
+ [item('mekanismgenerators:turbine_casing',16),item('mekanismgenerators:turbine_rotor',1),item('mekanismgenerators:rotational_complex',1)],[('mekanism:elite_control_circuit',4)],opt=True,ch=6)
+q('polonium',12.5,0,['fission'],'ポロニウム','廃棄物は、捨てない',[
+ '核廃棄物には、2つの使い道がある。',
+ '',
+ '&b太陽中性子反応機&r：日光に当ててポロニウムにする。',
+ '空の見える場所に置く。3〜4台あると早い。',
+ '',
+ '&b同位体遠心分離機&r：プルトニウムにする。',
+ '',
+ 'どちらも、廃棄物10mBから1mB。',
+ '加圧反応室で、1,000mBと蛍石の粉1個、水1,000mBから',
+ 'ペレットが1個できる。',
+ '',
+ 'ペレットを作ると使用済みの廃棄物が出る。',
+ 'これは放射性廃棄物バレルへ。'],
+ [item('mekanism:solar_neutron_activator',1),item('mekanism:pellet_polonium',11),item('mekanism:pellet_plutonium',2)],[('mekanism:hdpe_sheet',16)],shape='gear',ch=6)
+q('sps',15,0,['polonium'],'SPS','石を、裏返す装置',[
+ '縦横高さ7の、角を落とした箱。',
+ '&b骨組みにSPS筐体を60個&r使い、面は構造用ガラスでいい。',
+ '筐体は、1回の作成で32個できる。',
+ '',
+ '&bSPSポートを3つ&r、面に付ける。',
+ '・ポロニウムの入口',
+ '・電気の入口。&b箱の内側&rに過充電コイルを付ける',
+ '・反物質の出口。コンフィギュレーターで切り替える',
+ '',
+ '&c動いている間は、中に入らない。&r'],
+ [item('mekanism:sps_casing',60),item('mekanism:sps_port',3),item('mekanism:supercharged_coil',1)],[('mekanism:ultimate_control_circuit',2)],shape='hexagon',size=1.5,ch=6)
+q('antimatter',17.5,0,['sps'],'反物質ペレット','鳴らない石',[
+ 'ポロニウム10mBが、反物質1mBになる。',
+ '',
+ '反物質1,000mBを化学結晶化装置に入れると、',
+ 'ペレットが1個できる。',
+ '',
+ '&6ポロニウム10,000mBと、約40億FE&rを使う。',
+ '',
+ '耳を近づけても、何も聞こえない。',
+ '300年前から鳴り続けた世界で、',
+ 'ここだけが、静かだ。'],
+ [item('mekanism:pellet_antimatter',1)],[('kubejs:storm_core',2)],shape='hexagon',size=2,ch=6)
+q('silent',17.5,-2.5,['antimatter'],'無響の剣','魔法を、黙らせる',[
+ 'エンチャント装置で、レイピアを鍛え直す。',
+ '',
+ '真ん中：星鉄のレイピア',
+ '台座：反物質ペレット、嵐の核、嵐のマナ結晶',
+ 'ソース：10,000',
+ '',
+ '&6当てた相手は、3秒のあいだ魔法を使えない。&r',
+ '',
+ '&b右クリック&r（マナ100）',
+ 'まわり8ブロックの敵を5秒黙らせ、',
+ '飛んでくる魔法や矢を消す。',
+ '',
+ '帯電剣から鍛え続けた剣の、最後の姿だ。'],
+ [item('kubejs:silent_sword',1)],[('minecraft:golden_apple',8)],shape='hexagon',size=1.5,ch=6)
+q('tower',20,0,['antimatter'],'星の塔','空に、届く声',[
+ '下から順に積む。全部で10段。',
+ '',
+ '&61.&r 星の塔の核（メカニカルクラフター）',
+ '&62.&r 星のコイルを8段',
+ '&63.&r 星の塔の先端（エンチャント装置）',
+ '',
+ '&b地上の世界で、空が見える場所&rに建てる。',
+ 'まわりは好きに飾っていい。',
+ '',
+ '先端には、番竜の鱗を2枚使う。',
+ '核を右クリックすると、足りない所が分かる。'],
+ [item('kubejs:star_tower_core',1),item('kubejs:star_coil',8),item('kubejs:star_tower_tip',1)],[('kubejs:storm_core',2)],shape='hexagon',size=1.5,ch=6)
+q('tower_full',22.5,0,['tower'],'塔を満たす','100億の、雷',[
+ '塔の核に、ケーブルで電気を送る。',
+ '',
+ '&6100億FE&rたまると、先端から光が昇る。',
+ '右クリックすると、今の量が分かる。',
+ '',
+ 'この塔は、2つの使い方ができる。',
+ '星を呼ぶか。星を砕くか。',
+ '',
+ '&6急がなくていい。よく考えて決めよう。&r'],
+ [adv('kubejs:tower_ready','塔が満ちる','kubejs:star_tower_tip')],[('minecraft:netherite_ingot',2)],shape='hexagon',size=2,ch=6)
+q('end6a',25,0,['tower_full','silent'],'今はここまで','次は、最後の選択',[
+ '塔は満ち、剣は静かに待っている。',
+ '',
+ 'この続きは、まだ作っている途中。',
+ '次は、塔の前で道を選ぶ。'],
+ [check('続きを待つ')],ch=6)
 
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):
@@ -1044,7 +1220,7 @@ for d in D: d['desc']=[y for l in d['desc'] for y in wrap(l)]
 
 ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
 def s(v): return json.dumps(v,ensure_ascii=False)
-CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate'),4:('1000000000000004','tsukurikaeru','第4章 作り替える','kubejs:bio_circuit'),5:('1000000000000005','arashi_wo_iru','第5章 嵐を鋳る','kubejs:storm_core')}
+CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate'),4:('1000000000000004','tsukurikaeru','第4章 作り替える','kubejs:bio_circuit'),5:('1000000000000005','arashi_wo_iru','第5章 嵐を鋳る','kubejs:storm_core'),6:('1000000000000006','naranai_ishi','第6章 鳴らない石','mekanism:pellet_antimatter')}
 lang={'file.0000000000000001.title':'工業で魔法使いになる'}
 files={}
 for n,(cid,fn,title,icon) in CHAPTERS.items():
@@ -1103,6 +1279,6 @@ for k in sorted(lang):
 L.append('}')
 open(Q+'/lang/ja_jp.snbt','w').write('\n'.join(L)+'\n')
 A=f'{R}/kubejs/data/kubejs/advancement'; os.makedirs(A,exist_ok=True)
-for a in ('lightning_dig','deep_lightning_dig','unsigned_letter','mana_1','mana_2','mana_3','engineer_note','king_visit','star_voyage','dragon_down','star_released'):
+for a in ('lightning_dig','deep_lightning_dig','unsigned_letter','mana_1','mana_2','mana_3','engineer_note','king_visit','star_voyage','dragon_down','star_released','tower_ready'):
     open(f'{A}/{a}.json','w').write('{\n  "criteria": {\n    "done": { "trigger": "minecraft:impossible" }\n  }\n}\n')
 print(len(D),'quests')

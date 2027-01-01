@@ -71,5 +71,17 @@
   "message.kubejs.gate_open": "星の門が開いた。%s分の間は、何度でも行き来できる。",
   "message.kubejs.gate_arrive": "足元に、星の欠片が鳴っている。",
   "message.kubejs.gate_wrong": "エンドからは開けない。",
-  "message.kubejs.star_released": "星の残り半分が、空の向こうへ昇っていった。"
+  "message.kubejs.star_released": "星の残り半分が、空の向こうへ昇っていった。",
+  "item.kubejs.dragon_scale": "番竜の鱗",
+  "item.kubejs.silent_sword": "無響の剣",
+  "block.kubejs.star_tower_core": "星の塔の核",
+  "block.kubejs.star_coil": "星のコイル",
+  "block.kubejs.star_tower_tip": "星の塔の先端",
+  "message.kubejs.silent_no_mana": "マナが足りない（%s必要）",
+  "message.kubejs.tower_coil": "下から%s段目に、星のコイルがない。",
+  "message.kubejs.tower_tip": "コイルの上に、塔の先端がない。",
+  "message.kubejs.tower_sky": "先端の上がふさがっている。空が見えるようにする。",
+  "message.kubejs.tower_world": "塔は地上の世界に建てる。",
+  "message.kubejs.tower_charge": "星の塔の電気 %s / %s 億FE",
+  "message.kubejs.tower_ready": "塔が満ちた。空の星が、こちらを見ている。"
 }

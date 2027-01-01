@@ -109,6 +109,9 @@ public class DenkiTest {
                 section("体の改造とThe Harbinger", this::augments);
                 section("星呼びの王", this::kingVisit);
                 section("星の門と竜", this::starGate);
+                section("核分裂炉と反物質", this::reactor);
+                section("無響の剣", this::silentSword);
+                section("星の塔", this::tower);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1487,6 +1490,9 @@ public class DenkiTest {
             { "irons_spellbooks:electromancer_helmet", new String[] { "minecraft:netherite_ingot", "kubejs:storm_core", "kubejs:storm_mana_crystal", "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 10000, "irons_spellbooks:netherite_mage_helmet" },
             { "irons_spellbooks:cryomancer_boots", new String[] { "minecraft:netherite_ingot", "kubejs:storm_core", "kubejs:storm_mana_crystal", "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 10000, "irons_spellbooks:netherite_mage_boots" },
             { "irons_spellbooks:priest_chestplate", new String[] { "irons_spellbooks:divine_soulshard", "kubejs:storm_core", "kubejs:storm_mana_crystal", "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 10000, "irons_spellbooks:paladin_chestplate" },
+            { "irons_spellbooks:amethyst_rapier", new String[] { "mekanism:pellet_antimatter", "kubejs:storm_core", "kubejs:storm_mana_crystal" }, 10000, "kubejs:silent_sword" },
+            { "minecraft:lightning_rod", new String[] { "kubejs:dragon_scale", "kubejs:dragon_scale", "kubejs:storm_mana_crystal", "kubejs:storm_mana_crystal" }, 10000, "kubejs:star_tower_tip" },
+            { "kubejs:dragon_scale", new String[] { "kubejs:storm_core", "mekanism:hdpe_sheet" }, 5000, "kubejs:dragon_scale" },
             { "cataclysm:ignitium_ingot", new String[] { "kubejs:storm_core", "minecraft:netherite_ingot" }, 5000, "cataclysm:ignitium_ingot" },
             { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
             { "kubejs:resonance_core", new String[] { "kubejs:resonance_shell", r2 }, 3000, "kubejs:tuned_core" },
@@ -1654,12 +1660,12 @@ public class DenkiTest {
         ok("生体基板の組立ラインがある", server.getRecipeManager().byKey(id("kubejs:bio_board")).isPresent());
 
         // Mekanismの発電機: 嵐の核か精鋭制御回路がないと作れない。炉は6章まで作れない
-        for (String s : new String[] { "fission_reactor_casing", "fission_fuel_assembly", "control_rod_assembly", "fission_reactor_port", "fusion_reactor_controller", "fusion_reactor_frame" }) { item("mekanismgenerators:" + s); ok("今は作れない: " + s, !made.containsKey("mekanismgenerators:" + s)); }
+        for (String s : new String[] { "fusion_reactor_controller", "fusion_reactor_frame", "fusion_reactor_port", "fusion_reactor_logic_adapter" }) { item("mekanismgenerators:" + s); ok("今は作れない: " + s, !made.containsKey("mekanismgenerators:" + s)); }
         for (String s : new String[] { "gas_burning_generator", "heat_generator", "wind_generator", "bio_generator", "solar_generator", "rotational_complex" }) {
             var ways = made.getOrDefault("mekanismgenerators:" + s, List.of());
             ok("5章の素材がないと作れない: " + s, !ways.isEmpty() && ways.stream().allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && (i.test(item(sc)) || i.test(item(c3))))));
         }
-        for (String[] g : new String[][] { { "mekanism:electric_bow", bc }, { "mekanism:jetpack", bc }, { "mekanism:laser", sc }, { "mekanism:laser_amplifier", sc }, { "mekanism:atomic_disassembler", sc }, { "mekanism:teleportation_core", sc }, { "mekanism:metallurgic_infuser", st }, { "draconicevolution:dislocator", sc } }) {
+        for (String[] g : new String[][] { { "mekanism:electric_bow", bc }, { "mekanism:jetpack", bc }, { "mekanism:laser", sc }, { "mekanism:laser_amplifier", sc }, { "mekanism:atomic_disassembler", sc }, { "mekanism:teleportation_core", sc }, { "mekanism:metallurgic_infuser", st }, { "draconicevolution:dislocator", sc }, { "mekanismgenerators:fission_reactor_port", "kubejs:dragon_scale" }, { "kubejs:star_coil", sc } }) {
             var ways = made.getOrDefault(g[0], List.of());
             ok(g[1] + "がないと作れない: " + g[0], !ways.isEmpty() && ways.stream().allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && i.test(item(g[1])))));
         }
@@ -1796,7 +1802,7 @@ public class DenkiTest {
     }
 
     static final Map<String, String> GRANTS = Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note",
-        "夜の来訪者", "king_visit", "竜の島へ", "star_voyage", "星の番竜", "dragon_down", "つづく", "star_released");
+        "夜の来訪者", "king_visit", "竜の島へ", "star_voyage", "星の番竜", "dragon_down", "つづく", "star_released").entrySet().stream().collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue), m -> { m.put("塔を満たす", "tower_ready"); return m; }));
 
     boolean has(String adv) { return player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:" + adv))).isDone(); }
     void revoke(String... names) { for (String n : names) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:" + n); }
@@ -1849,6 +1855,154 @@ public class DenkiTest {
         revoke("king_visit");
         player.getInventory().clearContent();
         level.setDayTime(day);
+    }
+
+    static <T> T first(List<T> l) { return l.get(0); }
+
+    /** プレイヤーが手で置いたときと同じ処理で置く */
+    void byHand(BlockPos p, String b) {
+        var st = item(b);
+        ((net.minecraft.world.item.BlockItem) st.getItem()).place(new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, st, new BlockHitResult(p.getCenter(), Direction.UP, p, false)));
+    }
+
+    /** クエストに書いた組み方で、炉とSPSを本当に組んで動かす */
+    void reactor() {
+        ready(0);
+        var c = new BlockPos(AX - 7, 205, AZ - 7); // プレイヤーと同じチャンクに収める
+        tick(20);
+        String g = "mekanismgenerators:";
+        // 人が置くときのように、骨組み → 中身 → ポート → 窓の順で置く
+        for (int turn = 0; turn < 3; turn++) { if (turn == 2) for (var q : new BlockPos[] { c.offset(0, 2, 2), c.offset(4, 2, 2), c.offset(2, 2, 0), c.offset(2, 2, 4) }) { byHand(q, g + "fission_reactor_port"); tick(1); }
+        for (int x = 0; x < 5; x++) for (int y = 0; y < 5; y++) for (int z = 0; z < 5; z++) {
+            int edge = (x % 4 == 0 ? 1 : 0) + (y % 4 == 0 ? 1 : 0) + (z % 4 == 0 ? 1 : 0);
+            var p = c.offset(x, y, z);
+            if (turn != (edge >= 2 ? 0 : edge == 1 ? 2 : 1)) continue;
+            if (edge >= 2) byHand(p, g + "fission_reactor_casing");
+            else if (edge == 1) { if (level.getBlockState(p).isAir()) byHand(p, "mekanismgenerators:reactor_glass"); }
+            else if ((x == 2 && z == 2) || (x != 2 && z != 2)) byHand(p, g + (y < 3 ? "fission_fuel_assembly" : "control_rod_assembly"));
+            tick(1);
+        } }
+        tick(40);
+        var port = (mekanism.generators.common.tile.fission.TileEntityFissionReactorPort) level.getBlockEntity(c.offset(0, 2, 2));
+        var core = (mekanism.generators.common.content.fission.FissionReactorMultiblockData) port.getMultiblock();
+        ok("説明どおりに組むと核分裂炉になる", core.isFormed());
+        if (!core.isFormed()) return;
+        eq("燃料の部品10本で毎tick10mBまで", core.getMaxBurnRate(), 10L);
+        core.fuelTank.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.common.registries.MekanismChemicals.FISSILE_FUEL, 50000));
+        core.setRateLimit(10); core.setActive(true);
+        double hot = 0;
+        for (int n = 0; n < 400; n++) { core.coolantTank.getFluidTank().setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, core.coolantTank.getFluidTank().getCapacity())); core.heatedCoolantTank.setEmpty(); tick(1); hot = Math.max(hot, core.heatCapacitor.getTemperature()); }
+        ok("水と蒸気の出口があれば、全力でも壊れない(最高" + Math.round(hot) + "K 傷み" + core.getDamagePercent() + "%)", core.isActive() && core.getDamagePercent() == 0);
+        ok("廃棄物ができる(" + core.wasteTank.getStored() + "mB)", core.wasteTank.getStored() > 2000);
+        note("炉 毎tick " + core.lastBurnRate + "mB 蒸気 " + core.lastBoilRate + "mB/t");
+        // 水を止める
+        core.coolantTank.getFluidTank().setEmpty();
+        for (int n = 0; n < 3000 && core.isActive(); n++) { core.coolantTank.getFluidTank().setEmpty(); tick(1); }
+        ok("水が切れると、自動で止まる(傷み" + core.getDamagePercent() + "%)", !core.isActive() && core.isForceDisabled());
+        for (int n = 0; n < 400; n++) tick(1);
+        ok("爆発しないで残っている", level.getBlockEntity(c.offset(0, 2, 2)) instanceof mekanism.generators.common.tile.fission.TileEntityFissionReactorPort && BuiltInRegistries.BLOCK.getKey(level.getBlockState(c).getBlock()).toString().endsWith("fission_reactor_casing"));
+        core.wasteTank.setEmpty(); core.fuelTank.setEmpty();
+        for (var p : BlockPos.betweenClosed(c, c.offset(4, 4, 4))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        tick(10);
+
+        // SPS
+        int[][] grid = { { 0, 0, 1, 1, 1, 0, 0 }, { 0, 1, 2, 2, 2, 1, 0 }, { 1, 2, 2, 2, 2, 2, 1 }, { 1, 2, 2, 2, 2, 2, 1 }, { 1, 2, 2, 2, 2, 2, 1 }, { 0, 1, 2, 2, 2, 1, 0 }, { 0, 0, 1, 1, 1, 0, 0 } };
+        int casings = 0;
+        for (int x = 0; x < 7; x++) for (int y = 0; y < 7; y++) for (int z = 0; z < 7; z++) {
+            int v = -1;
+            if (x % 6 == 0) v = grid[y][z]; else if (y % 6 == 0) v = grid[x][z]; else if (z % 6 == 0) v = grid[x][y];
+            if (v == 1) { byHand(c.offset(x, y, z), "mekanism:sps_casing"); casings++; }
+            if (v == 2) byHand(c.offset(x, y, z), "mekanism:structural_glass");
+        }
+        var in = c.offset(0, 3, 3); var power = c.offset(6, 3, 3); var out = c.offset(3, 3, 0);
+        tick(20);
+        for (var q : new BlockPos[] { in, power, out }) { level.setBlock(q, Blocks.AIR.defaultBlockState(), 3); tick(2); byHand(q, "mekanism:sps_port"); }
+        level.setBlock(c.offset(5, 3, 3), block("mekanism:supercharged_coil").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST), 3);
+        tick(40);
+        var sp = (mekanism.common.tile.multiblock.TileEntitySPSPort) level.getBlockEntity(power);
+        var sps = (mekanism.common.content.sps.SPSMultiblockData) sp.getMultiblock();
+        ok("筐体" + casings + "個、ポート3つ、内側のコイル1つでSPSになる", sps.isFormed() && casings == 60);
+        if (sps.isFormed()) {
+            long used = 0;
+            for (int n = 0; n < 200 && sps.outputTank.getStored() < 5; n++) { sps.inputTank.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.common.registries.MekanismChemicals.POLONIUM, sps.inputTank.getCapacity())); long before = sps.inputTank.getStored(); sp.getEnergyContainers(null).get(0).setEnergy(1000000); tick(1); used += before - sps.inputTank.getStored(); }
+            ok("ポロニウム約10mBで反物質1mB(" + used + "→" + sps.outputTank.getStored() + ")", sps.outputTank.getStored() > 0 && used <= sps.outputTank.getStored() * 10 + 10 && used >= sps.outputTank.getStored() * 10 - 10);
+            sps.inputTank.setEmpty(); sps.outputTank.setEmpty();
+        }
+        for (var p : BlockPos.betweenClosed(c, c.offset(6, 6, 6))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        tick(10);
+    }
+
+    void silentSword() {
+        ready(0);
+        server.setDifficulty(Difficulty.NORMAL, true);
+        eq("無響の剣の攻撃力", 1 + gives(item("kubejs:silent_sword"), "minecraft:generic.attack_damage"), 12.0);
+        player.getInventory().clearContent();
+        player.getInventory().selected = 0;
+        player.setItemInHand(InteractionHand.MAIN_HAND, item("kubejs:silent_sword"));
+        var mage = (io.redspace.ironsspellbooks.entity.mobs.abstract_spell_casting_mob.AbstractSpellCastingMob) BuiltInRegistries.ENTITY_TYPE.get(id("irons_spellbooks:archevoker")).create(level);
+        mage.moveTo(player.getX() + 2, player.getY(), player.getZ());
+        mage.setNoAi(true);
+        level.addFreshEntity(mage);
+        var spell = SpellRegistry.getSpell("irons_spellbooks:fireball");
+        mage.initiateCastSpell(spell, 1);
+        ok("魔術師が唱え始める", mage.isCasting());
+        tick(20); // 剣を振れるようになるまで待つ
+        mage.initiateCastSpell(spell, 1);
+        player.attack(mage);
+        ok("当てると詠唱が止まる", !mage.isCasting());
+        boolean slipped = false;
+        for (int n = 0; n < 50; n++) { if (!mage.isCasting()) mage.initiateCastSpell(spell, 1); tick(1); slipped |= mage.isCasting(); }
+        ok("3秒の間は、唱え直しても止まる", !slipped);
+        tick(20);
+        mage.initiateCastSpell(spell, 1); tick(2);
+        ok("3秒たつと、また唱えられる", mage.isCasting());
+
+        // 右クリック
+        player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+        ok("電池がなければ右クリックは出ない", mage.isCasting());
+        player.getInventory().setItem(3, recharge(200)); tick(30);
+        mage.initiateCastSpell(spell, 1);
+        var arrow = new net.minecraft.world.entity.projectile.SmallFireball(net.minecraft.world.entity.EntityType.SMALL_FIREBALL, level);
+        arrow.moveTo(player.getX() - 3, player.getY() + 3, player.getZ()); arrow.setOwner(mage); level.addFreshEntity(arrow);
+        player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+        ok("右クリックで、まわりの詠唱が止まる", !mage.isCasting());
+        ok("飛んでいる魔法も消える", arrow.isRemoved());
+        tick(6);
+        eq("マナを100使う(電池の残り)", energy(slot(3)).getEnergyStored() / 1000, 100);
+        player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND); tick(3);
+        eq("続けては使えない", energy(slot(3)).getEnergyStored() / 1000, 100);
+        mage.discard();
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        player.getInventory().clearContent();
+    }
+
+    void tower() {
+        ready(0);
+        var data = ((dev.latvian.mods.kubejs.core.MinecraftServerKJS) server).kjs$getPersistentData();
+        data.remove("kubejs_star_tower_energy"); data.remove("kubejs_star_tower_pos"); mine().remove("kubejs_tower_ready"); revoke("tower_ready");
+        for (var p : BlockPos.betweenClosed(AX - 6, 200, AZ - 6, AX + 6, 200, AZ + 6)) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        stand(level, AX, 201, AZ);
+        var at = new BlockPos(AX + 3, 201, AZ);
+        put(at, "kubejs:star_tower_core");
+        for (int i = 1; i <= 7; i++) put(at.above(i), "kubejs:star_coil");
+        var fe = level.getCapability(Capabilities.EnergyStorage.BLOCK, at, Direction.NORTH);
+        ok("塔の核に電気を送れる", fe != null && fe.canReceive() && !fe.canExtract());
+        long sent = 0;
+        for (int n = 0; n < 12; n++) { sent += fe.receiveEnergy(1500000000, false); tick(1); }
+        eq("100億FEちょうどたまる", data.getDouble("kubejs_star_tower_energy"), 1.0E10);
+        eq("満タンの後は受け取らない", fe.receiveEnergy(1000, false), 0);
+        click(level, at); tick(25);
+        ok("コイルが足りないと動かない", !has("tower_ready"));
+        put(at.above(8), "kubejs:star_coil"); put(at.above(9), "kubejs:star_tower_tip"); put(at.above(20), "minecraft:stone");
+        click(level, at); tick(25);
+        ok("空がふさがっていると動かない", !has("tower_ready"));
+        level.setBlock(at.above(20), Blocks.AIR.defaultBlockState(), 3);
+        click(level, at); tick(45);
+        ok("完成すると塔が満ちる", has("tower_ready"));
+        for (int i = 0; i < 10; i++) level.setBlock(at.above(i), Blocks.AIR.defaultBlockState(), 2);
+        tick(25);
+        ok("塔を壊しても止まらない", true);
+        data.remove("kubejs_star_tower_energy"); data.remove("kubejs_star_tower_pos"); mine().remove("kubejs_tower_ready"); revoke("tower_ready");
     }
 
     void click(ServerLevel l, BlockPos p) { player.gameMode.useItemOn(player, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(p.getCenter().add(0, 0.5, 0), Direction.UP, p, false)); }
@@ -1956,6 +2110,7 @@ public class DenkiTest {
 
         int hits = 0;
         for (; hits < 400 && !has("dragon_down"); hits++) { dragon.invulnerableTime = 0; if (!dragon.isRemoved()) dragon.attackEntityPartFrom(dragon.dragonPartHead, hitBy, 30); tick(5); }
+        eq("竜を倒すと鱗が8枚もらえる", count("kubejs:dragon_scale"), 8);
         ok("竜を倒すとクエストが進む(1発30で" + hits + "発)", has("dragon_down"));
         for (int n = 0; n < 200 && propCount(end, "denki_star_half") == 0; n++) tick(1);
         eq("星の残り半分が現れる", propCount(end, "denki_star_half"), 4);
@@ -2123,6 +2278,7 @@ public class DenkiTest {
         for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())
             if (r.id().getPath().contains("andesite_casing")) made.add("create:andesite_casing"); // 右クリックで作る物は完成品を返さない
         made.add("kubejs:storm_droplet"); // 加圧反応室で作る(mekanism()で実際に作っている)
+        for (String x : new String[] { "polonium", "plutonium" }) if (server.getRecipeManager().byKey(id("mekanism:processing/lategame/" + x + "_pellet/from_reaction")).isPresent()) made.add("mekanism:pellet_" + x); // 加圧反応室で作る
         made.add("irons_spellbooks:scroll"); // 宝箱から出る
         made.add("kubejs:resonant_crystal"); // 共鳴した敵が落とす
         for (String x : new String[] { "mekanism:basic_control_circuit", "kubejs:nerve_alloy" }) made.add(x); // 冶金吹込機で作る
@@ -2134,7 +2290,7 @@ public class DenkiTest {
         eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
 
         // 前の試験で付いた分を消してから、最初から遊ぶ
-        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note", "king_visit", "star_voyage", "dragon_down", "star_released" }) {
+        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note", "king_visit", "star_voyage", "dragon_down", "star_released", "tower_ready" }) {
             var h = server.getAdvancements().get(id("kubejs:" + a));
             if (h == null) throw new IllegalStateException("進捗がない: " + a);
             player.getAdvancements().revoke(h, "done");

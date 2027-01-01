@@ -71,5 +71,17 @@
   "message.kubejs.gate_open": "The Star Gate is open. You can travel freely for %s minutes.",
   "message.kubejs.gate_arrive": "Star fragments hum beneath your feet.",
   "message.kubejs.gate_wrong": "It cannot be opened from the End.",
-  "message.kubejs.star_released": "The other half of the star rose beyond the sky."
+  "message.kubejs.star_released": "The other half of the star rose beyond the sky.",
+  "item.kubejs.dragon_scale": "Guardian Scale",
+  "item.kubejs.silent_sword": "Silent Blade",
+  "block.kubejs.star_tower_core": "Star Tower Core",
+  "block.kubejs.star_coil": "Star Coil",
+  "block.kubejs.star_tower_tip": "Star Tower Tip",
+  "message.kubejs.silent_no_mana": "Not enough mana (%s needed)",
+  "message.kubejs.tower_coil": "Star Coil missing at level %s.",
+  "message.kubejs.tower_tip": "The tower tip is missing.",
+  "message.kubejs.tower_sky": "The tip must see the sky.",
+  "message.kubejs.tower_world": "The tower must stand in the Overworld.",
+  "message.kubejs.tower_charge": "Star Tower energy %s / %s x100M FE",
+  "message.kubejs.tower_ready": "The tower is full. The star is looking back."
 }
