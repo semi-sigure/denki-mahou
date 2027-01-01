@@ -764,6 +764,42 @@ q('end4',17.5,0,['mana3','harbinger_story'],'今はここまで','次は、嵐�
  '第5章では、嵐の核を作り、海の都と、エンドへ向かう。'],
  [check('続きを待つ')],ch=4)
 
+# ---- 鍛え直していく装備 ----
+q('ressword',10,-7.5,['apparatus','sword'],'共鳴剣','帯電剣を、鍛え直す',[
+ '真ん中：帯電剣',
+ '台座：共鳴基板2枚、共鳴のマナ結晶1個',
+ 'ソース：2,000',
+ '',
+ '電池を持っていれば&6攻撃力9&r。電池がないと6。',
+ '当てた相手を、少し痺れさせる。',
+ '',
+ '剣に付けたエンチャントは、そのまま引き継ぐ。',
+ '&6この剣は、次の章でもう一度鍛え直せる。&r'],
+ [item('kubejs:resonant_sword',1)],[('kubejs:resonant_crystal',4)],opt=True,ch=2)
+q('rapier',2.5,6.5,['smana','ressword'],'星鉄のレイピア','雷より速く',[
+ '真ん中：共鳴剣',
+ '台座：星鉄板2枚、星のマナ結晶1個',
+ 'ソース：5,000',
+ '',
+ '&6攻撃力8で、とても速い&r。電池がなくても弱くならない。',
+ '',
+ '刃には「エコーストライク」の魔法が眠っている。',
+ '使うとマナを消費し、しばらく攻撃に魔法の追い打ちが付く。'],
+ [item('irons_spellbooks:amethyst_rapier',1)],[('ae2:certus_quartz_crystal',8)],opt=True,ch=3)
+q('robe3',5,7,['smana'],'雷鳴術師の服','才能のある者だけが着る服',[
+ '真ん中：放浪魔術師の服（作りたい場所の物）',
+ '台座：星鉄板1枚、星のマナ結晶1個、魔法の布2枚',
+ 'ソース：3,000',
+ '',
+ '&6一式でマナの上限が40上がり&r、雷の魔法が強くなる。',
+ '強化オーブとエンチャントは、そのまま引き継ぐ。',
+ '',
+ '台座に炎や氷のルーンを足すと、その系統の服になる。',
+ '',
+ '国は、この服を才能のない者に着せない。',
+ 'だから、自分で作る。'],
+ [item('irons_spellbooks:electromancer_'+p,1) for p in ['helmet','chestplate','leggings','boots']],[('irons_spellbooks:arcane_essence',16)],icon='irons_spellbooks:electromancer_helmet',shape='gear',opt=True,ch=3)
+
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):
     if line.startswith('{image'): return [line]

@@ -20,7 +20,7 @@ const ARMOR_MANA = [
 // 指輪・魔導書などのマナは、もとの数字をこの数で割る
 const CURIO_MANA_DIVIDE = 10
 // 攻撃力の上限を決める武器(表示される攻撃力)
-const WEAPON_DAMAGE = { 'oritech:promethium_axe': 10 }
+const WEAPON_DAMAGE = { 'oritech:promethium_axe': 10, 'irons_spellbooks:amethyst_rapier': 8 }
 // これより小さいマナは強化オーブの分なので、そのままにする
 const ORB_MANA = 20
 

@@ -14,6 +14,9 @@ StartupEvents.registry('item', event => {
   // 攻撃魔法を覚えるまでのつなぎの剣。電池を持っていると電気が乗る(charged_sword.js)
   event.create('charged_sword', 'sword').tier('iron').attackDamageBaseline(1)
 
+  // 2章の剣。帯電剣を鍛え直す
+  event.create('resonant_sword', 'sword').tier('diamond').attackDamageBaseline(2)
+
   // 共鳴した敵が落とす結晶と、2つ目のルーン
   event.create('resonant_crystal')
   event.create('resonant_plate')

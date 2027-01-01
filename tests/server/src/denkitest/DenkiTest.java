@@ -717,6 +717,14 @@ public class DenkiTest {
         eq("ほかの剣には電気が乗らない", hit(new ItemStack(Items.IRON_SWORD), 200, 30), 6.0f);
         eq("ほかの剣では電池が減らない", slot(3).getDamageValue(), 0);
         float spam = hit(item("kubejs:charged_sword"), 200, 0);
+        eq("共鳴剣: 電池なしの威力は6", hit(item("kubejs:resonant_sword"), 0, 30), 6.0f);
+        eq("共鳴剣: 電池ありの威力は9", hit(item("kubejs:resonant_sword"), 200, 30), 9.0f);
+        eq("共鳴剣も1発で電池が2減る", slot(3).getDamageValue(), 2);
+        eq("星鉄のレイピアの威力は8", hit(item("irons_spellbooks:amethyst_rapier"), 200, 30), 8.0f);
+        eq("レイピアは電池を使わない", slot(3).getDamageValue(), 0);
+        note("レイピアの攻撃速度 " + (4 + gives(item("irons_spellbooks:amethyst_rapier"), "minecraft:generic.attack_speed")) + " 共鳴剣 " + (4 + gives(item("kubejs:resonant_sword"), "minecraft:generic.attack_speed")));
+        slot(3).setDamageValue(0);
+        spam = hit(item("kubejs:charged_sword"), 200, 0);
         ok("連打の弱い一撃には乗らない(" + spam + ")", spam < 2 && slot(3).getDamageValue() == 2);
         player.getInventory().clearContent();
     }
@@ -1323,6 +1331,10 @@ public class DenkiTest {
 
     /** エンチャント装置で作る。台座の材料と瓶のソースが本当に減ったかも見る */
     ItemStack infuse(BlockPos core, BlockPos[] jars, int have, String center, String... around) {
+        return infuse(core, jars, have, item(center), around);
+    }
+
+    ItemStack infuse(BlockPos core, BlockPos[] jars, int have, ItemStack center, String... around) {
         put(core, "ars_nouveau:arcane_core");
         put(core.above(), "ars_nouveau:enchanting_apparatus");
         for (var j : jars) source(j, have / jars.length);
@@ -1334,8 +1346,8 @@ public class DenkiTest {
         tick(5);
         var t = (com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile) level.getBlockEntity(core.above());
         t.setItem(0, ItemStack.EMPTY);
-        if (!t.attemptCraft(item(center), player)) return ItemStack.EMPTY;
-        t.setStack(item(center));
+        if (!t.attemptCraft(center.copy(), player)) return ItemStack.EMPTY;
+        t.setStack(center.copy());
         for (int i = 0; i < 400 && t.isCrafting; i++) tick(1); // 動いている間は中身を空と答える
         for (int i = 0; i < around.length; i++) if (!((net.minecraft.world.Container) level.getBlockEntity(spots[i])).getItem(0).isEmpty()) return item("minecraft:barrier");
         var got = t.getItem(0).copy();
@@ -1475,6 +1487,10 @@ public class DenkiTest {
             { "minecraft:white_wool", new String[] { r2, ess, ess, ess, ess }, 1000, "irons_spellbooks:magic_cloth" },
             { "minecraft:leather_helmet", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_helmet" },
             { "minecraft:leather_boots", new String[] { r2, ess, ess }, 1000, "irons_spellbooks:wandering_magician_boots" },
+            { "kubejs:charged_sword", new String[] { "kubejs:resonant_plate", "kubejs:resonant_plate", r2 }, 2000, "kubejs:resonant_sword" },
+            { "kubejs:resonant_sword", new String[] { "kubejs:star_iron_plate", "kubejs:star_iron_plate", r3 }, 5000, "irons_spellbooks:amethyst_rapier" },
+            { "irons_spellbooks:wandering_magician_helmet", new String[] { "kubejs:star_iron_plate", r3, "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 3000, "irons_spellbooks:electromancer_helmet" },
+            { "irons_spellbooks:wandering_magician_boots", new String[] { "kubejs:star_iron_plate", r3, "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth", "irons_spellbooks:fire_rune" }, 3000, "irons_spellbooks:pyromancer_boots" },
             { "enigmaticunity:dim_source_producer", new String[] { "kubejs:bio_circuit", r4 }, 0, "enigmaticunity:bright_source_producer" },
             { "enigmaticunity:bright_source_producer", new String[] { "kubejs:storm_core", "kubejs:storm_mana_crystal" }, 0, "enigmaticunity:iridescent_source_producer" },
         };
@@ -1484,6 +1500,20 @@ public class DenkiTest {
             for (var j : jars) left += source(j);
             eq("エンチャント装置で " + m[3], idOf(got) + " ソース" + (16000 - left), m[3] + " ソース" + m[2]);
         }
+        // 鍛え直しても、エンチャントは残る
+        var old = item("kubejs:resonant_sword");
+        var sharp = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        old.enchant(sharp, 3);
+        var thin = infuse(core, jars, 16000, old, "kubejs:star_iron_plate", "kubejs:star_iron_plate", r3);
+        eq("鍛え直してもエンチャントが残る", idOf(thin) + thin.getEnchantments().getLevel(sharp), "irons_spellbooks:amethyst_rapier3");
+        eq("レイピアにエコーストライクが入っている", String.valueOf(io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(thin).getActiveSpells().get(0).getSpell().getSpellId()), "irons_spellbooks:echoing_strikes");
+        eq("鍛え直したレイピアの攻撃力", gives(thin, "minecraft:generic.attack_damage"), 7.0);
+        var others = new TreeSet<String>();
+        for (RecipeHolder<?> r : server.getRecipeManager().getRecipes()) try {
+            String o = idOf(r.value().getResultItem(level.registryAccess()));
+            if (!r.id().getNamespace().equals("kubejs") && (o.equals("irons_spellbooks:amethyst_rapier") || o.matches("irons_spellbooks:(electromancer|pyromancer|cryomancer|cultist|archevoker|priest|plagued|shadowwalker)_.*"))) others.add(r.id().toString());
+        } catch (Exception ignored) { }
+        eq("元の作り方では3章の装備を作れない", others, "[]");
         var grim = infuse(core, jars, 16000, "kubejs:battery_grimoire", "kubejs:storm_rune", r2);
         eq("込めた魔導書に魔法が入っている", io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(grim).getActiveSpells().size(), 2);
 

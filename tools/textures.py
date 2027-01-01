@@ -117,6 +117,24 @@ save('charged_sword',img([
 '.nop..hih.......',
 'mpo.............',
 'mn..............']),parent='minecraft:item/handheld')
+# ---- 共鳴剣 ----
+save('resonant_sword',img([
+'.............233',
+'............2463',
+'...........24652',
+'.......3..246531',
+'......35.246531.',
+'.......2246531..',
+'.......24653135.',
+'......24653124..',
+'..ih.r46531.....',
+'..ikhrs531......',
+'...hkqrrh.......',
+'...qikkqh.......',
+'..noihkjh.......',
+'.nop..hih.......',
+'mpo.............',
+'sm..............']),parent='minecraft:item/handheld')
 # ---- 銅の基板(Createの銅板の上に模様) ----
 sheet=Image.open(REF+'create/textures/item/copper_sheet.png').convert('RGBA')
 def over(px): 
