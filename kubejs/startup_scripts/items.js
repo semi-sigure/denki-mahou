@@ -49,6 +49,7 @@ StartupEvents.registry('item', event => {
 
   // 6章: 竜が落とす鱗(核分裂炉と塔に使う)と、魔法を黙らせる剣(silent_sword.js)
   event.create('dragon_scale').fireResistant()
+  event.create('star_heart').fireResistant().rarity('epic').glow(true) // クリアのごほうび
   event.create('silent_sword', 'sword').tier('netherite').attackDamageBaseline(7).speedBaseline(-1.7).fireResistant()
 
   // マナの結晶。ランク1はArs Nouveauのソースジェムをそのまま使う

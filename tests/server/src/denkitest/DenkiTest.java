@@ -112,6 +112,8 @@ public class DenkiTest {
                 section("核分裂炉と反物質", this::reactor);
                 section("無響の剣", this::silentSword);
                 section("星の塔", this::tower);
+                section("星を撃ち落とす", this::breakRoute);
+                section("星を呼び寄せる", this::callRoute);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1244,7 +1246,7 @@ public class DenkiTest {
         }
         eq("鍵の素材なしで作れる機械はない", open, "[]");
         for (var g : gates.entrySet()) for (String m : g.getValue().split(" ")) if (!ways.containsKey("oritech:" + m)) ok("作り方が残っている " + m, false);
-        for (String m : new String[] { "oritech:reactor_controller", "oritech:accelerator_controller", "oritech:nuke", "oritech:low_yield_nuke", "ae2:tiny_tnt" }) eq("今は作れない " + m, ways.getOrDefault(m, 0), 0);
+        for (String m : new String[] { "ae2:tiny_tnt" }) eq("今は作れない " + m, ways.getOrDefault(m, 0), 0);
         for (String m : new String[] { "oritech:basic_generator_block", "oritech:charger_block", "oritech:pulverizer_block", "oritech:foundry_block", "create:mechanical_drill" }) ok("作り方がある " + m, ways.containsKey(m));
         ok("AE2の消滅プレーンは石を掘れない", appeng.parts.automation.ItemPickupStrategy.isBlockBlacklisted(Blocks.DEEPSLATE) && appeng.parts.automation.ItemPickupStrategy.isBlockBlacklisted(Blocks.DEEPSLATE_DIAMOND_ORE));
         ok("エンダリックレーザーは石を掘れない", Blocks.DEEPSLATE.defaultBlockState().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, id("oritech:laser_passthrough"))));
@@ -1493,6 +1495,7 @@ public class DenkiTest {
             { "irons_spellbooks:amethyst_rapier", new String[] { "mekanism:pellet_antimatter", "kubejs:storm_core", "kubejs:storm_mana_crystal" }, 10000, "kubejs:silent_sword" },
             { "minecraft:lightning_rod", new String[] { "kubejs:dragon_scale", "kubejs:dragon_scale", "kubejs:storm_mana_crystal", "kubejs:storm_mana_crystal" }, 10000, "kubejs:star_tower_tip" },
             { "kubejs:dragon_scale", new String[] { "kubejs:storm_core", "mekanism:hdpe_sheet" }, 5000, "kubejs:dragon_scale" },
+            { "kubejs:star_heart", new String[] { "kubejs:storm_core", "kubejs:storm_core", "minecraft:netherite_ingot" }, 10000, "kubejs:star_heart" },
             { "cataclysm:ignitium_ingot", new String[] { "kubejs:storm_core", "minecraft:netherite_ingot" }, 5000, "cataclysm:ignitium_ingot" },
             { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
             { "kubejs:resonance_core", new String[] { "kubejs:resonance_shell", r2 }, 3000, "kubejs:tuned_core" },
@@ -1653,21 +1656,19 @@ public class DenkiTest {
         eq("発展制御回路のレシピは1つだけ", made.get(c2), "[kubejs:advanced_control_circuit]");
         eq("精鋭制御回路のレシピは1つだけ", made.get(c3), "[kubejs:elite_control_circuit]");
         eq("ドラコニウムコアのレシピは1つだけ", made.get("draconicevolution:draconium_core"), "[kubejs:draconium_core]");
-        for (String s : new String[] { "draconicevolution:wyvern_pickaxe", "draconicevolution:wyvern_chestpiece", "draconicevolution:wyvern_capacitor", "draconicevolution:draconic_sword", "draconicevolution:chaotic_staff", "draconicevolution:reactor_core", "draconicevolution:reactor_injector" }) { item(s); ok("今は作れない: " + s, !made.containsKey(s)); }
         for (String s : new String[] { "draconicevolution:energy_core", "draconicevolution:energy_core_stabilizer", "draconicevolution:energy_pylon", "mekanism:digital_miner" }) ok("5章で作れる: " + s, made.containsKey(s));
         for (String s : new String[] { "mekanism:processing/netherite/ancient_debris_to_scrap", "mekanism:processing/netherite/ancient_debris_to_dirty_scrap" }) ok("ネザライトの近道がない: " + s, server.getRecipeManager().byKey(id(s)).isEmpty());
         ok("発展制御回路の組立レシピ以外に、直接作る機械のレシピがない", server.getRecipeManager().byKey(id("mekanism:control_circuit/infused_advanced")).isEmpty() && server.getRecipeManager().byKey(id("mekanism:control_circuit/infused_elite")).isEmpty());
         ok("生体基板の組立ラインがある", server.getRecipeManager().byKey(id("kubejs:bio_board")).isPresent());
 
         // Mekanismの発電機: 嵐の核か精鋭制御回路がないと作れない。炉は6章まで作れない
-        for (String s : new String[] { "fusion_reactor_controller", "fusion_reactor_frame", "fusion_reactor_port", "fusion_reactor_logic_adapter" }) { item("mekanismgenerators:" + s); ok("今は作れない: " + s, !made.containsKey("mekanismgenerators:" + s)); }
         for (String s : new String[] { "gas_burning_generator", "heat_generator", "wind_generator", "bio_generator", "solar_generator", "rotational_complex" }) {
             var ways = made.getOrDefault("mekanismgenerators:" + s, List.of());
             ok("5章の素材がないと作れない: " + s, !ways.isEmpty() && ways.stream().allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && (i.test(item(sc)) || i.test(item(c3))))));
         }
-        for (String[] g : new String[][] { { "mekanism:electric_bow", bc }, { "mekanism:jetpack", bc }, { "mekanism:laser", sc }, { "mekanism:laser_amplifier", sc }, { "mekanism:atomic_disassembler", sc }, { "mekanism:teleportation_core", sc }, { "mekanism:metallurgic_infuser", st }, { "draconicevolution:dislocator", sc }, { "mekanismgenerators:fission_reactor_port", "kubejs:dragon_scale" }, { "kubejs:star_coil", sc } }) {
+        for (String[] g : new String[][] { { "mekanism:electric_bow", bc }, { "mekanism:jetpack", bc }, { "mekanism:laser", sc }, { "mekanism:laser_amplifier", sc }, { "mekanism:atomic_disassembler", sc }, { "mekanism:teleportation_core", sc }, { "mekanism:metallurgic_infuser", st }, { "draconicevolution:dislocator", sc }, { "mekanismgenerators:fission_reactor_port", "kubejs:dragon_scale" }, { "kubejs:star_coil", sc }, { "mekanismgenerators:fusion_reactor_controller", "kubejs:star_heart" }, { "advanced_ae:quantum_helmet", "kubejs:star_heart" }, { "advanced_ae:quantum_chestplate", "kubejs:star_heart" }, { "advanced_ae:quantum_leggings", "kubejs:star_heart" }, { "advanced_ae:quantum_boots", "kubejs:star_heart" }, { "oritech:reactor_controller", "kubejs:star_heart" }, { "oritech:accelerator_controller", "kubejs:star_heart" }, { "oritech:nuke", "kubejs:star_heart" }, { "oritech:low_yield_nuke", "kubejs:star_heart" }, { "draconicevolution:wyvern_chestpiece", "kubejs:star_heart" }, { "draconicevolution:wyvern_sword", "kubejs:star_heart" }, { "draconicevolution:wyvern_pickaxe", "kubejs:star_heart" }, { "draconicevolution:wyvern_bow", "kubejs:star_heart" }, { "draconicevolution:wyvern_capacitor", "kubejs:star_heart" }, { "draconicevolution:reactor_core", "kubejs:star_heart" }, { "draconicevolution:module_core", "kubejs:star_heart" } }) {
             var ways = made.getOrDefault(g[0], List.of());
-            ok(g[1] + "がないと作れない: " + g[0], !ways.isEmpty() && ways.stream().allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && i.test(item(g[1])))));
+            ok(g[1] + "がないと作れない: " + g[0], !ways.isEmpty() && ways.stream().filter(w -> !w.contains("item_reset")).allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && i.test(item(g[1])))));
         }
         eq("嵐の核のレシピは1つだけ", made.get(sc), "[kubejs:apparatus/storm_core]");
         var line = (com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe) server.getRecipeManager().byKey(id("kubejs:storm_board")).orElseThrow().value();
@@ -1802,7 +1803,7 @@ public class DenkiTest {
     }
 
     static final Map<String, String> GRANTS = Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note",
-        "夜の来訪者", "king_visit", "竜の島へ", "star_voyage", "星の番竜", "dragon_down", "つづく", "star_released").entrySet().stream().collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue), m -> { m.put("塔を満たす", "tower_ready"); return m; }));
+        "夜の来訪者", "king_visit", "竜の島へ", "star_voyage", "星の番竜", "dragon_down", "つづく", "star_released").entrySet().stream().collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue), m -> { m.put("塔を満たす", "tower_ready"); m.put("最後の選択", "route_chosen"); m.put("星を撃ち落とす", "ending_break"); m.put("星を呼び寄せる", "ending_call"); m.put("電気で魔法", "ending"); return m; }));
 
     boolean has(String adv) { return player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:" + adv))).isDone(); }
     void revoke(String... names) { for (String n : names) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:" + n); }
@@ -2003,6 +2004,218 @@ public class DenkiTest {
         tick(25);
         ok("塔を壊しても止まらない", true);
         data.remove("kubejs_star_tower_energy"); data.remove("kubejs_star_tower_pos"); mine().remove("kubejs_tower_ready"); revoke("tower_ready");
+    }
+
+    net.minecraft.nbt.CompoundTag world() { return ((dev.latvian.mods.kubejs.core.MinecraftServerKJS) server).kjs$getPersistentData(); }
+    void say(String command) { server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withSuppressedOutput(), command); }
+    List<net.minecraft.world.entity.Entity> marked(String t) { var l = new ArrayList<net.minecraft.world.entity.Entity>(); for (var e : level.getAllEntities()) if (e.getTags().contains(t) && e.isAlive()) l.add(e); return l; }
+
+    /** 満ちた塔を建てて、最初の選択の前に戻す */
+    BlockPos fullTower() {
+        for (var p : BlockPos.betweenClosed(AX - 26, 200, AZ - 26, AX + 26, 200, AZ + 26)) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        stand(level, AX, 201, AZ);
+        var at = new BlockPos(AX + 4, 201, AZ);
+        put(at, "kubejs:star_tower_core");
+        for (int i = 1; i <= 8; i++) put(at.above(i), "kubejs:star_coil");
+        put(at.above(9), "kubejs:star_tower_tip");
+        for (String k : new String[] { "kubejs_route", "kubejs_ending" }) world().remove(k);
+        world().putDouble("kubejs_star_tower_energy", 1e10);
+        mine().remove("kubejs_ending_given"); mine().remove("kubejs_mana_sealed_until");
+        revoke("route_chosen", "ending_break", "ending_call", "ending");
+        player.getInventory().clearContent();
+        server.setDifficulty(Difficulty.NORMAL, true);
+        return at;
+    }
+    void endTower(BlockPos at, long day) {
+        for (int i = 0; i < 10; i++) level.setBlock(at.above(i), Blocks.AIR.defaultBlockState(), 2);
+        for (String k : new String[] { "kubejs_route", "kubejs_ending", "kubejs_star_tower_energy", "kubejs_star_tower_pos" }) world().remove(k);
+        mine().remove("kubejs_ending_given"); mine().remove("kubejs_mana_sealed_until"); mine().remove("kubejs_tower_ready");
+        revoke("route_chosen", "ending_break", "ending_call", "ending", "tower_ready");
+        player.getInventory().clearContent(); player.removeAllEffects(); player.setHealth(player.getMaxHealth());
+        player.setGameMode(GameType.SURVIVAL);
+        level.setDayTime(day);
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        for (var e : new ArrayList<>(marked("denki_wave"))) e.discard();
+        tick(5);
+        // 試験中に倒れて魔導書を落としていたら、着け直す
+        player.getInventory().selected = 0;
+        if (Utils.getPlayerSpellbookStack(player) == null || Utils.getPlayerSpellbookStack(player).isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, grimoire());
+            player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            tick(2);
+        }
+        player.getInventory().clearContent();
+    }
+
+    void breakRoute() {
+        ready(100);
+        long day = level.getDayTime(), night = day - day % 24000 + 24000 + 15000;
+        var at = fullTower();
+        level.setDayTime(night - 12000);
+        click(level, at); tick(3); say("denki_break_yes"); tick(3);
+        eq("昼は選べない", world().getString("kubejs_route"), "");
+        level.setDayTime(night);
+        click(level, at); tick(3); say("denki_break"); tick(3);
+        eq("1回目に押しただけでは決まらない", world().getString("kubejs_route"), "");
+        say("denki_break_yes");
+        eq("決めると道が残る", world().getString("kubejs_route"), "break");
+        ok("選んだ進みがもらえる", has("route_chosen"));
+        say("denki_call_yes");
+        eq("後から変えられない", world().getString("kubejs_route"), "break");
+        tick(130);
+        ok("ムービーで空に星が出る", propCount(level, "denki_star_half") == 4);
+        tick(20);
+        eq("光の柱が出る", propCount(level, "denki_beam"), 2);
+        tick(50);
+        ok("星が砕ける", propCount(level, "denki_star_half") == 0 && propCount(level, "denki_shard_3") == 1);
+        player.setGameMode(GameType.SURVIVAL);
+        for (int n = 0; n < 150 && marked("denki_boss").isEmpty(); n++) tick(1);
+        eq("王が現れる", marked("denki_boss").size(), 1);
+        if (marked("denki_boss").isEmpty()) { endTower(at, day); return; }
+        var boss = (io.redspace.ironsspellbooks.entity.mobs.abstract_spell_casting_mob.AbstractSpellCastingMob) marked("denki_boss").get(0);
+        eq("王の体力", boss.getMaxHealth() + "/" + boss.getHealth(), "1000.0/1000.0");
+        eq("王の服", idOf(boss.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)), "irons_spellbooks:shadowwalker_helmet");
+        tick(5);
+        eq("体の右半分の結晶が乗っている", boss.getPassengers().size(), 10);
+        eq("ムービーの小道具は残っていない", propCount(level, "denki_movie"), 0);
+        // 王はちゃんと魔法を使うか(プレイヤーは死なないように回復し続ける)
+        player.removeAllEffects();
+        var cast = new TreeSet<String>(); float worst = 0;
+        for (int n = 0; n < 290; n++) { healed(0); if (player.getY() > 206) player.connection.teleport(AX + 0.5, 201, AZ + 0.5, 0, 0); float before = player.getHealth(); tick(1); worst = Math.max(worst, before - player.getHealth()); if (boss.isCasting()) cast.add(boss.getMagicData().getCastingSpellId()); for (var e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.projectile.Projectile q && q.getOwner() == boss) cast.add(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString()); player.setHealth(player.getMaxHealth()); player.invulnerableTime = 0; }
+        ok("結晶が体の向きにそろう", Math.abs(net.minecraft.util.Mth.wrapDegrees(boss.getPassengers().get(0).getYRot() - boss.yBodyRot)) < 12);
+        ok("王が魔法を使い分ける " + cast, cast.size() >= 2);
+        ok("一撃は12まで(いちばん痛い一撃 " + worst + ")", worst <= 12.01f);
+        // 王の声: 止めない
+        player.getInventory().setItem(3, recharge(400)); healed(40);
+        for (int n = 0; n < 60 && !boss.isNoAi(); n++) healed(1);
+        ok("王の声で、王が立ち止まる", boss.isNoAi());
+        for (int n = 0; n < 130 && mine().getLong("kubejs_mana_sealed_until") == 0; n++) healed(1);
+        healed(6);
+        eq("止めないとマナが空になる", Math.round(MagicData.getPlayerMagicData(player).getMana()), 0);
+        eq("電池の中身は減らない", energy(slot(3)).getEnergyStored(), 400000);
+        for (int n = 0; n < 230; n++) healed(1);
+        ok("10秒たつとマナが戻る", MagicData.getPlayerMagicData(player).getMana() > 50);
+        // 王の声: 無響の剣で止める
+        player.getInventory().selected = 0;
+        player.setItemInHand(InteractionHand.MAIN_HAND, item("kubejs:silent_sword"));
+        for (int n = 0; n < 700 && !boss.isNoAi(); n++) healed(1);
+        mine().remove("kubejs_mana_sealed_until");
+        boss.invulnerableTime = 0; float hp = boss.getHealth();
+        player.connection.teleport(boss.getX() + 1.5, boss.getY(), boss.getZ(), 90, 0); healed(15);
+        boss.invulnerableTime = 0; hp = boss.getHealth();
+        player.attack(boss);
+        note("無響の剣の一撃 " + (hp - boss.getHealth()));
+        tick(5); boss.invulnerableTime = 0; hp = boss.getHealth();
+        boss.hurt(level.damageSources().playerAttack(player), 20);
+        float deep = hp - boss.getHealth();
+        for (int n = 0; n < 120; n++) healed(1);
+        eq("当てると声が止まり、マナは無事", mine().getLong("kubejs_mana_sealed_until"), 0);
+        ok("また動き出す", !boss.isNoAi());
+        boss.invulnerableTime = 0; hp = boss.getHealth(); boss.hurt(level.damageSources().playerAttack(player), 20);
+        ok("ひるんでいる間は深く斬れる(" + deep + " > " + (hp - boss.getHealth()) + ")", deep > (hp - boss.getHealth()) * 1.4);
+        // 離れると引き戻す
+        boss.teleportTo(AX + 70, 201, AZ); healed(15);
+        ok("塔から離れすぎると戻ってくる", boss.distanceToSqr(AX + 4, 201, AZ) < 1700);
+        boss.setHealth(490); healed(3);
+        eq("体力が半分で、全身が結晶になる", boss.getPassengers().size(), 20);
+        for (int n = 0; n < 70; n++) healed(1);
+        // とどめ
+        boss.setHealth(5); boss.invulnerableTime = 0;
+        boss.hurt(level.damageSources().playerAttack(player), 500);
+        tick(4);
+        ok("王は倒れて消え、結晶も残らない", marked("denki_boss").isEmpty() && propCount(level, "denki_boss_crystal") == 0);
+        eq("人の姿に戻った王が立っている", propCount(level, "denki_king") + "," + propCount(level, "denki_king_crystal"), "1,0");
+        var said = new LinkedHashSet<String>();
+        for (int n = 0; n < 250; n += 5) { said.addAll(captions(level)); tick(5); }
+        eq("王の最期の言葉", said.size(), 2);
+        var tail = new LinkedHashSet<String>();
+        for (int n = 0; n < 640; n += 5) { for (String c : captions(level)) if (!said.contains(c)) tail.add(c); tick(5); }
+        eq("エンディングは6行", tail.size(), 6);
+        note("エンディング " + tail);
+        ok("結末が残り、進みがもらえる", world().getString("kubejs_ending").equals("break") && has("ending_break") && has("ending") && !has("ending_call"));
+        eq("星の心臓を4個もらえる", count("kubejs:star_heart"), 4);
+        eq("小道具は残らない", propCount(level, "denki_movie"), 0);
+        // 電池の減りが半分
+        player.getInventory().clearContent(); player.getInventory().setItem(3, recharge(400)); tick(40);
+        var md = MagicData.getPlayerMagicData(player);
+        float full = md.getMana(); int fe0 = energy(slot(3)).getEnergyStored();
+        md.setMana(full - 100); tick(1);
+        eq("電池の減りが半分になる", (fe0 - energy(slot(3)).getEnergyStored()) / 1000, 50);
+        click(level, at); tick(5);
+        ok("クリア後は、もう戦いが始まらない", marked("denki_boss").isEmpty());
+        endTower(at, day);
+    }
+
+    /** 倒れないように回復しながら進める。試験用のプレイヤーは重力が働かず、吹き飛ばされたまま浮くので地面へ戻す */
+    void healed(int n) {
+        for (int k = 0; k < n; k++) {
+            player.setHealth(player.getMaxHealth());
+            if (player.getY() > 206 || player.getY() < 199 || Math.abs(player.getX() - AX) > 24 || Math.abs(player.getZ() - AZ) > 24) if (player.getX() < AX + 60) { player.connection.teleport(AX + 0.5, 201, AZ + 0.5, 0, 0); player.setDeltaMovement(0, 0, 0); }
+            tick(1);
+        }
+        player.setHealth(player.getMaxHealth());
+    }
+
+    void callRoute() {
+        ready(100);
+        long day = level.getDayTime(), night = day - day % 24000 + 24000 + 15000;
+        var at = fullTower();
+        level.setDayTime(night);
+        click(level, at); tick(3); say("denki_call"); tick(2); say("denki_call_yes");
+        eq("呼び寄せる道を選べる", world().getString("kubejs_route"), "call");
+        tick(172); player.setGameMode(GameType.SURVIVAL); player.removeAllEffects();
+        tick(10);
+        eq("王が塔のそばで見ている", propCount(level, "denki_king"), 1);
+        int[] want = { 4, 6, 8, 1 };
+        float worst = 0;
+        for (int w = 0; w < 4; w++) {
+            for (int n = 0; n < 200 && marked("denki_wave").isEmpty(); n++) healed(1);
+            eq((w + 1) + "つめの波の人数", marked("denki_wave").size(), want[w]);
+            note((w + 1) + "つめ " + marked("denki_wave").stream().map(e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath()).toList());
+            if (w == 0) ok("魔術師は服を着ている", marked("denki_wave").stream().anyMatch(e -> !((net.minecraft.world.entity.LivingEntity) e).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty() || !((net.minecraft.world.entity.LivingEntity) e).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()));
+            for (int n = 0; n < 160; n++) { float b = player.getHealth(); tick(1); worst = Math.max(worst, b - player.getHealth()); player.setHealth(player.getMaxHealth()); player.invulnerableTime = 0; }
+            ok((w + 1) + "つめの波がプレイヤーを狙う", marked("denki_wave").stream().anyMatch(e -> ((net.minecraft.world.entity.Mob) e).getTarget() == player));
+            if (w == 1) { // 倒されたとき
+                player.connection.teleport(AX + 120, 201, AZ, 0, 0); healed(230);
+                ok("離れると引き上げる", marked("denki_wave").isEmpty());
+                stand(level, AX, 201, AZ); healed(5);
+                click(level, at); healed(5);
+                for (int k = 0; k < 2; k++) { for (int n = 0; n < 200 && marked("denki_wave").isEmpty(); n++) healed(1); player.setHealth(player.getMaxHealth()); if (k == 0) { eq("塔に触れると最初の波からやり直せる", marked("denki_wave").size(), 4); for (var e : marked("denki_wave")) e.discard(); healed(25); } }
+            }
+            for (var e : marked("denki_wave")) { var m = (net.minecraft.world.entity.LivingEntity) e; if (w < 3) { m.invulnerableTime = 0; m.hurt(level.damageSources().genericKill(), 100000); } else e.discard(); }
+            healed(45);
+        }
+        ok("攻撃に上限が効いている(1tickでいちばん痛い " + worst + ")", worst <= 20f);
+        for (int n = 0; n < 200 && propCount(level, "denki_star_half") == 0; n++) healed(1);
+        ok("すべて退けると星が落ちてくる", propCount(level, "denki_star_half") == 4);
+        tick(135);
+        var tail = new LinkedHashSet<String>();
+        for (int n = 0; n < 640; n += 5) { tail.addAll(captions(level)); tick(5); }
+        eq("エンディングは6行", tail.size(), 6);
+        note("エンディング " + tail);
+        ok("結末が残り、進みがもらえる", world().getString("kubejs_ending").equals("call") && has("ending_call") && has("ending"));
+        eq("小道具は残らない", propCount(level, "denki_movie"), 0);
+        // 電池なしの魔法
+        player.getInventory().clearContent();
+        var md = MagicData.getPlayerMagicData(player);
+        for (int n = 0; n < 300; n++) tick(1);
+        ok("電池がなくてもマナが満ちる(" + Math.round(md.getMana()) + "/" + maxMana() + ")", Math.round(md.getMana()) >= Integer.parseInt(maxMana()) - 1);
+        float m0 = md.getMana(); md.setMana(m0 - 100); tick(1);
+        ok("使ったぶんは減る(" + md.getMana() + ")", md.getMana() < m0 - 60);
+        int ringing = 0;
+        for (int n = 0; n < 60; n++) { var z = BuiltInRegistries.ENTITY_TYPE.get(id("minecraft:zombie")).create(level); z.moveTo(AX - 10, 201, AZ); level.addFreshEntity(z); if (z.getTags().contains("kubejs_resonant")) ringing++; z.discard(); }
+        ok("地上にも共鳴した敵が出る(60体中" + ringing + "体)", ringing >= 3);
+        endTower(at, day);
+        ready(64);
+        player.getInventory().setItem(3, battery(200));
+        MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
+        tick(20);
+        var mdx = MagicData.getPlayerMagicData(player);
+        press(); tick(5);
+        ok("戦いの後も轟雷穿が撃てる", has("lightning_dig"));
+        ringing = 0;
+        for (int n = 0; n < 60; n++) { var z = BuiltInRegistries.ENTITY_TYPE.get(id("minecraft:zombie")).create(level); z.moveTo(AX - 10, 201, AZ); level.addFreshEntity(z); if (z.getTags().contains("kubejs_resonant")) ringing++; z.discard(); }
+        eq("ほかの世界の地上には出ない", ringing, 0);
     }
 
     void click(ServerLevel l, BlockPos p) { player.gameMode.useItemOn(player, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(p.getCenter().add(0, 0.5, 0), Direction.UP, p, false)); }
@@ -2290,7 +2503,7 @@ public class DenkiTest {
         eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
 
         // 前の試験で付いた分を消してから、最初から遊ぶ
-        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note", "king_visit", "star_voyage", "dragon_down", "star_released", "tower_ready" }) {
+        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note", "king_visit", "star_voyage", "dragon_down", "star_released", "tower_ready", "route_chosen", "ending_break", "ending_call", "ending" }) {
             var h = server.getAdvancements().get(id("kubejs:" + a));
             if (h == null) throw new IllegalStateException("進捗がない: " + a);
             player.getAdvancements().revoke(h, "done");

@@ -209,16 +209,122 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["2000000000000075" "2000000000000073"]
+			dependencies: ["2000000000000075"]
 			id: "2000000000000076"
 			rewards: [
-				{ id: "40000000000000E1", type: "xp", xp: 20 }
+				{ count: 2, id: "40000000000000E1", item: { count: 1, id: "minecraft:enchanted_golden_apple" }, type: "item" }
+				{ id: "40000000000000E2", type: "xp", xp: 20 }
 			]
+			shape: "hexagon"
+			size: 2d
 			tasks: [
-				{ id: "30000000000000A0", type: "checkmark" }
+				{ advancement: "kubejs:route_chosen", criterion: "", icon: { id: "kubejs:star_tower_core" }, id: "30000000000000A0", type: "advancement" }
 			]
 			x: 25.0d
 			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000076"]
+			icon: { id: "kubejs:silent_sword" }
+			id: "2000000000000077"
+			optional: true
+			rewards: [
+				{ id: "40000000000000E3", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "kubejs:ending_break", criterion: "", icon: { id: "kubejs:silent_sword" }, id: "30000000000000A1", type: "advancement" }
+			]
+			x: 27.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["2000000000000076"]
+			icon: { id: "minecraft:blaze_powder" }
+			id: "2000000000000078"
+			optional: true
+			rewards: [
+				{ id: "40000000000000E4", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "kubejs:ending_call", criterion: "", icon: { id: "irons_spellbooks:scroll" }, id: "30000000000000A2", type: "advancement" }
+			]
+			x: 27.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["2000000000000076"]
+			icon: { id: "kubejs:star_heart" }
+			id: "2000000000000079"
+			rewards: [
+				{ count: 32, id: "40000000000000E5", item: { count: 1, id: "minecraft:firework_rocket" }, type: "item" }
+				{ id: "40000000000000E6", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 2.5d
+			tasks: [
+				{ advancement: "kubejs:ending", criterion: "", icon: { id: "kubejs:star_heart" }, id: "30000000000000A3", type: "advancement" }
+			]
+			x: 30.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000079"]
+			id: "200000000000007A"
+			rewards: [
+				{ count: 4, id: "40000000000000E7", item: { count: 1, id: "kubejs:storm_core" }, type: "item" }
+				{ id: "40000000000000E8", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "30000000000000A4", item: { count: 1, id: "kubejs:star_heart" }, type: "item" }
+			]
+			x: 32.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000007A"]
+			icon: { id: "advanced_ae:quantum_chestplate" }
+			id: "200000000000007B"
+			optional: true
+			rewards: [
+				{ id: "40000000000000E9", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "30000000000000A5", item: { count: 1, id: "advanced_ae:quantum_chestplate" }, type: "item" }
+			]
+			x: 35.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["200000000000007A"]
+			icon: { id: "draconicevolution:wyvern_chestpiece" }
+			id: "200000000000007C"
+			optional: true
+			rewards: [
+				{ id: "40000000000000EA", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "30000000000000A6", item: { count: 1, id: "draconicevolution:wyvern_chestpiece" }, type: "item" }
+			]
+			x: 35.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000007A"]
+			icon: { id: "mekanismgenerators:fusion_reactor_controller" }
+			id: "200000000000007D"
+			optional: true
+			rewards: [
+				{ id: "40000000000000EB", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "30000000000000A7", item: { count: 1, id: "mekanismgenerators:fusion_reactor_controller" }, type: "item" }
+			]
+			x: 35.0d
+			y: 2.5d
 		}
 	]
 }

@@ -4,6 +4,19 @@ const $SpellUtils = Java.loadClass('io.redspace.ironsspellbooks.api.util.Utils')
 const BATTERY_ID = 'kubejs:crude_battery'
 let syncingMana = false
 
+// 6章の結末で変わること(final_choice.js)
+// break: 電池の魔導書が広まり、電池の減りが半分になる / call: 器が鳴りだし、電池なしでもマナが回復する
+const ENDING = 'kubejs_ending'
+const SEALED = 'kubejs_mana_sealed_until' // 王の声でマナを封じられている間
+const ENDING_RULES = { breakCost: 0.5, callRegen: 0.05 }
+function endingOf(player) { return String(player.server.persistentData.getString(ENDING)) }
+function isSealed(player) { return player.persistentData.getLong(SEALED) > player.level.getLevelData().getGameTime() }
+// いま使えるマナ。星が落ちた後は電池がいらない
+function spendable(player) {
+  if (isSealed(player)) return 0
+  return endingOf(player) == 'call' ? player.magicData.getMana() : totalCharge(player)
+}
+
 // 手持ちの電池。充電式を先に、同じ種類では残りの少ない順に使う
 function batterySlots(player) {
   let inv = player.getInventory()
@@ -37,14 +50,21 @@ function drainBatteries(player, amount) {
 }
 
 function manaFromCharge(player) {
+  if (isSealed(player)) return 0
+  if (endingOf(player) == 'call') return player.getAttributeValue('irons_spellbooks:max_mana')
   return Math.min(totalCharge(player), player.getAttributeValue('irons_spellbooks:max_mana'))
 }
 
 ISSEvents.changeMana(event => {
   if (syncingMana) return
   let player = event.player
+  if (endingOf(player) == 'call') {
+    if (isSealed(player)) event.setNewMana(0)
+    else if (event.newMana > event.oldMana) event.setNewMana(Math.min(manaFromCharge(player), event.oldMana + manaFromCharge(player) * ENDING_RULES.callRegen))
+    return
+  }
   // 魔法で減ったぶんを電池から引く。自然回復は電池の残量までに置き換える
-  if (event.newMana < event.oldMana) drainBatteries(player, event.oldMana - event.newMana)
+  if (event.newMana < event.oldMana) drainBatteries(player, (event.oldMana - event.newMana) * (endingOf(player) == 'break' ? ENDING_RULES.breakCost : 1))
   event.setNewMana(manaFromCharge(player))
 })
 
@@ -71,7 +91,7 @@ function canPay(player, spellId, spellLevel, source) {
   if (!source.consumesMana() || player.isCreative()) return true
   if (player.magicData.getPlayerRecasts().hasRecastForSpell(spellId)) return true
   let spell = $SpellRegistry['getSpell(java.lang.String)'](spellId)
-  return totalCharge(player) >= spell.getManaCost(spellLevel)
+  return spendable(player) >= spell.getManaCost(spellLevel)
 }
 
 function stopUnpaidCast(player) {

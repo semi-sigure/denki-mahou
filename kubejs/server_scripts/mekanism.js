@@ -1,6 +1,5 @@
 // MekanismとDraconic Evolutionの章ごとの区切りと、生体回路の作り方
 // Mekanism: 3章は基本の装置、4章は発展、5章は精鋭以上とデジタルマイナー。入口になる回路と部品だけを押さえる
-const DRAGON_LATER = /^draconicevolution:(modules\/.*|tools\/(wyvern|draconic|chaotic)_.*|machines\/reactor_.*)$/ // クリア後に回す
 
 // Mekanism独自の形式(mek_data)には replaceInput が効かないので、作り直す
 // 材料にしたタンクや電池の中身が、できた物に引き継がれるのは元のまま
@@ -44,7 +43,6 @@ ServerEvents.recipes(event => {
     { A: '#mekanism:alloys/atomic', E: 'mekanism:energy_tablet', S: 'kubejs:storm_core', I: '#c:ingots/refined_obsidian' })
 
   // --- Draconic Evolution: ドラコニウムコアがほぼすべての入口。5章の嵐の核1個で4個できる ---
-  event.remove({ id: DRAGON_LATER })
   event.remove({ output: 'draconicevolution:draconium_core' })
   event.shaped('4x draconicevolution:draconium_core', ['ABA', 'BKB', 'ABA'], {
     A: '#c:ingots/draconium', B: '#c:ingots/gold', K: 'kubejs:storm_core'

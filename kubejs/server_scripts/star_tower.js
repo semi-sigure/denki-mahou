@@ -53,6 +53,7 @@ function useTower(player, level, pos) {
   else if (miss == 'sky') player.tell(Text.translate('message.kubejs.tower_sky').gold())
   else server.persistentData.putIntArray(TOWER_POS, [pos.getX(), pos.getY(), pos.getZ()])
   player.tell(Text.translate('message.kubejs.tower_charge', (Math.floor(towerEnergy(server) / 10000000) / 10).toFixed(1), String(global.STAR_TOWER_COST / 100000000)).aqua())
+  if (miss == '') askRoute(player)
 }
 BlockEvents.rightClicked('kubejs:star_tower_core', event => {
   if (event.hand != 'MAIN_HAND') return

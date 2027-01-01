@@ -28,11 +28,6 @@ ServerEvents.recipes(event => {
   event.remove({ id: 'minecraft:tnt' })
   // 小さなTNTは硬い石を守る仕組みが効かないので作れない
   event.remove({ output: 'ae2:tiny_tnt' })
-  // 原子炉・粒子加速器・核爆弾はクリア後に回す
-  event.remove({ output: 'oritech:reactor_controller' })
-  event.remove({ output: 'oritech:accelerator_controller' })
-  event.remove({ output: 'oritech:nuke' })
-  event.remove({ output: 'oritech:low_yield_nuke' })
   // ネザライトはかまどで焼けない。Oritechの機械で砕いて作る(4章)
   event.remove({ type: 'minecraft:smelting', output: 'minecraft:netherite_scrap' })
   event.remove({ type: 'minecraft:blasting', output: 'minecraft:netherite_scrap' })

@@ -12,6 +12,8 @@ const $SilentShot = Java.loadClass('net.minecraft.world.entity.projectile.Projec
 let silenced = []
 
 function silence(entity, ticks) {
+  // 星呼びの王はこの剣でもふつうは黙らない。「王の声」だけを止められる
+  if (entity.tags.contains(KING_TAG)) return breakKingVoice(entity)
   entity.persistentData.putLong('kubejs_silent_until', entity.level.getTime() + ticks)
   if (!silenced.some(e => e.uuid.equals(entity.uuid))) silenced.push(entity)
   stopCasting(entity)
@@ -41,7 +43,7 @@ ItemEvents.rightClicked('kubejs:silent_sword', event => {
   let player = event.player, level = event.level
   if (event.hand != 'MAIN_HAND' || player.cooldowns.isOnCooldown(event.item.item)) return
   if (!player.isCreative()) {
-    if (player.magicData.getMana() < SILENT.mana || totalCharge(player) < SILENT.mana) {
+    if (player.magicData.getMana() < SILENT.mana || spendable(player) < SILENT.mana) {
       player.setStatusMessage(Text.translate('message.kubejs.silent_no_mana', String(SILENT.mana)).red())
       return
     }

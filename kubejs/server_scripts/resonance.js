@@ -18,8 +18,11 @@ const SHOTS = 'kubejs_resonance_shots'
 const RESONANT_TYPES = ['minecraft:zombie', 'minecraft:skeleton', 'minecraft:creeper']
 
 function isDeep(entity) {
-  return entity.level.isOverworld() && entity.y < 0
+  return entity.level.isOverworld() && (entity.y < 0 || starFallen(entity))
 }
+
+// 星を呼び寄せた世界では、地上にも共鳴した敵が出る
+function starFallen(entity) { return String(entity.level.server.persistentData.getString('kubejs_ending')) == 'call' }
 
 // WarlockAttackGoal(近接もする行動)は、ゾンビにない能力値を読んでゲームが落ちるので使わない
 function giveSpell(entity, spellId) {
@@ -73,7 +76,7 @@ function findSpot(player) {
 
 ISSEvents.spellOnCast(event => {
   let player = event.player
-  if (String(event.spellId) != 'kubejs:lightning_dig' || !isDeep(player)) return
+  if (String(event.spellId) != 'kubejs:lightning_dig' || !isDeep(player) || player.y >= 0) return
   let shots = player.persistentData.getInt(SHOTS) + 1
   if (shots >= RESONANCE.shotsPerCall && String(player.level.getDifficulty()) != 'PEACEFUL') {
     // 立てる場所がなければ、次の1発でもう一度探す

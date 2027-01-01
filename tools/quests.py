@@ -1194,12 +1194,87 @@ q('tower_full',22.5,0,['tower'],'塔を満たす','100億の、雷',[
  '',
  '&6急がなくていい。よく考えて決めよう。&r'],
  [adv('kubejs:tower_ready','塔が満ちる','kubejs:star_tower_tip')],[('minecraft:netherite_ingot',2)],shape='hexagon',size=2,ch=6)
-q('end6a',25,0,['tower_full','silent'],'今はここまで','次は、最後の選択',[
- '塔は満ち、剣は静かに待っている。',
+q('choice',25,0,['tower_full'],'最後の選択','呼ぶか、砕くか',[
+ '&6夜に&r、満ちた塔の核を右クリックする。',
+ 'チャットに出る文字を押して選ぶ。',
  '',
- 'この続きは、まだ作っている途中。',
- '次は、塔の前で道を選ぶ。'],
- [check('続きを待つ')],ch=6)
+ '&b星を撃ち落とす&r',
+ '王を止める。相手は、星呼びの王。',
+ '&b無響の剣が、ほぼ必ず要る。&r',
+ '',
+ '&d星を呼び寄せる&r',
+ '王の隣に立つ。相手は、国の魔術師たち。',
+ '',
+ '&cこの世界では、一度しか選べない。&r',
+ '倒されても、塔に触れれば戦いからやり直せる。'],
+ [adv('kubejs:route_chosen','道を選ぶ','kubejs:star_tower_core')],[('minecraft:enchanted_golden_apple',2)],shape='hexagon',size=2,ch=6)
+q('king_fight',27.5,-2.5,['choice'],'星を撃ち落とす','静かな世界のために',[
+ '王は、雷・氷・炎・エンダーの魔法を使い分ける。',
+ '',
+ '&b王の声&r',
+ '王が止まり、光の輪が縮みはじめたら合図だ。',
+ '5秒以内に&b無響の剣を当てる&rと、声が途切れる。',
+ 'そのあと4秒は、大きく斬りこめる。',
+ '',
+ '止められないと、10秒のあいだマナが空になる。',
+ '（電池の中身は減らない）',
+ '',
+ '体力が半分になると、全身が結晶になり、',
+ '魔法がずっと速く、強くなる。'],
+ [adv('kubejs:ending_break','星呼びの王を止める','kubejs:silent_sword')],icon='kubejs:silent_sword',shape='hexagon',size=1.5,opt=True,ch=6)
+q('wave_fight',27.5,2.5,['choice'],'星を呼び寄せる','誰もが魔法を使える世界のために',[
+ '国の魔術師が、3つの波で押しよせる。',
+ '4人、6人、8人と増えていく。',
+ '',
+ '最後に来るのは、国の切り札。',
+ '&b炎の担ぎ手、タイロスの残響&rだ。',
+ '',
+ '&b無響の剣の右クリック&rで、まとめて黙らせよう。',
+ '',
+ '塔から80ブロック以上離れると、やり直しになる。'],
+ [adv('kubejs:ending_call','国の魔術師を退ける','irons_spellbooks:scroll')],icon='minecraft:blaze_powder',shape='hexagon',size=1.5,opt=True,ch=6)
+q('clear',30,0,['choice'],'電気で魔法','才能のない魔法使いの、物語の終わり',[
+ 'ここまで遊んでくれて、ありがとう。',
+ '',
+ '粗末な電池と、1枚の巻物から始まった。',
+ '才能がなくても、あなたは魔法使いになった。',
+ '',
+ '&6撃ち落とした世界&r',
+ '魔法に使う電池が、半分になる。',
+ '',
+ '&6呼び寄せた世界&r',
+ '電池なしで魔法が使える。',
+ 'ただし、地上の夜にも共鳴した敵が出る。'],
+ [adv('kubejs:ending','物語を終える','kubejs:star_heart')],[('minecraft:firework_rocket',32)],icon='kubejs:star_heart',shape='hexagon',size=2.5,ch=6)
+q('heart',32.5,0,['clear'],'星の心臓','ここからは、自由に',[
+ 'エンディングで手に入る、星のかけら。',
+ 'これまで作れなかった物の材料になる。',
+ '',
+ 'エンチャント装置で、1個を2個に増やせる。',
+ '真ん中：星の心臓',
+ '台座：嵐の核2個、ネザライトインゴット1個',
+ 'ソース：10,000'],
+ [item('kubejs:star_heart',1)],[('kubejs:storm_core',4)],ch=6)
+q('after_quantum',35,-2.5,['heart'],'量子の鎧','制限のない、強さ',[
+ 'Advanced AEの、最高の鎧。',
+ '星の心臓を、1か所に1個使う。',
+ '',
+ 'カードを入れると、飛行や自動修復もできる。'],
+ [item('advanced_ae:quantum_chestplate',1)],icon='advanced_ae:quantum_chestplate',opt=True,ch=6)
+q('after_dragon',35,0,['heart'],'竜の装備','番竜の力を、まとう',[
+ 'Draconic Evolutionの装備。',
+ 'ワイバーンの道具1つに、星の心臓を1個使う。',
+ '',
+ 'その上のドラコニック、カオスへと強くできる。'],
+ [item('draconicevolution:wyvern_chestpiece',1)],icon='draconicevolution:wyvern_chestpiece',opt=True,ch=6)
+q('after_fusion',35,2.5,['heart'],'核融合炉','小さな、太陽',[
+ 'Mekanismの、最後の発電所。',
+ '制御装置に、星の心臓を1個使う。',
+ '',
+ 'Oritechの原子炉と粒子加速器も、',
+ '竜の反応炉も、作れるようになっている。',
+ '&c竜の反応炉は、本当に爆発する。&r'],
+ [item('mekanismgenerators:fusion_reactor_controller',1)],icon='mekanismgenerators:fusion_reactor_controller',opt=True,ch=6)
 
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):
@@ -1279,6 +1354,6 @@ for k in sorted(lang):
 L.append('}')
 open(Q+'/lang/ja_jp.snbt','w').write('\n'.join(L)+'\n')
 A=f'{R}/kubejs/data/kubejs/advancement'; os.makedirs(A,exist_ok=True)
-for a in ('lightning_dig','deep_lightning_dig','unsigned_letter','mana_1','mana_2','mana_3','engineer_note','king_visit','star_voyage','dragon_down','star_released','tower_ready'):
+for a in ('lightning_dig','deep_lightning_dig','unsigned_letter','mana_1','mana_2','mana_3','engineer_note','king_visit','star_voyage','dragon_down','star_released','tower_ready','route_chosen','ending_break','ending_call','ending'):
     open(f'{A}/{a}.json','w').write('{\n  "criteria": {\n    "done": { "trigger": "minecraft:impossible" }\n  }\n}\n')
 print(len(D),'quests')
