@@ -1479,7 +1479,13 @@ public class DenkiTest {
             { g, new String[] { g, rc, rc }, 2000, r2 },
             { r2, new String[] { r2, "kubejs:star_iron_plate" }, 5000, r3 },
             { r3, new String[] { r3, ne, ne, "kubejs:charged_organ" }, 10000, r4 },
-            { r4, new String[] { r4, "cataclysm:essence_of_the_storm" }, 10000, "kubejs:storm_mana_crystal" },
+            { r4, new String[] { r4, "kubejs:storm_droplet", "kubejs:storm_droplet" }, 10000, "kubejs:storm_mana_crystal" },
+            { "kubejs:storm_board", new String[] { "kubejs:storm_mana_crystal" }, 10000, "kubejs:storm_core" },
+            { "kubejs:rechargeable_battery", new String[] { "kubejs:storm_core", "kubejs:storm_mana_crystal", "mekanism:elite_control_circuit" }, 5000, "kubejs:storm_battery" },
+            { "irons_spellbooks:electromancer_helmet", new String[] { "minecraft:netherite_ingot", "kubejs:storm_core", "kubejs:storm_mana_crystal", "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 10000, "irons_spellbooks:netherite_mage_helmet" },
+            { "irons_spellbooks:cryomancer_boots", new String[] { "minecraft:netherite_ingot", "kubejs:storm_core", "kubejs:storm_mana_crystal", "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 10000, "irons_spellbooks:netherite_mage_boots" },
+            { "irons_spellbooks:priest_chestplate", new String[] { "irons_spellbooks:divine_soulshard", "kubejs:storm_core", "kubejs:storm_mana_crystal", "irons_spellbooks:magic_cloth", "irons_spellbooks:magic_cloth" }, 10000, "irons_spellbooks:paladin_chestplate" },
+            { "cataclysm:ignitium_ingot", new String[] { "kubejs:storm_core", "minecraft:netherite_ingot" }, 5000, "cataclysm:ignitium_ingot" },
             { "kubejs:battery_grimoire", new String[] { "kubejs:storm_rune", r2 }, 2000, "kubejs:storm_grimoire" },
             { "kubejs:resonance_core", new String[] { "kubejs:resonance_shell", r2 }, 3000, "kubejs:tuned_core" },
             { "kubejs:bio_board", new String[] { r4 }, 5000, "kubejs:bio_circuit" },
@@ -1508,10 +1514,14 @@ public class DenkiTest {
         eq("鍛え直してもエンチャントが残る", idOf(thin) + thin.getEnchantments().getLevel(sharp), "irons_spellbooks:amethyst_rapier3");
         eq("レイピアにエコーストライクが入っている", String.valueOf(io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(thin).getActiveSpells().get(0).getSpell().getSpellId()), "irons_spellbooks:echoing_strikes");
         eq("鍛え直したレイピアの攻撃力", gives(thin, "minecraft:generic.attack_damage"), 7.0);
+        var full = infuse(core, jars, 16000, recharge(123), "kubejs:storm_core", "kubejs:storm_mana_crystal", "mekanism:elite_control_circuit");
+        eq("嵐の電池は、残っていた電気を引き継ぐ", energy(full).getEnergyStored(), 123000);
+        eq("嵐の電池の容量はマナ2000", energy(full).getMaxEnergyStored(), 2000000);
+        eq("イグニチウムは1個が2個になる", infuse(core, jars, 16000, "cataclysm:ignitium_ingot", "kubejs:storm_core", "minecraft:netherite_ingot").getCount(), 2);
         var others = new TreeSet<String>();
         for (RecipeHolder<?> r : server.getRecipeManager().getRecipes()) try {
             String o = idOf(r.value().getResultItem(level.registryAccess()));
-            if (!r.id().getNamespace().equals("kubejs") && (o.equals("irons_spellbooks:amethyst_rapier") || o.matches("irons_spellbooks:(electromancer|pyromancer|cryomancer|cultist|archevoker|priest|plagued|shadowwalker)_.*"))) others.add(r.id().toString());
+            if (!r.id().getNamespace().equals("kubejs") && (o.equals("irons_spellbooks:amethyst_rapier") || o.matches("irons_spellbooks:(netherite_mage|paladin|infernal_sorcerer|electromancer|pyromancer|cryomancer|cultist|archevoker|priest|plagued|shadowwalker)_.*"))) others.add(r.id().toString());
         } catch (Exception ignored) { }
         eq("元の作り方では3章の装備を作れない", others, "[]");
         var grim = infuse(core, jars, 16000, "kubejs:battery_grimoire", "kubejs:storm_rune", r2);
@@ -1641,6 +1651,20 @@ public class DenkiTest {
         ok("発展制御回路の組立レシピ以外に、直接作る機械のレシピがない", server.getRecipeManager().byKey(id("mekanism:control_circuit/infused_advanced")).isEmpty() && server.getRecipeManager().byKey(id("mekanism:control_circuit/infused_elite")).isEmpty());
         ok("生体基板の組立ラインがある", server.getRecipeManager().byKey(id("kubejs:bio_board")).isPresent());
 
+        // Mekanismの発電機: 嵐の核か精鋭制御回路がないと作れない。炉は6章まで作れない
+        for (String s : new String[] { "fission_reactor_casing", "fission_fuel_assembly", "control_rod_assembly", "fission_reactor_port", "fusion_reactor_controller", "fusion_reactor_frame" }) { item("mekanismgenerators:" + s); ok("今は作れない: " + s, !made.containsKey("mekanismgenerators:" + s)); }
+        for (String s : new String[] { "gas_burning_generator", "heat_generator", "wind_generator", "bio_generator", "solar_generator", "rotational_complex" }) {
+            var ways = made.getOrDefault("mekanismgenerators:" + s, List.of());
+            ok("5章の素材がないと作れない: " + s, !ways.isEmpty() && ways.stream().allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && (i.test(item(sc)) || i.test(item(c3))))));
+        }
+        for (String[] g : new String[][] { { "mekanism:electric_bow", bc }, { "mekanism:jetpack", bc }, { "mekanism:laser", sc }, { "mekanism:laser_amplifier", sc }, { "mekanism:atomic_disassembler", sc }, { "mekanism:teleportation_core", sc }, { "mekanism:metallurgic_infuser", st }, { "draconicevolution:dislocator", sc } }) {
+            var ways = made.getOrDefault(g[0], List.of());
+            ok(g[1] + "がないと作れない: " + g[0], !ways.isEmpty() && ways.stream().allMatch(w -> server.getRecipeManager().byKey(id(w)).orElseThrow().value().getIngredients().stream().anyMatch(i -> !i.isEmpty() && i.test(item(g[1])))));
+        }
+        eq("嵐の核のレシピは1つだけ", made.get(sc), "[kubejs:apparatus/storm_core]");
+        var line = (com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe) server.getRecipeManager().byKey(id("kubejs:storm_board")).orElseThrow().value();
+        eq("嵐の基板は3工程を4周", line.getSequence().size() + "工程" + line.getLoops() + "周", "3工程4周");
+
         // 本物の冶金吹込機で神経合金を作る
         var p = new BlockPos(AX + 40, 120, AZ + 6);
         stand(level, AX + 40, 126, AZ); // 近くに誰もいないと機械が動かない
@@ -1664,6 +1688,34 @@ public class DenkiTest {
         String got = "";
         for (var s : slots) if (idOf(s.getStack()).equals("kubejs:nerve_alloy")) got = s.getStack().toString();
         eq("冶金吹込機で神経合金ができる", got, "2 kubejs:nerve_alloy");
+        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        tick(2);
+
+        // 本物の加圧反応室で、エッセンスと核を溶かす
+        for (Object[] w : new Object[][] { { "cataclysm:essence_of_the_storm", 1000, 6 }, { sc, 4000, 12 } }) {
+            put(p, "mekanism:pressurized_reaction_chamber");
+            var prc = (mekanism.common.tile.machine.TileEntityPressurizedReactionChamber) level.getBlockEntity(p);
+            int mb = (int) w[1];
+            prc.inputFluidTank.setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, mb));
+            prc.inputGasTank.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.common.registries.MekanismChemicals.OXYGEN, mb));
+            for (var s : prc.getInventorySlots(null)) if (s.getClass().getSimpleName().equals("InputInventorySlot")) s.setStack(item((String) w[0]));
+            String out = "";
+            for (int n = 0; n < 80 && out.isEmpty(); n++) {
+                for (int k = 0; k < 50; k++) { prc.getEnergyContainers(null).get(0).setEnergy(prc.getEnergyContainers(null).get(0).getMaxEnergy()); tick(1); }
+                for (var s : prc.getInventorySlots(null)) if (idOf(s.getStack()).equals("kubejs:storm_droplet")) out = s.getStack().toString();
+            }
+            eq("加圧反応室で " + w[0] + " を溶かす", out + " 水" + prc.inputFluidTank.getFluidAmount() + " 酸素" + prc.inputGasTank.getStored(), w[2] + " kubejs:storm_droplet 水0 酸素0");
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            tick(2);
+        }
+        // ガス燃焼発電機がエテンで出す電気
+        put(p, "mekanismgenerators:gas_burning_generator");
+        var gen = (mekanism.generators.common.tile.TileEntityGasGenerator) level.getBlockEntity(p);
+        gen.fuelTank.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.common.registries.MekanismChemicals.ETHENE, gen.fuelTank.getCapacity()));
+        long power = 0; var store = gen.getEnergyContainers(null).get(0); long ethene = gen.fuelTank.getStored();
+        for (int k = 0; k < 100; k++) { store.setEnergy(0); tick(1); power += store.getEnergy(); }
+        ok("ガス燃焼発電機がエテンで動く", power > 0);
+        note("ガス燃焼発電機 満タンのエテンで毎tick " + power / 100 * 2 / 5 + "FE、エテン" + (ethene - gen.fuelTank.getStored()) / 100.0 + "mB/t、1mBあたり" + gen.getGenerationRate() + "J");
         level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
     }
 
@@ -1879,6 +1931,7 @@ public class DenkiTest {
         }
         for (RecipeHolder<?> r : server.getRecipeManager().getRecipes())
             if (r.id().getPath().contains("andesite_casing")) made.add("create:andesite_casing"); // 右クリックで作る物は完成品を返さない
+        made.add("kubejs:storm_droplet"); // 加圧反応室で作る(mekanism()で実際に作っている)
         made.add("irons_spellbooks:scroll"); // 宝箱から出る
         made.add("kubejs:resonant_crystal"); // 共鳴した敵が落とす
         for (String x : new String[] { "mekanism:basic_control_circuit", "kubejs:nerve_alloy" }) made.add(x); // 冶金吹込機で作る

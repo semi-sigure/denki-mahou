@@ -40,9 +40,12 @@ StartupEvents.registry('item', event => {
   // The Harbingerを起こす核(harbinger.js)
   event.create('awakening_core').unstackable().fireResistant()
 
-  // 4章と5章の鍵の素材(嵐の核の作り方は、5章を作るときに足す)
+  // 4章と5章の鍵の素材(嵐の核の作り方は storm_core.js)
   event.create('bio_circuit')
   event.create('storm_core')
+  event.create('storm_droplet')
+  event.create('incomplete_storm_board', 'create:sequenced_assembly')
+  event.create('storm_board')
 
   // マナの結晶。ランク1はArs Nouveauのソースジェムをそのまま使う
   event.create('charged_crystal')

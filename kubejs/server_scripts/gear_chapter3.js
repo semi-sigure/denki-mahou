@@ -4,7 +4,7 @@ function reforge(event, id, center, around, result, source) {
   event.custom({
     type: 'ars_nouveau:enchanting_apparatus',
     keepNbtOfReagent: true,
-    reagent: { item: center }, pedestalItems: around.map(i => ({ item: i })),
+    reagent: Array.isArray(center) ? center.map(i => ({ item: i })) : { item: center }, pedestalItems: around.map(i => ({ item: i })),
     result: result, sourceCost: source
   }).id('kubejs:apparatus/' + id)
 }

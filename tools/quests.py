@@ -758,11 +758,14 @@ q('note',12.5,2.5,['harbinger'],'技師の手記','国が隠したもの',[
  [adv('kubejs:engineer_note','技師の手記を手に入れる','minecraft:written_book')],[('kubejs:life_mana_crystal',1)],icon='minecraft:written_book',ch=4)
 story('harbinger',15,2.5,4,'cataclysm:witherite_block')
 D[-1]['deps']=['note']
-q('end4',17.5,0,['mana3','harbinger_story'],'今はここまで','次は、嵐の海へ',[
- '第5章は、まだ作っている途中。',
+q('end4',17.5,0,['mana3','harbinger_story'],'つづく','第4章 おわり',[
+ '器は広がった。技師の兵器も、ようやく眠れた。',
  '',
- '第5章では、嵐の核を作り、海の都と、エンドへ向かう。'],
- [check('続きを待つ')],ch=4)
+ '手記の最後に、走り書きがあった。',
+ '&6「もっと大きな力が要る。嵐を、つかまえられれば」&r',
+ '',
+ '続きは「第5章 嵐を鋳る」へ。'],
+ [check('第5章へ進む')],ch=4)
 
 # ---- 鍛え直していく装備 ----
 q('ressword',10,-7.5,['apparatus','sword'],'共鳴剣','帯電剣を、鍛え直す',[
@@ -800,6 +803,166 @@ q('robe3',5,7,['smana'],'雷鳴術師の服','才能のある者だけが着る�
  'だから、自分で作る。'],
  [item('irons_spellbooks:electromancer_'+p,1) for p in ['helmet','chestplate','leggings','boots']],[('irons_spellbooks:arcane_essence',16)],icon='irons_spellbooks:electromancer_helmet',shape='gear',opt=True,ch=3)
 
+# ==== 第5章 ====
+q('c5',0,0,['end4'],'嵐を鋳る','工場に、嵐を閉じ込める',[
+ '暖かい海に、いつまでも晴れない嵐がある。',
+ '',
+ '300年前に沈んだ都の、生き残りが起こしているという。',
+ '星鳴りをまとった、本物の嵐だ。',
+ '',
+ 'あれを工場に持ち帰れば、機械は次の段階へ進む。'],
+ [check('嵐を追う')],[('minecraft:ender_eye',2)],icon='cataclysm:storm_eye',shape='hexagon',size=1.5,ch=5)
+q('eye',2.5,0,['c5'],'ストームアイ','嵐のほうへ飛ぶ目',[
+ '右クリックすると、海の都のほうへ飛んでいく。',
+ '都は&6暖かい海&rにある。',
+ '',
+ '遠い海の上での戦いになる。',
+ 'ジェットパックか船、満タンの電池を用意しておこう。'],
+ [item('cataclysm:storm_eye',1)],[('minecraft:golden_carrot',16)],ch=5)
+q('scylla',5,0,['eye'],'Scylla','嵐の巫女',[
+ '都の奥で、嵐の巫女が待っている。',
+ '',
+ '離れすぎると、こちらの攻撃は効きにくくなる。',
+ '1秒に受けるダメージにも上限がある。長い戦いになる。',
+ '',
+ '倒すと&b嵐のエッセンス&rを3〜4個落とす。',
+ '共鳴核も、忘れずに拾うこと。'],
+ [kill('cataclysm:scylla',1,'Scyllaを倒す')],[('minecraft:golden_apple',4)],icon='cataclysm:essence_of_the_storm',shape='hexagon',size=1.5,ch=5)
+story('scylla',7.5,0,5,'cataclysm:lacrima')
+q('droplet',10,0,['scylla_story'],'嵐のしずく','嵐を、水に溶かす',[
+ 'Mekanismの&b加圧反応室&rで、エッセンスを溶かす。',
+ '',
+ '&61.&r 水を1,000mB入れる。',
+ '&62.&r 酸素を1,000mB入れる。',
+ '&63.&r 嵐のエッセンスを1個入れる。',
+ '',
+ '酸素は、&b電解分離機&rで水を分けると作れる。',
+ 'エッセンス1個から、しずくが&66粒&rできる。',
+ '',
+ '嵐の核1個に、ちょうど6粒使う。'],
+ [item('kubejs:storm_droplet',6)],[('mekanism:advanced_control_circuit',4)],ch=5)
+q('sboard',12.5,0,['droplet'],'嵐の基板','しずくを、回路に打ち込む',[
+ '生体回路に、次の加工を&64周&r。',
+ '',
+ '&61. デプロイヤーで嵐のしずくをのせる&r',
+ '&62. デプロイヤーで発展制御回路をのせる&r',
+ '&63. メカニカルプレスで押す&r',
+ '',
+ '1枚に、しずく4粒と発展制御回路4個を使う。',
+ '発展制御回路は、生体回路1個から4個できる。'],
+ [item('kubejs:storm_board',1)],[('kubejs:bio_circuit',1)],ch=5)
+q('stmana',12.5,-2.5,['droplet'],'嵐のマナ結晶','ランク5の結晶',[
+ 'エンチャント装置で作る、最高の結晶。',
+ '',
+ '真ん中：命のマナ結晶',
+ '台座：命のマナ結晶1個、嵐のしずく2粒',
+ 'ソース：10,000'],
+ [item('kubejs:storm_mana_crystal',1)],[('kubejs:resonant_nerve',4)],shape='gear',ch=5)
+q('score',15,0,['sboard','stmana'],'嵐の核','手のひらの、嵐',[
+ 'エンチャント装置で仕上げる。',
+ '',
+ '真ん中：嵐の基板',
+ '台座：嵐のマナ結晶1個',
+ 'ソース：10,000',
+ '',
+ '化学で溶かし、ラインで重ね、魔法を込めた。',
+ 'これまでに建てたすべての工場が、この1個につながっている。',
+ '',
+ '&6第5章の機械は、すべてこの核から作る。&r'],
+ [item('kubejs:storm_core',1)],[('minecraft:netherite_ingot',1)],shape='hexagon',size=1.5,ch=5)
+q('double',15,2.5,['score'],'嵐を増やす','もう、嵐を待たなくていい',[
+ 'Scyllaを何度も倒す必要はない。',
+ '',
+ '加圧反応室で&b嵐の核&rを溶かすと、しずくが&612粒&rできる。',
+ '水と酸素は、4,000mBずつ。',
+ '',
+ '12粒は、核2個ぶん。1個が2個に、2個が4個になる。',
+ '生体回路と命のマナ結晶も、そのぶん要る。',
+ '',
+ '&6最初の数個は、使わずに増やすのがおすすめ。&r'],
+ [item('kubejs:storm_core',4)],[('kubejs:bio_circuit',4)],shape='gear',ch=5)
+q('elite',17.5,0,['score'],'精鋭制御回路','核1個から、4個',[
+ '作業台で、嵐の核を発展制御回路4個と、強化合金4個で囲む。',
+ '',
+ 'Mekanismの上の段階の機械が、ここから作れるようになる。',
+ '鉱石4倍の化学注入室や、レーザーもその1つ。'],
+ [item('mekanism:elite_control_circuit',4)],[('mekanism:alloy_reinforced',4)],ch=5)
+q('gasgen',20,0,['elite'],'ガスで発電する','燃料発電機の、次',[
+ 'Oritechの燃料発電機を、嵐の核で鍛え直す。',
+ '',
+ '燃やすのは&bエテン&r。作り方はこの順番。',
+ '&61.&r 作物を粉砕機にかけて、バイオ燃料にする。',
+ '&62.&r 加圧反応室で、バイオ燃料と水と水素を反応させる。',
+ '&63.&r 出てきたエテンを、発電機に送る。',
+ '',
+ '水素は、電解分離機で酸素と一緒に出てくる。',
+ '',
+ '満タンに保てば、&6毎tick 約7万FE&r。',
+ '燃料発電機なら、270台以上ぶんだ。'],
+ [item('mekanismgenerators:gas_burning_generator',1)],[('mekanism:bio_fuel',64)],shape='hexagon',size=1.5,ch=5)
+q('ecore',22.5,0,['gasgen'],'エネルギーコア','工場の、心臓',[
+ 'Draconic Evolutionの巨大な蓄電器。',
+ '',
+ 'コアと安定化装置を4つ置き、まわりを指定の金属で囲む。',
+ '置く場所は、コアを右クリックした画面から表示できる。',
+ '',
+ '大きくするほど、ためられる電気が増える。',
+ '次の旅では、途方もない量の電気を一度に使う。',
+ '&6今のうちに、ためておこう。&r'],
+ [item('draconicevolution:energy_core',1),item('draconicevolution:energy_core_stabilizer',4),item('draconicevolution:energy_pylon',1)],[('draconicevolution:draconium_ingot',8)],shape='hexagon',size=1.5,ch=5)
+q('mdrill',17.5,2.5,['score'],'メカニカルドリル','深い石を、機械で掘る',[
+ 'ようやく、硬い石を掘れる機械ができた。',
+ '',
+ 'Createの動く機械に付ければ、深層をまっすぐ掘り進める。',
+ '',
+ 'もう、1ブロックずつ雷を撃たなくていい。'],
+ [item('create:mechanical_drill',1)],[('create:andesite_alloy',16)],opt=True,ch=5)
+q('destroyer',17.5,5,['mdrill'],'デストロイヤー','深層を、更地にする',[
+ 'Oritechの採掘機。電気で、範囲をまとめて掘る。',
+ '',
+ '硬い石も掘れる。'],
+ [item('oritech:destroyer_block',1)],[('minecraft:hopper',2)],opt=True,ch=5)
+q('dminer',20,2.5,['elite'],'デジタルマイナー','欲しい鉱石だけを、呼び寄せる',[
+ '欲しい鉱石を指定すると、遠くからでも抜き取ってくる。',
+ '',
+ '材料のテレポーテーションコアに、嵐の核が要る。'],
+ [item('mekanism:digital_miner',1)],[('mekanism:energy_tablet',4)],opt=True,ch=5)
+q('resonator3',15,-2.5,['stmana','score'],'放電共鳴器・極','50倍の声',[
+ 'エンチャント装置で作る。',
+ '',
+ '真ん中：放電共鳴器・改',
+ '台座：嵐の核、嵐のマナ結晶',
+ 'ソースは使わない。',
+ '',
+ '毎tick 5,000FEまで変換できる。最初の50倍だ。'],
+ [item('enigmaticunity:iridescent_source_producer',1)],[('ars_nouveau:source_jar',2)],opt=True,shape='gear',ch=5)
+q('sbattery',17.5,-2.5,['score'],'嵐の電池','ポケットに、発電所',[
+ 'エンチャント装置で、充電式電池を鍛え直す。',
+ '',
+ '真ん中：充電式電池',
+ '台座：嵐の核、嵐のマナ結晶、精鋭制御回路',
+ 'ソース：5,000',
+ '',
+ '&6満タンでマナ2,000&r。充電式電池の5個分だ。',
+ '中に残っていた電気は、そのまま引き継ぐ。'],
+ [item('kubejs:storm_battery',1)],[('minecraft:golden_carrot',16)],shape='gear',ch=5)
+q('robe5',20,-2.5,['sbattery'],'戦魔導師の服','鎧より強い、布',[
+ 'エンチャント装置で、系統の服を鍛え直す。',
+ '',
+ '真ん中：雷鳴術師など、3章で作った服',
+ '台座：ネザライトインゴット、嵐の核、嵐のマナ結晶、魔法の布2枚',
+ 'ソース：10,000',
+ '',
+ '&6一式でマナの上限が80上がる&r。3章の服の2倍だ。',
+ '強化オーブとエンチャントは、そのまま引き継ぐ。'],
+ [item('irons_spellbooks:netherite_mage_'+p,1) for p in ['helmet','chestplate','leggings','boots']],[('irons_spellbooks:arcane_essence',32)],icon='irons_spellbooks:netherite_mage_helmet',shape='gear',opt=True,ch=5)
+q('end5a',25,0,['ecore'],'今はここまで','次は、王と竜',[
+ '嵐は、工場のものになった。',
+ '',
+ 'この続きは、まだ作っている途中。',
+ '次は、星呼びの王が姿を見せ、エンドの竜へ向かう。'],
+ [check('続きを待つ')],ch=5)
+
 # 1行(全角22字)をわずかに超えて「。」だけが次の行に落ちるのを防ぐ
 def wrap(line,limit=22):
     if line.startswith('{image'): return [line]
@@ -819,7 +982,7 @@ for d in D: d['desc']=[y for l in d['desc'] for y in wrap(l)]
 
 ids={d['key']:h(2,i+1) for i,d in enumerate(D)}
 def s(v): return json.dumps(v,ensure_ascii=False)
-CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate'),4:('1000000000000004','tsukurikaeru','第4章 作り替える','kubejs:bio_circuit')}
+CHAPTERS={1:(CH,'denki_de_mahou','第1章 電気で魔法を撃つ','irons_spellbooks:lightning_rune'),2:('1000000000000002','kyoumei_suru_shinsou','第2章 共鳴する深層','kubejs:resonant_crystal'),3:('1000000000000003','ochita_hoshi','第3章 落ちた星','kubejs:star_iron_plate'),4:('1000000000000004','tsukurikaeru','第4章 作り替える','kubejs:bio_circuit'),5:('1000000000000005','arashi_wo_iru','第5章 嵐を鋳る','kubejs:storm_core')}
 lang={'file.0000000000000001.title':'工業で魔法使いになる'}
 files={}
 for n,(cid,fn,title,icon) in CHAPTERS.items():

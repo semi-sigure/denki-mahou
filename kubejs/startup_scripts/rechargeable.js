@@ -14,7 +14,8 @@ const FE_PER_MANA = 1000
 const $SimpleColor = Java.loadClass('dev.latvian.mods.kubejs.color.SimpleColor')
 const BAR_COLOR = new $SimpleColor(0x4FD8FF)
 const RECHARGEABLE = {
-  'kubejs:rechargeable_battery': { mana: 400, input: 1000 }
+  'kubejs:rechargeable_battery': { mana: 400, input: 1000 },
+  'kubejs:storm_battery': { mana: 2000, input: 10000 }
 }
 
 StartupEvents.registry('data_component_type', event => {

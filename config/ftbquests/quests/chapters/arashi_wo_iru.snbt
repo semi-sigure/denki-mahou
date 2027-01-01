@@ -1,0 +1,286 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "arashi_wo_iru"
+	group: ""
+	icon: { id: "kubejs:storm_core" }
+	id: "1000000000000005"
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["200000000000004C"]
+			icon: { id: "cataclysm:storm_eye" }
+			id: "2000000000000050"
+			rewards: [
+				{ count: 2, id: "400000000000009A", item: { count: 1, id: "minecraft:ender_eye" }, type: "item" }
+				{ id: "400000000000009B", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "3000000000000067", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000050"]
+			id: "2000000000000051"
+			rewards: [
+				{ count: 16, id: "400000000000009C", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
+				{ id: "400000000000009D", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000068", item: { count: 1, id: "cataclysm:storm_eye" }, type: "item" }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000051"]
+			icon: { id: "cataclysm:essence_of_the_storm" }
+			id: "2000000000000052"
+			rewards: [
+				{ count: 4, id: "400000000000009E", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ id: "400000000000009F", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ entity: "cataclysm:scylla", id: "3000000000000069", type: "kill", value: 1L }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000052"]
+			icon: { id: "cataclysm:lacrima" }
+			id: "2000000000000053"
+			rewards: [
+				{ id: "40000000000000A0", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "300000000000006A", type: "checkmark" }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000053"]
+			id: "2000000000000054"
+			rewards: [
+				{ count: 4, id: "40000000000000A1", item: { count: 1, id: "mekanism:advanced_control_circuit" }, type: "item" }
+				{ id: "40000000000000A2", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 6L, id: "300000000000006B", item: { count: 1, id: "kubejs:storm_droplet" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000054"]
+			id: "2000000000000055"
+			rewards: [
+				{ count: 1, id: "40000000000000A3", item: { count: 1, id: "kubejs:bio_circuit" }, type: "item" }
+				{ id: "40000000000000A4", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "300000000000006C", item: { count: 1, id: "kubejs:storm_board" }, type: "item" }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000054"]
+			id: "2000000000000056"
+			rewards: [
+				{ count: 4, id: "40000000000000A5", item: { count: 1, id: "kubejs:resonant_nerve" }, type: "item" }
+				{ id: "40000000000000A6", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "300000000000006D", item: { count: 1, id: "kubejs:storm_mana_crystal" }, type: "item" }
+			]
+			x: 12.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["2000000000000055" "2000000000000056"]
+			id: "2000000000000057"
+			rewards: [
+				{ count: 1, id: "40000000000000A7", item: { count: 1, id: "minecraft:netherite_ingot" }, type: "item" }
+				{ id: "40000000000000A8", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "300000000000006E", item: { count: 1, id: "kubejs:storm_core" }, type: "item" }
+			]
+			x: 15.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000057"]
+			id: "2000000000000058"
+			rewards: [
+				{ count: 4, id: "40000000000000A9", item: { count: 1, id: "kubejs:bio_circuit" }, type: "item" }
+				{ id: "40000000000000AA", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 4L, id: "300000000000006F", item: { count: 1, id: "kubejs:storm_core" }, type: "item" }
+			]
+			x: 15.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["2000000000000057"]
+			id: "2000000000000059"
+			rewards: [
+				{ count: 4, id: "40000000000000AB", item: { count: 1, id: "mekanism:alloy_reinforced" }, type: "item" }
+				{ id: "40000000000000AC", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 4L, id: "3000000000000070", item: { count: 1, id: "mekanism:elite_control_circuit" }, type: "item" }
+			]
+			x: 17.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000059"]
+			id: "200000000000005A"
+			rewards: [
+				{ count: 64, id: "40000000000000AD", item: { count: 1, id: "mekanism:bio_fuel" }, type: "item" }
+				{ id: "40000000000000AE", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "3000000000000071", item: { count: 1, id: "mekanismgenerators:gas_burning_generator" }, type: "item" }
+			]
+			x: 20.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["200000000000005A"]
+			id: "200000000000005B"
+			rewards: [
+				{ count: 8, id: "40000000000000AF", item: { count: 1, id: "draconicevolution:draconium_ingot" }, type: "item" }
+				{ id: "40000000000000B0", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "3000000000000072", item: { count: 1, id: "draconicevolution:energy_core" }, type: "item" }
+				{ count: 4L, id: "3000000000000073", item: { count: 1, id: "draconicevolution:energy_core_stabilizer" }, type: "item" }
+				{ count: 1L, id: "3000000000000074", item: { count: 1, id: "draconicevolution:energy_pylon" }, type: "item" }
+			]
+			x: 22.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000057"]
+			id: "200000000000005C"
+			optional: true
+			rewards: [
+				{ count: 16, id: "40000000000000B1", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+				{ id: "40000000000000B2", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000075", item: { count: 1, id: "create:mechanical_drill" }, type: "item" }
+			]
+			x: 17.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["200000000000005C"]
+			id: "200000000000005D"
+			optional: true
+			rewards: [
+				{ count: 2, id: "40000000000000B3", item: { count: 1, id: "minecraft:hopper" }, type: "item" }
+				{ id: "40000000000000B4", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000076", item: { count: 1, id: "oritech:destroyer_block" }, type: "item" }
+			]
+			x: 17.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["2000000000000059"]
+			id: "200000000000005E"
+			optional: true
+			rewards: [
+				{ count: 4, id: "40000000000000B5", item: { count: 1, id: "mekanism:energy_tablet" }, type: "item" }
+				{ id: "40000000000000B6", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 1L, id: "3000000000000077", item: { count: 1, id: "mekanism:digital_miner" }, type: "item" }
+			]
+			x: 20.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["2000000000000056" "2000000000000057"]
+			id: "200000000000005F"
+			optional: true
+			rewards: [
+				{ count: 2, id: "40000000000000B7", item: { count: 1, id: "ars_nouveau:source_jar" }, type: "item" }
+				{ id: "40000000000000B8", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "3000000000000078", item: { count: 1, id: "enigmaticunity:iridescent_source_producer" }, type: "item" }
+			]
+			x: 15.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["2000000000000057"]
+			id: "2000000000000060"
+			rewards: [
+				{ count: 16, id: "40000000000000B9", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
+				{ id: "40000000000000BA", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "3000000000000079", item: { count: 1, id: "kubejs:storm_battery" }, type: "item" }
+			]
+			x: 17.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["2000000000000060"]
+			icon: { id: "irons_spellbooks:netherite_mage_helmet" }
+			id: "2000000000000061"
+			optional: true
+			rewards: [
+				{ count: 32, id: "40000000000000BB", item: { count: 1, id: "irons_spellbooks:arcane_essence" }, type: "item" }
+				{ id: "40000000000000BC", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "300000000000007A", item: { count: 1, id: "irons_spellbooks:netherite_mage_helmet" }, type: "item" }
+				{ count: 1L, id: "300000000000007B", item: { count: 1, id: "irons_spellbooks:netherite_mage_chestplate" }, type: "item" }
+				{ count: 1L, id: "300000000000007C", item: { count: 1, id: "irons_spellbooks:netherite_mage_leggings" }, type: "item" }
+				{ count: 1L, id: "300000000000007D", item: { count: 1, id: "irons_spellbooks:netherite_mage_boots" }, type: "item" }
+			]
+			x: 20.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["200000000000005B"]
+			id: "2000000000000062"
+			rewards: [
+				{ id: "40000000000000BD", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "300000000000007E", type: "checkmark" }
+			]
+			x: 25.0d
+			y: 0.0d
+		}
+	]
+}

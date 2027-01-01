@@ -276,6 +276,22 @@ BM={'K':'10251c','G':'3f7f63','g':'2a5a45','c':'edc23c','P':'e08a80','r':'1f2f3a
 save('incomplete_bio_board',crop_core([r.replace('P','G') for r in BO],BM))
 save('bio_board',crop_core(BO,BM))
 # ---- 4章: 体の改造の絵(24x24)と起動核 ----
+# ---- 5章: 嵐のしずく・基板・電池 ----
+def recolor(name,ramp_,keep=()):
+    im=Image.open(T+name+'.png').convert('RGBA'); c=[hx(x) for x in ramp_.split()]; out=im.copy()
+    for y in range(16):
+        for x in range(16):
+            p=im.getpixel((x,y))
+            if not p[3] or keep and keep(p): continue
+            v=(p[0]*3+p[1]*6+p[2])/2550; out.putpixel((x,y),c[min(len(c)-1,int(v*len(c)))][:3]+(p[3],))
+    return out
+STORM='160b33 2f1a6b 4b35a8 7a64dc b9adff f1eeff'
+save('storm_droplet',crop_core(['................','.......1........','......131.......','......142.......','.....13421......','.....14532......','....1356421.....','....1455t321....','...1465tt4321...','...145tttt321...','...14554t4321...','...1345t43321...','....13t43321....','....1133321.....','......111.......','................'],
+ {'1':'160b33','2':'2f1a6b','3':'4b35a8','4':'7a64dc','5':'b9adff','6':'f1eeff','t':'fff3a6'}))
+SM={'K':'160b33','G':'4b35a8','g':'2f1a6b','c':'edc23c','P':'b9adff','r':'160b33','R':'fff3a6'}
+save('incomplete_storm_board',crop_core([r.replace('P','G') for r in BO],{**SM,'R':'2f1a6b'}))
+save('storm_board',crop_core(BO,SM))
+save('storm_battery',recolor('rechargeable_battery',STORM,lambda p:p in [P[k] for k in 'qrst']))
 from PIL import ImageDraw
 AO=os.path.join(R,'../oritech/textures/gui/augment'); os.makedirs(AO,exist_ok=True)
 def aug(name,rows,m):
