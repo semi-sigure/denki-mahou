@@ -55,12 +55,13 @@ function summonCaller(level, at, face, scale) {
 }
 
 // カメラの前に字幕を出す。near=カメラからの距離
+// see_throughを1にすると、奥のエフェクトが文字の上に描かれてしまうので0にする
 function showLine(level, line, cam, look, near) {
   let dx = look.x - cam.x, dy = look.y - cam.y, dz = look.z - cam.z, far = Math.sqrt(dx * dx + dy * dy + dz * dz)
   let size = (near / 7.5).toFixed(3)
   movieCommand(level, 'kill @e[tag=denki_line]')
   movieCommand(level, 'summon minecraft:text_display ' + (cam.x + dx / far * near).toFixed(2) + ' ' + (cam.y + dy / far * near - near * 0.34).toFixed(2) + ' ' + (cam.z + dz / far * near).toFixed(2) +
-    ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-872415232,see_through:1b,brightness:{sky:15,block:15},view_range:4f,' +
+    ' {Tags:["' + MOVIE_TAG + '","denki_line"],billboard:"center",alignment:"center",line_width:400,background:-872415232,see_through:0b,brightness:{sky:15,block:15},view_range:4f,' +
     'text:\'{"text":"' + line + '","color":"#CFEFFF"}\',transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[' + size + 'f,' + size + 'f,' + size + 'f],right_rotation:[0f,0f,0f,1f]}}')
 }
 
@@ -124,8 +125,8 @@ function playKingVisit(player) {
   })
   for (let t = 0; t < total - 30; t += 4) kit.after(t, () => {
     if (kit.state.skipped) return
-    level.spawnParticles('minecraft:end_rod', true, at.x + right.x * 0.5, at.y + 1.3, at.z + right.z * 0.5, 0.25, 0.5, 0.25, 1, 0.01)
-    level.spawnParticles('minecraft:reverse_portal', true, at.x, at.y + 0.2, at.z, 0.4, 0.1, 0.4, 4, 0.02)
+    // 字幕に重ならないよう、光は王の背中側の足元だけ
+    level.spawnParticles('minecraft:end_rod', true, at.x - face.x * 1.6, at.y + 0.3, at.z - face.z * 1.6, 0.5, 0.15, 0.5, 1, 0.005)
   })
   kit.after(total + 5, () => {
     clearProps(level)
