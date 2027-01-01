@@ -271,15 +271,103 @@
 			y: -2.5d
 		}
 		{
-			dependencies: ["200000000000005B"]
+			dependencies: ["2000000000000057"]
 			id: "2000000000000062"
 			rewards: [
-				{ id: "40000000000000BD", type: "xp", xp: 20 }
+				{ count: 16, id: "40000000000000BD", item: { count: 1, id: "minecraft:amethyst_shard" }, type: "item" }
+				{ id: "40000000000000BE", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "kubejs:king_visit", criterion: "", icon: { id: "minecraft:amethyst_cluster" }, id: "300000000000007E", type: "advancement" }
+			]
+			x: 22.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["2000000000000062"]
+			icon: { id: "irons_spellbooks:shadowwalker_helmet" }
+			id: "2000000000000063"
+			rewards: [
+				{ id: "40000000000000BF", type: "xp", xp: 20 }
 			]
 			tasks: [
-				{ id: "300000000000007E", type: "checkmark" }
+				{ id: "300000000000007F", type: "checkmark" }
 			]
 			x: 25.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["200000000000005B" "2000000000000063"]
+			id: "2000000000000064"
+			rewards: [
+				{ count: 4, id: "40000000000000C0", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ id: "40000000000000C1", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ count: 1L, id: "3000000000000080", item: { count: 1, id: "kubejs:star_gate" }, type: "item" }
+			]
+			x: 25.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000064"]
+			id: "2000000000000065"
+			rewards: [
+				{ count: 16, id: "40000000000000C2", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
+				{ id: "40000000000000C3", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ advancement: "kubejs:star_voyage", criterion: "", icon: { id: "kubejs:star_gate" }, id: "3000000000000081", type: "advancement" }
+			]
+			x: 27.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000065"]
+			icon: { id: "minecraft:dragon_head" }
+			id: "2000000000000066"
+			rewards: [
+				{ count: 2, id: "40000000000000C4", item: { count: 1, id: "minecraft:netherite_ingot" }, type: "item" }
+				{ id: "40000000000000C5", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 2d
+			tasks: [
+				{ advancement: "kubejs:dragon_down", criterion: "", icon: { id: "minecraft:dragon_head" }, id: "3000000000000082", type: "advancement" }
+			]
+			x: 30.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2000000000000066"]
+			icon: { id: "minecraft:dragon_breath" }
+			id: "2000000000000067"
+			rewards: [
+				{ id: "40000000000000C6", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ id: "3000000000000083", type: "checkmark" }
+			]
+			x: 30.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["2000000000000067"]
+			id: "2000000000000068"
+			rewards: [
+				{ id: "40000000000000C7", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "kubejs:star_released", criterion: "", icon: { id: "minecraft:nether_star" }, id: "3000000000000084", type: "advancement" }
+				{ id: "3000000000000085", type: "checkmark" }
+			]
+			x: 32.5d
 			y: 0.0d
 		}
 	]

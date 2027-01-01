@@ -42,6 +42,11 @@ ServerEvents.recipes(event => {
   // 核分裂炉と核融合炉は6章
   event.remove({ id: /^mekanismgenerators:(fission_reactor\/.*|reactor\/(frame|controller|port|logic_adapter))$/ })
 
+  // 星の門: Createのメカニカルクラフターで組む
+  event.recipes.create.mechanical_crafting('kubejs:star_gate', ['EDDE', 'SM S', 'S MS', 'EDDE'], {
+    E: ELITE, D: 'draconicevolution:draconium_core', S: 'kubejs:storm_core', M: 'kubejs:storm_mana_crystal'
+  }).id('kubejs:star_gate')
+
   // --- 装備 ---
   reforge(event, 'storm_battery', 'kubejs:rechargeable_battery', ['kubejs:storm_core', 'kubejs:storm_mana_crystal', ELITE],
     { count: 1, id: 'kubejs:storm_battery' }, 5000)

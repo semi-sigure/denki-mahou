@@ -62,5 +62,14 @@
   "message.kubejs.note": "兵器の胸の奥に、古い手記が残されていた。",
   "message.kubejs.harbinger_voice_1": "『あれは、魔法を吸って動く。才能のある者の魔法は、すべて餌になった』",
   "message.kubejs.harbinger_voice_2": "『だが、お前の雷は違う。人が作った雷は、吸いきれない』",
-  "message.kubejs.harbinger_voice_3": "『私には、できなかった。だから、お前が必要だった』"
+  "message.kubejs.harbinger_voice_3": "『私には、できなかった。だから、お前が必要だった』",
+  "block.kubejs.star_gate": "星の門",
+  "block.kubejs.star_gate_return": "帰りの門",
+  "message.kubejs.king_near": "工場の外に、誰かの気配がする。",
+  "message.kubejs.king_gone": "王は消えた。足元に、割れた結晶だけが残っている。",
+  "message.kubejs.gate_charge": "星の門の電気 %s / %s 百万FE",
+  "message.kubejs.gate_open": "星の門が開いた。%s分の間は、何度でも行き来できる。",
+  "message.kubejs.gate_arrive": "足元に、星の欠片が鳴っている。",
+  "message.kubejs.gate_wrong": "エンドからは開けない。",
+  "message.kubejs.star_released": "星の残り半分が、空の向こうへ昇っていった。"
 }

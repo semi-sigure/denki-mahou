@@ -324,3 +324,18 @@ S=Image.new('RGBA',(n*c,((len(al)+n-1)//n)*(c+14)),(139,139,139,255));d=ImageDra
 for i,(nm,im) in enumerate(al):
     b=im.resize((16*k,16*k),0);S.paste(b,(i%n*c+5,i//n*(c+14)+3),b);d.text((i%n*c+5,i//n*(c+14)+16*k+3),nm,fill='black')
 S.save('/tmp/new.png')
+
+# ---- 星の門(ブロック) ----
+GB=R+'textures/block'; os.makedirs(GB,exist_ok=True)
+GP={'0':'0d0820','1':'1d1440','2':'33246e','3':'5a45b0','4':'8f7ae6','5':'cfc2ff','6':'ffffff','c':'edc23c','d':'a8801f','s':'4fd8ff','t':'bff4ff'}
+def gate(name,rows):
+    im=Image.new('RGBA',(16,16))
+    for y,r in enumerate(rows):
+        assert len(r)==16,(name,y,len(r))
+        for x,ch in enumerate(r): im.putpixel((x,y),hx(GP[ch])[:3]+(255,))
+    im.save(f'{GB}/{name}.png')
+half=lambda rows:[r+r[::-1] for r in rows]
+gate('star_gate_side',half(['dccccccc','d1111111','d1222222','d1233332','d12300sm'.replace('m','s'),'d1230s0s','d12300ss','d123ss5t','d12300ss','d1230s0s','d12300ss','d1233332','d1222222','d1111111','d1100000','dddddddd']))
+q=half(['dccccccc','c1111111','c12222s2','c1230000','c1203000','c1200s0s','c12000ss','c1s0ss5t'])
+gate('star_gate_top',q+q[::-1])
+b=half(['dddddddd','d1111111','d1222222','d1200000','d1201111','d1201222','d1201233','d1201234']); gate('star_gate_bottom',b+b[::-1])

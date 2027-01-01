@@ -107,6 +107,8 @@ public class DenkiTest {
                 section("隕石のムービー", this::movie);
                 section("手紙と共鳴核", this::letterAndCores);
                 section("体の改造とThe Harbinger", this::augments);
+                section("星呼びの王", this::kingVisit);
+                section("星の門と竜", this::starGate);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -1793,6 +1795,195 @@ public class DenkiTest {
         tick(10);
     }
 
+    static final Map<String, String> GRANTS = Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note",
+        "夜の来訪者", "king_visit", "竜の島へ", "star_voyage", "星の番竜", "dragon_down", "つづく", "star_released");
+
+    boolean has(String adv) { return player.getAdvancements().getOrStartProgress(server.getAdvancements().get(id("kubejs:" + adv))).isDone(); }
+    void revoke(String... names) { for (String n : names) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement revoke tester only kubejs:" + n); }
+    net.minecraft.nbt.CompoundTag mine() { return ((dev.latvian.mods.kubejs.core.EntityKJS) player).kjs$getPersistentData(); }
+    List<String> captions(ServerLevel l) { var out = new ArrayList<String>(); for (var e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.Display.TextDisplay t) out.add(t.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getString("text").replaceAll(".*「", "「").replaceAll("」.*", "」")); return out; }
+    int propCount(ServerLevel l, String tag) { int n = 0; for (var e : l.getAllEntities()) if (e.getTags().contains(tag)) n++; return n; }
+
+    void kingVisit() {
+        ready(0);
+        // 地上の平らな場所
+        for (var p : BlockPos.betweenClosed(AX - 14, 200, AZ - 14, AX + 14, 200, AZ + 14)) level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        stand(level, AX, 201, AZ);
+        long day = level.getDayTime();
+        revoke("king_visit");
+        for (String k : new String[] { "kubejs_storm_core_made", "kubejs_king_visited", "kubejs_king_hint_day" }) mine().remove(k);
+        level.setDayTime(day - day % 24000 + 24000 + 14000);
+        tick(90);
+        eq("嵐の核がなければ、夜でも王は来ない", propCount(level, "denki_king"), 0);
+        level.setDayTime(day - day % 24000 + 48000 + 3000);
+        player.getInventory().add(item("kubejs:storm_core"));
+        tick(90);
+        ok("嵐の核を持つと印が付く", mine().getBoolean("kubejs_storm_core_made"));
+        eq("昼は来ない", propCount(level, "denki_king"), 0);
+        // 屋根の下
+        var roof = player.blockPosition().above(4);
+        for (var p : BlockPos.betweenClosed(roof.offset(-2, 0, -2), roof.offset(2, 0, 2))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
+        level.setDayTime(day - day % 24000 + 48000 + 14000);
+        tick(90);
+        ok("屋根の下では来ないで、気配だけ伝える", propCount(level, "denki_king") == 0 && mine().getInt("kubejs_king_hint_day") > 0);
+        for (var p : BlockPos.betweenClosed(roof.offset(-2, 0, -2), roof.offset(2, 0, 2))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        // Void Blossomを倒していたことにする
+        player.getStats().setValue(player, net.minecraft.stats.Stats.ENTITY_KILLED.get(BuiltInRegistries.ENTITY_TYPE.get(id("bosses_of_mass_destruction:void_blossom"))), 1);
+        for (int n = 0; n < 90 && propCount(level, "denki_king") == 0; n++) tick(1);
+        eq("空の下に出ると王が現れる", propCount(level, "denki_king"), 1);
+        eq("体の半分に結晶が付いている", propCount(level, "denki_king_crystal"), 11);
+        net.minecraft.world.entity.Entity king = null;
+        for (var e : level.getAllEntities()) if (e.getTags().contains("denki_king")) king = e;
+        note("王との距離 " + Math.round(king.distanceTo(player) * 10) / 10.0 + " 高さの差 " + (king.getY() - player.getY()));
+        ok("王は近くの地面に立つ", king.distanceTo(player) < 9 && Math.abs(king.getY() - player.getY()) < 2);
+        var said = new LinkedHashSet<String>();
+        for (int n = 0; n < 820; n += 10) { said.addAll(captions(level)); tick(10); }
+        eq("9行すべて話す(形見の1行を足して)", said.size(), 9);
+        ok("3行目で弟の形見に触れる", new ArrayList<>(said).get(2).contains("切れ端"));
+        note("セリフ " + said);
+        eq("終わると小道具が消える", propCount(level, "denki_movie"), 0);
+        ok("クエストが進む", has("king_visit"));
+        tick(90);
+        eq("2回目は来ない", propCount(level, "denki_king"), 0);
+        player.getStats().setValue(player, net.minecraft.stats.Stats.ENTITY_KILLED.get(BuiltInRegistries.ENTITY_TYPE.get(id("bosses_of_mass_destruction:void_blossom"))), 0);
+        revoke("king_visit");
+        player.getInventory().clearContent();
+        level.setDayTime(day);
+    }
+
+    void click(ServerLevel l, BlockPos p) { player.gameMode.useItemOn(player, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(p.getCenter().add(0, 0.5, 0), Direction.UP, p, false)); }
+
+    void starGate() {
+        ready(0);
+        player.setGameMode(GameType.SURVIVAL);
+        var data = ((dev.latvian.mods.kubejs.core.MinecraftServerKJS) server).kjs$getPersistentData();
+        for (String k : new String[] { "kubejs_star_gate_energy", "kubejs_star_gate_until", "kubejs_star_gate_home", "kubejs_star_gate_landing" }) data.remove(k);
+        mine().remove("kubejs_star_released");
+        revoke("star_voyage", "dragon_down", "star_released");
+        player.getInventory().clearContent();
+        var gate = player.blockPosition().offset(2, 0, 0);
+        put(gate, "kubejs:star_gate");
+        var fe = level.getCapability(Capabilities.EnergyStorage.BLOCK, gate, Direction.NORTH);
+        ok("星の門に電気を送れる", fe != null && fe.canReceive() && !fe.canExtract());
+        eq("満タンは10億FE", fe.getMaxEnergyStored(), 1000000000);
+        fe.receiveEnergy(999999999, false);
+        click(level, gate); tick(130);
+        ok("1FEでも足りないと飛べない", player.level() == level && !has("star_voyage"));
+        fe.receiveEnergy(2000, false);
+        eq("あふれた分は入らない", fe.getEnergyStored(), 1000000000);
+        tick(25);
+        eq("たまった量はセーブされる", data.getInt("kubejs_star_gate_energy"), 1000000000);
+        var from = player.blockPosition();
+        click(level, gate); tick(130);
+        var end = server.getLevel(Level.END);
+        ok("満タンならエンドへ飛ぶ", player.level() == end);
+        eq("電気は使い切る", fe.getEnergyStored(), 0);
+        ok("進みがもらえる", has("star_voyage"));
+        if (player.level() != end) return;
+        int[] at = data.getIntArray("kubejs_star_gate_landing");
+        note("着いた場所 " + Arrays.toString(at) + " 島の中心(10000,80,0)から" + (10000 - at[0]) + "ブロック");
+        ok("足場の上に立っている", !end.getBlockState(new BlockPos(at[0], at[1] - 1, at[2])).isAir() && Math.abs(player.getY() - at[1]) < 3);
+        var back = new BlockPos(at[0] - 2, at[1], at[2]);
+        eq("帰りの門がある", BuiltInRegistries.BLOCK.getKey(end.getBlockState(back).getBlock()), "kubejs:star_gate_return");
+        click(end, back); tick(3);
+        ok("電気なしで元の場所に帰れる", player.level() == level && player.blockPosition().distManhattan(from) <= 2);
+        click(level, gate); tick(130);
+        ok("開いている間は、電気なしでもう一度行ける", player.level() == end);
+
+        // ---- 竜 ----
+        player.setGameMode(GameType.CREATIVE); // 本物の攻撃で死なないように。ダメージの上限は後で確かめる
+        player.getAbilities().flying = true;
+        player.connection.teleport(10000.5, 96, 6.5, 0, 0); // 中心の結晶に近づくと目覚める
+        end.getChunkSource().move(player);
+        for (int cx = 9840; cx < 10160; cx += 80) for (int cz = -160; cz < 160; cz += 80) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute in minecraft:the_end run forceload add " + cx + " " + cz + " " + (cx + 79) + " " + (cz + 79));
+        var crystalType = com.brandon3055.draconicevolution.entity.GuardianCrystalEntity.class;
+        var dragonType = com.brandon3055.draconicevolution.entity.guardian.DraconicGuardianEntity.class;
+        var arena = new AABB(9700, 0, -300, 10300, 319, 300);
+        List<com.brandon3055.draconicevolution.entity.guardian.DraconicGuardianEntity> dragons = List.of();
+        List<com.brandon3055.draconicevolution.entity.GuardianCrystalEntity> crystals = List.of();
+        for (int n = 0; n < 60 && (dragons.isEmpty() || crystals.isEmpty()); n++) { tick(20); dragons = end.getEntitiesOfClass(dragonType, arena); crystals = end.getEntitiesOfClass(crystalType, arena); }
+        tick(200); crystals = end.getEntitiesOfClass(crystalType, arena);
+        eq("竜が1匹いる", dragons.size(), 1);
+        ok("結晶がある(" + crystals.size() + "個)", !crystals.isEmpty());
+        if (dragons.isEmpty() || crystals.isEmpty()) return;
+        var dragon = dragons.get(0);
+        eq("竜のシールドと体力", dragon.getShieldPower() + "/" + dragon.getMaxHealth(), "2000.0/1000.0");
+        eq("結晶の守り", crystals.get(0).getShieldPower(), 60.0f);
+        var c = crystals.get(0);
+        var hitBy = level.damageSources().playerAttack(player);
+        c.setUnstableTime(0);
+        c.hurt(hitBy, 30);
+        eq("ふつうの攻撃では、結晶の守りは減らない", c.getShieldPower(), 60.0f);
+        // 結晶の南30ブロックから、反対を向いて撃つ → 狙って撃つ
+        for (int aim = 0; aim < 2; aim++) {
+            player.connection.teleport(c.getX(), c.getY() - 0.6, c.getZ() + 30, aim == 0 ? 0 : 180, 0);
+            tick(2);
+            c.setUnstableTime(0);
+            NeoForge.EVENT_BUS.post(new SpellOnCastEvent(player, "irons_spellbooks:lightning_lance", 1, 10, SpellRegistry.getSpell("irons_spellbooks:lightning_lance").getSchoolType(), CastSource.SPELLBOOK));
+            if (aim == 0) eq("よそを向いた雷では、守りははがれない", c.getUnstableTime(), 0);
+            else ok("雷を向けると守りがはがれる(" + c.getUnstableTime() + "tick)", c.getUnstableTime() > 100);
+        }
+        NeoForge.EVENT_BUS.post(new SpellOnCastEvent(player, "irons_spellbooks:firebolt", 1, 10, SpellRegistry.getSpell("irons_spellbooks:firebolt").getSchoolType(), CastSource.SPELLBOOK));
+        c.hurt(hitBy, 30);
+        eq("はがれると、攻撃が通る", c.getShieldPower(), 30.0f);
+        eq("結晶があるうちは、竜は傷つかない", dragon.attackEntityPartFrom(dragon.dragonPartHead, hitBy, 50) + " " + dragon.getShieldPower(), "false 2000.0");
+        int count = crystals.size(), shots = 0;
+        for (var k : crystals) while (!k.isRemoved() && shots < 500) { k.setUnstableTime(100); k.invulnerableTime = 0; k.hurt(hitBy, 30); shots++; }
+        note("結晶" + count + "個を、1発30の攻撃" + shots + "発で全部壊した");
+        for (var k : end.getEntitiesOfClass(crystalType, arena)) { k.setUnstableTime(100); k.hurt(hitBy, 9999); k.hurt(hitBy, 9999); }
+        player.connection.teleport(10000.5, 130, 30.5, 0, 0);
+        tick(60);
+
+        // 竜の一撃の上限
+        player.setGameMode(GameType.SURVIVAL);
+        player.setHealth(player.getMaxHealth()); player.invulnerableTime = 0;
+        player.removeAllEffects();
+        if (player.isChangingDimension()) player.hasChangedDimension();
+        tick(70); player.setHealth(player.getMaxHealth()); player.invulnerableTime = 0;
+        var wasHard = level.getDifficulty();
+        server.setDifficulty(Difficulty.NORMAL, true);
+        boolean struck = player.hurt(end.damageSources().mobAttack(dragon), 150);
+        note("体当たり: 当たった=" + struck + " 難易度=" + wasHard + " 無敵=" + player.isInvulnerableTo(end.damageSources().mobAttack(dragon)) + "/" + player.getAbilities().invulnerable + " 移動中=" + player.isChangingDimension() + " 残り" + player.getHealth());
+        float afterOne = player.getHealth();
+        player.setHealth(player.getMaxHealth()); player.invulnerableTime = 0;
+        player.hurt(end.damageSources().explosion(dragon, dragon), 90);
+        ok("竜の爆発でも1発では死なない(残り" + player.getHealth() + ")", player.getHealth() > 0);
+        player.setHealth(Math.max(afterOne, 0.1f));
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        ok("体当たり150でも1発では死なない(残り" + player.getHealth() + "/" + player.getMaxHealth() + ")", player.getHealth() >= player.getMaxHealth() - 12.01f && player.getHealth() < player.getMaxHealth());
+        player.setHealth(player.getMaxHealth());
+        player.setGameMode(GameType.CREATIVE); player.getAbilities().flying = true;
+
+        int hits = 0;
+        for (; hits < 400 && !has("dragon_down"); hits++) { dragon.invulnerableTime = 0; if (!dragon.isRemoved()) dragon.attackEntityPartFrom(dragon.dragonPartHead, hitBy, 30); tick(5); }
+        ok("竜を倒すとクエストが進む(1発30で" + hits + "発)", has("dragon_down"));
+        for (int n = 0; n < 200 && propCount(end, "denki_star_half") == 0; n++) tick(1);
+        eq("星の残り半分が現れる", propCount(end, "denki_star_half"), 4);
+        ok("ムービーの間、プレイヤーは島の上にいる " + player.blockPosition(), !end.getBlockState(player.blockPosition().below()).isAir() || !end.getBlockState(player.blockPosition().below(2)).isAir());
+        double y0 = 0, y1 = 0;
+        for (var e : end.getAllEntities()) if (e.getTags().contains("denki_star_half")) y0 = e.getY();
+        tick(200);
+        for (var e : end.getAllEntities()) if (e.getTags().contains("denki_star_half")) y1 = e.getY();
+        ok("空へ昇っていく " + Math.round(y0) + "→" + Math.round(y1), y1 > y0 + 30);
+        var said = new LinkedHashSet<String>();
+        boolean stood = false;
+        for (int n = 0; n < 520; n += 10) { said.addAll(captions(end)); stood |= propCount(end, "denki_king") == 1; tick(10); }
+        eq("王が現れて4行話す", stood + " " + said.size(), "true 4");
+        note("セリフ " + said);
+        eq("終わると小道具が消える", propCount(end, "denki_movie"), 0);
+        ok("問いを聞いた印が付く", has("star_released"));
+        tick(100);
+        eq("2回は流れない", propCount(end, "denki_movie"), 0);
+
+        revoke("star_voyage", "dragon_down", "star_released");
+        player.getAbilities().flying = false;
+        player.setGameMode(GameType.SURVIVAL);
+        click(end, back); tick(3);
+        ok("戦いの後も帰れる", player.level() == level);
+        level.setBlock(gate, Blocks.AIR.defaultBlockState(), 3);
+        player.getInventory().clearContent();
+    }
+
     /** 本物の改造装置で、研究して取り付ける */
     void augments() {
         ready(100);
@@ -1943,7 +2134,7 @@ public class DenkiTest {
         eq("要求する物はすべて作れる(巻物は宝箱)", hard, "[]");
 
         // 前の試験で付いた分を消してから、最初から遊ぶ
-        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note" }) {
+        for (String a : new String[] { "lightning_dig", "deep_lightning_dig", "unsigned_letter", "mana_1", "mana_2", "mana_3", "engineer_note", "king_visit", "star_voyage", "dragon_down", "star_released" }) {
             var h = server.getAdvancements().get(id("kubejs:" + a));
             if (h == null) throw new IllegalStateException("進捗がない: " + a);
             player.getAdvancements().revoke(h, "done");
@@ -1993,8 +2184,8 @@ public class DenkiTest {
                 }
                 else if (t instanceof AdvancementTask && title(next).equals("差出人のない手紙"))
                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:unsigned_letter");
-                else if (t instanceof AdvancementTask && Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note").containsKey(title(next)))
-                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:" + Map.of("共鳴神経の移植", "mana_1", "共鳴骨格", "mana_2", "帯電心臓", "mana_3", "技師の手記", "engineer_note").get(title(next)));
+                else if (t instanceof AdvancementTask && GRANTS.containsKey(title(next)))
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "advancement grant tester only kubejs:" + GRANTS.get(title(next)));
                 else if (t instanceof AdvancementTask) {
                     int y = digs++ == 0 ? 64 : -40; // 1回目は浅い所、2回目は深い所で撃つ
                     if (y < 0) ok("浅い所の轟雷穿では「深層へ」は終わらない", !data.isCompleted(next));

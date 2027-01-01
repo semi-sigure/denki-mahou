@@ -62,5 +62,14 @@
   "message.kubejs.note": "An old notebook was hidden deep in its chest.",
   "message.kubejs.harbinger_voice_1": "\"It runs on magic. Every spell of the gifted only fed it.\"",
   "message.kubejs.harbinger_voice_2": "\"But your lightning is different. It cannot drink what people made.\"",
-  "message.kubejs.harbinger_voice_3": "\"I could not do it. That is why I needed you.\""
+  "message.kubejs.harbinger_voice_3": "\"I could not do it. That is why I needed you.\"",
+  "block.kubejs.star_gate": "Star Gate",
+  "block.kubejs.star_gate_return": "Return Gate",
+  "message.kubejs.king_near": "Someone is waiting outside.",
+  "message.kubejs.king_gone": "The king is gone. Only broken crystal remains.",
+  "message.kubejs.gate_charge": "Star Gate energy %s / %s million FE",
+  "message.kubejs.gate_open": "The Star Gate is open. You can travel freely for %s minutes.",
+  "message.kubejs.gate_arrive": "Star fragments hum beneath your feet.",
+  "message.kubejs.gate_wrong": "It cannot be opened from the End.",
+  "message.kubejs.star_released": "The other half of the star rose beyond the sky."
 }
