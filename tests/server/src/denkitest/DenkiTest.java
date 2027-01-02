@@ -114,6 +114,7 @@ public class DenkiTest {
                 section("星の塔", this::tower);
                 section("星を撃ち落とす", this::breakRoute);
                 section("星を呼び寄せる", this::callRoute);
+                section("段ボール箱", this::cardboard);
                 section("クエスト", this::quests);
                 section("死亡と復活", this::respawn);
                 section("放置", () -> { tick(1200); ok("60秒ぶん動かしても止まらない", true); });
@@ -168,6 +169,7 @@ public class DenkiTest {
         if (b == Blocks.AIR) throw new IllegalStateException("ブロックがない: " + s);
         return b;
     }
+    static String idOf(Block b) { return BuiltInRegistries.BLOCK.getKey(b).toString(); }
     static String idOf(ItemStack s) { return BuiltInRegistries.ITEM.getKey(s.getItem()).toString(); }
 
     void tick(int n) {
@@ -1859,6 +1861,40 @@ public class DenkiTest {
     }
 
     static <T> T first(List<T> l) { return l.get(0); }
+
+    /** Mekanismの段ボール箱で、芽生えた水晶を壊さずに運べるか */
+    void cardboard() {
+        ready(64);
+        var at = new BlockPos(AX + 2, 64, AZ);
+        var to = new BlockPos(AX + 2, 64, AZ + 2);
+        for (String b : new String[] { "ae2:flawless_budding_quartz", "ae2:flawed_budding_quartz", "ae2:chipped_budding_quartz", "ae2:damaged_budding_quartz" }) {
+            player.getInventory().clearContent();
+            clearDrops(level, at);
+            player.getInventory().selected = 0;
+            level.setBlock(to, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(at, block(b).defaultBlockState(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, item("mekanism:cardboard_box"));
+            player.setShiftKeyDown(false);
+            useOn(at); tick(2);
+            eq(b + " が箱に入る", idOf(level.getBlockState(at).getBlock()), "mekanism:cardboard_box");
+            // 箱を壊して拾い、別の場所に置いて開ける
+            player.gameMode.destroyBlock(at); tick(2);
+            var drop = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3));
+            ok(b + " の箱が落ちる", drop.size() == 1 && idOf(drop.get(0).getItem()).equals("mekanism:cardboard_box"));
+            if (drop.isEmpty()) continue;
+            var box = drop.get(0).getItem().copy(); drop.get(0).discard();
+            player.setItemInHand(InteractionHand.MAIN_HAND, box);
+            ((net.minecraft.world.item.BlockItem) box.getItem()).place(new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, box, new BlockHitResult(to.getCenter(), Direction.UP, to, false)));
+            tick(2);
+            player.getInventory().clearContent();
+            player.setShiftKeyDown(true);
+            level.getBlockState(to).useWithoutItem(level, player, new BlockHitResult(to.getCenter(), Direction.UP, to, false)); tick(2);
+            eq(b + " が別の場所に元のまま出る", idOf(level.getBlockState(to).getBlock()), b);
+        }
+        level.setBlock(at, Blocks.AIR.defaultBlockState(), 3); level.setBlock(to, Blocks.AIR.defaultBlockState(), 3);
+        player.setShiftKeyDown(false); player.getInventory().clearContent();
+    }
+    void useOn(BlockPos p) { player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(p.getCenter().add(-0.5, 0, 0), Direction.WEST, p, false)); }
 
     /** プレイヤーが手で置いたときと同じ処理で置く */
     void byHand(BlockPos p, String b) {
