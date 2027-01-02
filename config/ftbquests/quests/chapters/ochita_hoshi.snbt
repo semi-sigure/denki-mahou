@@ -241,5 +241,22 @@
 			x: 5.0d
 			y: 7.0d
 		}
+		{
+			dependencies: ["2000000000000039"]
+			icon: { id: "mekanism:cardboard_box" }
+			id: "200000000000007E"
+			optional: true
+			rewards: [
+				{ count: 8, id: "40000000000000EC", item: { count: 1, id: "ae2:certus_quartz_crystal" }, type: "item" }
+				{ id: "40000000000000ED", type: "xp", xp: 20 }
+			]
+			shape: "gear"
+			tasks: [
+				{ count: 1L, id: "30000000000000A8", item: { count: 1, id: "mekanism:precision_sawmill" }, type: "item" }
+				{ count: 1L, id: "30000000000000A9", item: { count: 1, id: "mekanism:cardboard_box" }, type: "item" }
+			]
+			x: 10.0d
+			y: 4.75d
+		}
 	]
 }

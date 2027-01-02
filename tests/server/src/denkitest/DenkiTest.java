@@ -1891,6 +1891,14 @@ public class DenkiTest {
             level.getBlockState(to).useWithoutItem(level, player, new BlockHitResult(to.getCenter(), Direction.UP, to, false)); tick(2);
             eq(b + " が別の場所に元のまま出る", idOf(level.getBlockState(to).getBlock()), b);
         }
+        for (String b : new String[] { "minecraft:stone", "minecraft:deepslate", "minecraft:tuff", "minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:spawner" }) {
+            level.setBlock(at, block(b).defaultBlockState(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, item("mekanism:cardboard_box"));
+            player.setShiftKeyDown(false);
+            useOn(at); tick(2);
+            boolean in = idOf(level.getBlockState(at).getBlock()).equals("mekanism:cardboard_box");
+            eq(b + (b.contains("spawner") ? " は箱に入る" : " は箱に入らない"), in, b.contains("spawner"));
+        }
         level.setBlock(at, Blocks.AIR.defaultBlockState(), 3); level.setBlock(to, Blocks.AIR.defaultBlockState(), 3);
         player.setShiftKeyDown(false); player.getInventory().clearContent();
     }
